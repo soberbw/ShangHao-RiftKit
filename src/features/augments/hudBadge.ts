@@ -526,14 +526,117 @@ export function augmentTipLabel(spec: {
   return { x, y, w, h, pixels: encodeCanvas(canvas) };
 }
 
+/** 皮肤说明里的符文 / 海克斯小图标缓存：本地图片异步加载完成后触发重绘 */
+type HudIconWaiter = () => void;
+interface HudIconEntry {
+  img: HTMLImageElement;
+  ok: boolean;
+  waiters: Set<HudIconWaiter>;
+}
+const hudIconCache = new Map<string, HudIconEntry>();
+
+/** 画 16~24px 圆角图标；图片未就绪时先画占位底框并登记回调 */
+function drawHudIcon(
+  ctx: CanvasRenderingContext2D,
+  url: string | null,
+  x: number,
+  y: number,
+  size: number,
+  radius: number,
+  onReady?: () => void,
+): boolean {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, size, size, radius);
+  ctx.fillStyle = "rgba(8, 18, 30, 0.72)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(240, 230, 210, 0.28)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+  if (!url) return false;
+  let entry = hudIconCache.get(url);
+  if (!entry) {
+    const img = new Image();
+    const created: HudIconEntry = { img, ok: false, waiters: new Set() };
+    entry = created;
+    hudIconCache.set(url, created);
+    img.onload = () => {
+      created.ok = true;
+      for (const fn of created.waiters) fn();
+      created.waiters.clear();
+    };
+    img.onerror = () => {
+      created.waiters.clear();
+    };
+    img.src = url;
+  }
+  if (!entry.ok || entry.img.naturalWidth <= 0) {
+    if (onReady) entry.waiters.add(onReady);
+    return false;
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, size, size, radius);
+  ctx.clip();
+  ctx.drawImage(entry.img, x, y, size, size);
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x + 0.5, y + 0.5, size - 1, size - 1, radius);
+  ctx.strokeStyle = "rgba(240, 230, 210, 0.35)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+  return true;
+}
+
+/** 按宽度完整换行（不截断、不加省略号）；中文标点不落在行首，避免出现「、斯特拉克」这种断行 */
+const NO_LINE_START = "，。、；：！？）》」』】”’…—·";
+function wrapFullLines(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  const lines: string[] = [];
+  let cur = "";
+  for (const ch of Array.from(text)) {
+    const fits = ctx.measureText(cur + ch).width <= maxW;
+    if (fits || (cur && NO_LINE_START.includes(ch))) {
+      cur += ch;
+      continue;
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    cur = ch.trimStart();
+  }
+  if (cur.trim()) lines.push(cur.trim());
+  return lines.length ? lines : [""];
+}
+
+/** 在 maxLines 行内完整放下整段文字：从 startSize 逐级缩小字号，必要时用最小字号多占一行，绝不截断 */
+function fitWrappedBlock(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxW: number,
+  maxLines: number,
+  fontAt: (size: number) => string,
+  startSize: number,
+  minSize: number,
+): { size: number; lines: string[] } {
+  for (let size = Math.max(minSize, startSize); size >= minSize; size--) {
+    ctx.font = fontAt(size);
+    const lines = wrapFullLines(ctx, text, maxW);
+    if (lines.length <= maxLines) return { size, lines };
+  }
+  ctx.font = fontAt(minSize);
+  return { size: minSize, lines: wrapFullLines(ctx, text, maxW) };
+}
+
 /**
  * 选人皮肤展示区的英雄简要说明浮层（参考对局助手在皮肤名两侧的提示布局，并做了更易读的底板）：
- * 左侧「玩法 / 层级 · 胜率 / 一句话」，右侧「高选取率海克斯（或主推符文）」。固定居中于皮肤名上方区域。
+ * 左侧「玩法 / 层级 · 胜率 / 完整一句话」，右侧「高选取率海克斯（或主推符文）」逐项带图标。
+ * 固定居中于皮肤名上方区域。
  */
 export function skinInfoBox(bounds: { width: number; height: number }) {
   // 按屏幕宽度等比放大（上限受 hud.rs 单层 w<=1100 / h<=256 约束），2K~4K 字号都保持一致比例
-  const w = Math.min(1100, Math.max(360, Math.round(bounds.width * 0.38)));
-  const h = Math.min(240, Math.max(96, Math.round(w * 0.18)));
+  const w = Math.min(1100, Math.max(420, Math.round(bounds.width * 0.42)));
+  const h = Math.min(230, Math.max(112, Math.round(w * 0.2)));
   return {
     x: Math.round((bounds.width - w) / 2),
     y: Math.round(bounds.height * 0.49),
@@ -548,10 +651,12 @@ export function champSkinInfoLabel(spec: {
   tier: string;
   winRate?: number;
   picksLabel: string;
-  picks: string[];
+  picks: Array<{ name: string; iconUrl?: string | null }>;
   summary?: string;
+  /** 图标异步加载完成后回调，触发调用方重绘 */
+  onIconReady?: () => void;
 }) {
-  const { x, y, w, h, title, tier, winRate, picksLabel, picks, summary } = spec;
+  const { x, y, w, h, title, tier, winRate, picksLabel, picks, summary, onIconReady } = spec;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -560,7 +665,7 @@ export function champSkinInfoLabel(spec: {
   const ink = (t: string) => theme.getPropertyValue("--hud-" + t).trim();
   const font = (px: number, weight = 500) =>
     `${weight} ${px}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
-  const pad = Math.max(10, Math.round(h * 0.11));
+  const pad = Math.max(10, Math.round(h * 0.105));
   const r = Math.max(8, Math.round(h * 0.11));
 
   // 半透明深色底板 + 细描边：压在任意英雄原画上都读得清
@@ -575,8 +680,9 @@ export function champSkinInfoLabel(spec: {
   ctx.strokeStyle = "rgba(240, 230, 210, 0.22)";
   ctx.stroke();
 
-  const mid = Math.round(w * 0.5);
-  const gap = Math.max(8, Math.round(w * 0.012));
+  // 左列略宽一点，保证长的一句话简介也能完整放下
+  const mid = Math.round(w * 0.545);
+  const gap = Math.max(10, Math.round(w * 0.016));
   const leftRight = mid - gap;
   const rightLeft = mid + gap;
   const leftW = leftRight - pad;
@@ -590,16 +696,16 @@ export function champSkinInfoLabel(spec: {
   ctx.lineTo(mid, h - pad);
   ctx.stroke();
 
-  // 左列（右对齐）：玩法 + 层级/胜率 + 一句话简介
-  const headSize = Math.max(12, Math.round(h * 0.165));
-  const subSize = Math.max(10, Math.round(h * 0.12));
-  const tinySize = Math.max(9, Math.round(h * 0.095));
+  // 左列（右对齐）：玩法 + 层级/胜率 + 完整简介（自动换行/缩字号，不截断）
+  const headSize = Math.max(13, Math.round(h * 0.16));
+  const subSize = Math.max(10, Math.round(h * 0.11));
+  const tinySize = Math.max(10, Math.round(h * 0.088));
   const leftX = leftRight;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   ctx.font = font(headSize, 700);
   ctx.fillStyle = ink("ink");
-  ctx.fillText(fitText(ctx, `玩法：${title}`, leftW), leftX, Math.round(h * 0.29));
+  ctx.fillText(fitText(ctx, `玩法：${title}`, leftW), leftX, Math.round(h * 0.24));
   ctx.font = font(subSize, 600);
   const tierColor = tier === "T1" ? ink("gold") : tier === "T2" ? ink("aqua") : ink("sub");
   const rateText =
@@ -607,26 +713,54 @@ export function champSkinInfoLabel(spec: {
       ? `层级：${tier}  胜率 ${winRate.toFixed(2)}%`
       : `层级：${tier}`;
   ctx.fillStyle = tierColor;
-  ctx.fillText(fitText(ctx, rateText, leftW), leftX, Math.round(h * 0.55));
+  ctx.fillText(fitText(ctx, rateText, leftW), leftX, Math.round(h * 0.46));
   if (summary) {
-    ctx.font = font(tinySize, 500);
+    const fitted = fitWrappedBlock(ctx, summary, leftW, 1, (size) => font(size, 500), tinySize, 9);
+    ctx.font = font(fitted.size, 500);
     ctx.fillStyle = ink("sub");
-    ctx.fillText(fitText(ctx, summary, leftW), leftX, Math.round(h * 0.79));
+    const lineH = Math.round(fitted.size * 1.26);
+    const blockCenter = Math.round(h * 0.77);
+    const startY = blockCenter - ((fitted.lines.length - 1) * lineH) / 2;
+    fitted.lines.forEach((line, i) => ctx.fillText(line, leftX, Math.round(startY + i * lineH)));
   }
 
-  // 右列（左对齐）：高选取率海克斯 / 主推符文
+  // 右列（左对齐）：高选取率海克斯 / 主推符文 —— 每项一行，图标 + 名字
+  const headerSize = Math.max(9, Math.round(h * 0.085));
   ctx.textAlign = "left";
-  ctx.font = font(tinySize, 600);
+  ctx.font = font(headerSize, 600);
   ctx.fillStyle = ink("aqua");
-  ctx.fillText(fitText(ctx, picksLabel, rightW), rightLeft, Math.round(h * 0.24));
-  const pickSize = Math.max(10, Math.round(h * 0.125));
-  ctx.font = font(pickSize, 600);
-  ctx.fillStyle = ink("ink");
-  const pickText = picks.filter(Boolean).join(" · ");
-  const lines = wrapCanvasText(ctx, pickText || "暂无数据", rightW, 2);
-  const lineH = Math.round(pickSize * 1.32);
-  const startY = h * 0.56 - ((lines.length - 1) * lineH) / 2;
-  lines.forEach((line, i) => ctx.fillText(line, rightLeft, Math.round(startY + i * lineH)));
+  ctx.fillText(fitText(ctx, picksLabel, rightW), rightLeft, Math.round(h * 0.17));
+  const items = picks.filter((p) => p && p.name).slice(0, 3);
+  const rowsTop = Math.round(h * 0.29);
+  if (items.length > 0) {
+    const rowH = (h - rowsTop - pad) / items.length;
+    const iconSize = Math.max(14, Math.min(Math.round(h * 0.155), Math.round(rowH * 0.78)));
+    const iconGap = Math.max(6, Math.round(h * 0.05));
+    const pickSize = Math.max(10, Math.min(Math.round(h * 0.11), Math.round(rowH * 0.55)));
+    const textX = rightLeft + iconSize + iconGap;
+    const textMaxW = Math.max(20, rightLeft + rightW - textX);
+    items.forEach((item, i) => {
+      const cy = Math.round(rowsTop + rowH * (i + 0.5));
+      drawHudIcon(
+        ctx,
+        item.iconUrl ?? null,
+        rightLeft,
+        Math.round(cy - iconSize / 2),
+        iconSize,
+        Math.max(4, Math.round(iconSize * 0.24)),
+        onIconReady,
+      );
+      ctx.font = font(pickSize, 600);
+      ctx.fillStyle = ink("ink");
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(fitText(ctx, item.name, textMaxW), textX, cy);
+    });
+  } else {
+    ctx.font = font(Math.max(10, Math.round(h * 0.1)), 600);
+    ctx.fillStyle = ink("ink");
+    ctx.fillText("暂无数据", rightLeft, Math.round(h * 0.56));
+  }
   return { x, y, w, h, pixels: encodeCanvas(canvas) };
 }
 

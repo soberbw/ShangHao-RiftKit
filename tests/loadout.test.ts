@@ -23,8 +23,8 @@ it("全部英雄可组装两个不同符文系、九个槽位和有效技能图�
     expect(plan, hero.name).toBeTruthy();
     expect(plan?.perks).toHaveLength(9);
     expect(plan?.primary).not.toBe(plan?.secondary);
-    for (const perk of plan!.runes) expect(existsSync("public/lol-assets/runes/" + perk.id + ".png"), perk.name).toBe(true);
-    for (const id of [...spellPair(hero), ...spellPair(hero, "", true)]) expect(existsSync("public/lol-assets/spells/" + id + ".png")).toBe(true);
+    for (const perk of plan!.runes) expect(existsSync("public/lol-assets/runes/" + perk.id + ".webp"), perk.name).toBe(true);
+    for (const id of [...spellPair(hero), ...spellPair(hero, "", true)]) expect(existsSync("public/lol-assets/spells/" + id + ".webp")).toBe(true);
     expect(spellPair(hero, "JUNGLE")).toEqual([4, 11]);
   }
 });
@@ -39,7 +39,7 @@ it("全部英雄的多套符文与多套出装方案均可合法装配且不重�
       expect(rp.perks).toHaveLength(9);
       expect(rp.primary).not.toBe(rp.secondary);
       for (const perk of rp.runes) {
-        expect(existsSync("public/lol-assets/runes/" + perk.id + ".png"), `${hero.name}-${perk.name}`).toBe(true);
+        expect(existsSync("public/lol-assets/runes/" + perk.id + ".webp"), `${hero.name}-${perk.name}`).toBe(true);
       }
     }
 
@@ -124,7 +124,7 @@ it("自动导入出装与符文默认关闭，避免未授权修改玩家赛前�
 it("峡谷出门装置顶；海斗不再有出门装，只按流派列成装大件且不串模式", () => {
   const kata = CHAMPIONS_DB.find((c) => c.id === 55)!;
   const presets = buildPresets(kata);
-  const adPreset = presets.find((p) => p.id === "kata-ad")!;
+  const adPreset = presets.find((p) => !p.isSea && p.tag === "AD")!;
   const otherCanyon = presets.find((p) => !p.isSea && p.id !== adPreset.id)!;
   expect(adPreset).toBeTruthy();
   expect(otherCanyon).toBeTruthy();
@@ -158,13 +158,14 @@ it("峡谷出门装置顶；海斗不再有出门装，只按流派列成装大�
 it("阵容伤害失衡时会建议互补流派，且能记住并归一化每个英雄的首选流派", () => {
   const kata = CHAMPIONS_DB.find((c) => c.id === 55)!;
   const presets = buildPresets(kata);
-  const apPreset = presets.find((p) => p.id !== "kata-ad")!;
+  const apPreset = presets.find((p) => !p.isSea && p.tag === "AP")!;
+  const adPreset = presets.find((p) => !p.isSea && p.tag === "AD")!;
   const suggestion = suggestComplementaryBuild(
     ["AP", "AP", "AP", "AP", "MIXED"],
     presets,
     apPreset.id,
   );
-  expect(suggestion?.preset.id).toBe("kata-ad");
+  expect(suggestion?.preset.id).toBe(adPreset.id);
   expect(suggestComplementaryBuild(["AD", "AP", "AD", "AP", "MIXED"], presets, apPreset.id)).toBeNull();
 
   const normalized = normalizeAccount({

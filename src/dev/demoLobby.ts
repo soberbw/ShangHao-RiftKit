@@ -1,3 +1,4 @@
+import { CHAMPION_BRIEF } from "@/data/championNames";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import type { MatchParticipantStats } from "@/types/domain";
 import { desktopBridge, type DraftSnapshot } from "@/services/bridge";
@@ -66,20 +67,39 @@ function buildMatch(index: number, champion: string, championId: number): MatchP
 
 export function seedDemoLobby() {
   const slots: LobbySlotAnalysis[] = [];
-  const makeMatches = (seed: number, champion: string, championId: number) =>
-    Array.from({ length: 10 }, (_, k) => {
-      const base = buildMatch(k + seed, champion, championId);
+  const makeMatches = (seed: number, champion: string, championId: number) => {
+    const altPool = [103, 105, 25, 119, 55, 81, 64, 875, 412, 126, 134, 145, 17, 22, 40].filter(
+      (id) => id !== championId,
+    );
+    const altA = altPool[seed % altPool.length];
+    const altB = altPool[(seed * 3 + 5) % altPool.length];
+    return Array.from({ length: 10 }, (_, k) => {
+      // 主玩英雄 6 场 + 另外两个英雄各 2 场，让「常玩英雄」展示 3 个头像
+      const mainChamp = k % 4 === 0 || k % 4 === 1;
+      const pickedId = mainChamp ? championId : k % 4 === 2 ? altA : altB;
+      const pickedName = mainChamp ? champion : (CHAMPION_BRIEF[pickedId]?.name ?? champion);
+      const base = buildMatch(k + seed, pickedName, pickedId);
       const win = ((k * 7 + seed * 3) % 10) < 4 + (seed % 6);
       return {
         ...base,
         win,
+        // 常玩海斗（7 场）+ 少量大乱斗/单双排
+        mode: k === 3 || k === 8 ? ("aram" as const) : k === 6 ? ("ranked_solo" as const) : ("aram_hex" as const),
         kills: 3 + ((k * 5 + seed * 2) % 13),
         deaths: 2 + ((k + seed) % 6),
         assists: 5 + ((k * 2 + seed) % 11),
         cs: 110 + ((k * 17 + seed * 9) % 170),
         playedAt: `2026-12-${String(1 + ((k + seed) % 10)).padStart(2, "0")}T10:00:00Z`,
+        mvp: win && k % 4 === 0,
+        svp: !win && k % 5 === 3,
+        teamKdaBest: win && k % 4 === 0,
+        highestDamage: k % 3 === 1,
+        multiKillMax: [5, 4, 3, 2][k % 4],
+        killingSpreeMax: k % 6 === 4 ? 9 : 4 + (k % 4),
+        firstBlood: k % 2 === 0,
       };
     });
+  };
   BLUE_LINES.forEach((line, i) => {
     slots.push({
       slotId: `b${i}`,
@@ -140,26 +160,35 @@ export function seedDemoLobby() {
 
   // 战绩页示例：30 场，覆盖不同英雄/模式/胜负，便于检查列表密度与裁切
   const pool: Array<[string, number, MatchParticipantStats["mode"]]> = [
-    ["洛克", 875, "aram"],
-    ["菲兹", 105, "aram"],
+    ["洛克", 875, "aram_hex"],
+    ["菲兹", 105, "aram_hex"],
     ["莫甘娜", 25, "ranked_flex"],
     ["卡特琳娜", 55, "ranked_solo"],
-    ["德莱文", 119, "aram"],
+    ["德莱文", 119, "aram_hex"],
   ];
   const matches = Array.from({ length: 30 }, (_, i) => {
     const [championName, championId, mode] = pool[i % pool.length];
     const m = buildMatch(i, championName, championId);
+    const win = i % 3 !== 0;
     return {
       ...m,
       matchId: `DEMO${String(i).padStart(4, "0")}`,
       puuid: "puuid-demo",
       mode,
-      win: i % 3 !== 0,
+      win,
       kills: 5 + (i % 9),
       deaths: 2 + (i % 6),
       assists: 6 + (i % 7),
       cs: 120 + ((i * 13) % 160),
       playedAt: new Date(Date.UTC(2026, 11, 10 - (i % 10), 12, 30)).toISOString(),
+      // 仅用于演示徽章：MVP 金 / SVP 银 / 超神 / 四杀五杀；双杀、三杀、一血只作反例，不应显示
+      mvp: win && i % 5 === 1,
+      svp: !win && i % 4 === 3,
+      teamKdaBest: win && i % 5 === 1,
+      multiKillMax: [5, 4, 3, 2][i % 4],
+      killingSpreeMax: i % 6 === 4 ? 8 + (i % 3) : 4 + (i % 4),
+      highestDamage: i % 6 === 1 || i % 8 === 0,
+      firstBlood: i % 2 === 0,
     };
   });
   useAppStore.setState({ cachedMatches: matches });

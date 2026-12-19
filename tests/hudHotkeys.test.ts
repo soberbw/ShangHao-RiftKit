@@ -28,15 +28,13 @@ describe("局内快捷键", () => {
     expect(keyEventToVk(key("Unidentified"))).toBeNull();
   });
 
-  it("默认战况键跟随游戏设置，另外两个键是 Space / F8", () => {
+  it("默认计分板键跟随游戏设置（Tab），出装跟随默认 F8", () => {
     expect(DEFAULT_HUD_HOTKEYS).toEqual({
       enabled: true,
       scoreboardVk: 0,
-      detailVk: 0x20,
       buildVk: 0x77,
     });
     expect(hotkeyLabel(0)).toBe("Tab");
-    expect(hotkeyLabel(0x20)).toBe("Space");
     expect(hotkeyLabel(0x77)).toBe("F8");
   });
 
@@ -45,22 +43,18 @@ describe("局内快捷键", () => {
     expect(normalizeHotkeys({ enabled: false, detailVk: 999, buildVk: 0, scoreboardVk: -1 })).toEqual({
       enabled: false,
       scoreboardVk: 0,
-      detailVk: 0x20,
       buildVk: 0x77,
     });
+    // 旧版本单独的战况键（detailVk）已合并进计分板键：读取旧存档时忽略该字段
     expect(normalizeHotkeys({ enabled: true, scoreboardVk: 0x09, detailVk: 0x41, buildVk: 0x78 })).toEqual({
       enabled: true,
       scoreboardVk: 0x09,
-      detailVk: 0x41,
       buildVk: 0x78,
     });
   });
 
-  it("三个动作各自对应唯一配置字段", () => {
-    expect(HUD_HOTKEY_ACTIONS.map((a) => HOTKEY_FIELD[a.id])).toEqual([
-      "scoreboardVk",
-      "detailVk",
-      "buildVk",
-    ]);
+  it("两个动作各自对应唯一配置字段，不再有单独的战况分析键", () => {
+    expect(HUD_HOTKEY_ACTIONS.map((a) => a.id)).toEqual(["scoreboard", "build"]);
+    expect(HUD_HOTKEY_ACTIONS.map((a) => HOTKEY_FIELD[a.id])).toEqual(["scoreboardVk", "buildVk"]);
   });
 });

@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Sparkles } from "lucide-react";
 import { AugmentCrest, ItemIcon } from "@/components/LoLAssets";
 import { AUGMENTS_DB } from "@/data/knowledgeBase";
@@ -47,17 +46,11 @@ export function BuildStyleList({
   /** 悬浮窗等窄区域用的紧凑字号（结构不变） */
   dense?: boolean;
 }) {
-  const [open, setOpen] = useState<Set<string>>(() => new Set(activeId ? [activeId] : []));
-  useEffect(() => {
-    if (!activeId) return;
-    setOpen((prev) => (prev.has(activeId) ? prev : new Set(prev).add(activeId)));
-  }, [activeId]);
-
   return (
     <div className="flex flex-col gap-1.5">
       {presets.map((p) => {
         const active = p.id === activeId;
-        const expanded = active || open.has(p.id);
+        const expanded = active;
         const grade = p.grade ?? "B";
         const coreItems = (p.coreItems?.length ? p.coreItems : p.items).slice(0, 6);
         const augs = p.coreAugments ?? [];
@@ -73,10 +66,7 @@ export function BuildStyleList({
             <button
               type="button"
               aria-expanded={expanded}
-              onClick={() => {
-                onSelect(p.id);
-                setOpen((prev) => new Set(prev).add(p.id));
-              }}
+              onClick={() => onSelect(p.id)}
               className={`flex w-full items-center gap-2 text-left ${dense ? "px-2 py-1.5" : "px-2.5 py-2"}`}
             >
               <span
@@ -117,7 +107,7 @@ export function BuildStyleList({
                           <span
                             key={name}
                             title={name}
-                            className="inline-flex max-w-full items-center gap-1 rounded-[7px] bg-[var(--sg-fill-2)] px-1.5 py-1 text-[11px] text-[var(--sg-ink-0)]"
+                            className="inline-flex max-w-full items-center gap-1.5 rounded-[6px] bg-[var(--sg-fill-2)] px-1.5 py-0.5 text-[11px] text-[var(--sg-ink-0)]"
                           >
                             {meta ? (
                               <AugmentCrest
@@ -126,6 +116,7 @@ export function BuildStyleList({
                                 tier={meta.tier}
                                 iconUrl={meta.iconUrl}
                                 cdnFallbackUrl={meta.cdnFallbackUrl}
+                                size="xs"
                               />
                             ) : (
                               <Sparkles className="h-3 w-3 shrink-0 text-[var(--sg-blue)]" />

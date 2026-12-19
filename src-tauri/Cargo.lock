@@ -3413,11 +3413,12 @@ dependencies = [
 
 [[package]]
 name = "shanghao-lol"
-version = "0.8.22"
+version = "0.8.23"
 dependencies = [
  "base64 0.22.1",
  "chrono",
  "ed25519-dalek",
+ "futures-util",
  "hex",
  "proptest",
  "rand 0.8.8",

@@ -164,6 +164,18 @@ describe("评分引擎确定性与边界处理", () => {
     expect(aramScore.score).toBeGreaterThan(rankedSameStats.score);
   });
 
+  it("一血、双杀、三杀不再作为评分高光展示，四杀/五杀才加团战收割分", () => {
+    const noExtra = scoreSingleMatch({ ...baseMatch, firstBlood: true, multiKillMax: 3 });
+    expect(noExtra.breakdown.some((b) => b.label === "一血突破")).toBe(false);
+    expect(noExtra.breakdown.some((b) => b.label === "团战收割")).toBe(false);
+
+    const quadra = scoreSingleMatch({ ...baseMatch, multiKillMax: 4 });
+    const penta = scoreSingleMatch({ ...baseMatch, multiKillMax: 5 });
+    expect(quadra.breakdown.find((b) => b.label === "团战收割")?.delta).toBe(20);
+    expect(penta.breakdown.find((b) => b.label === "团战收割")?.delta).toBe(40);
+    expect(quadra.score).toBeGreaterThan(noExtra.score);
+  });
+
   it("评分带规则版本，跨版本不可直接比较；KD 按 WeGame (K+A)/D×3 口径计算", () => {
     const res = scoreSingleMatch(baseMatch);
     expect(res.ruleVersion).toBe(SCORING_RULE_VERSION);

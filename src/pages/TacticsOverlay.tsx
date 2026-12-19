@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
-import { getActiveAccount, useAppStore } from "@/stores/appStore";
+import { getActiveAccount, readPersistedProfile, useAppStore } from "@/stores/appStore";
 import { useOverlayCanvas } from "@/lib/overlayScale";
 import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
 import {
@@ -11,6 +11,7 @@ import {
   findSelfPlayer,
   formatClock,
   formatGold,
+  isRiftMode,
   matchupRows,
   objectiveTimers,
   parseLiveGame,
@@ -19,12 +20,19 @@ import {
   type LivePlayer,
   type LiveTeam,
 } from "@/features/prophet/liveTactics";
+import { isLoopbackEndpoint } from "@/features/ai/modelPresets";
+import { aiSituationKey, buildTacticsAiFacts, parseTacticsAiLines } from "@/features/prophet/tacticsAi";
 
 /** 设计稿尺寸 = 1080p 下浮窗（0.965H × 0.21H）的 CSS 尺寸，再整体 zoom 铺满实际窗口 */
 const DESIGN_W = 1042;
 const DESIGN_H = 227;
-/** 没有小龙/大龙的地图（大乱斗 / 海斗 / 斗魂）不显示资源计时 */
-const NO_RIFT_MODES = new Set(["ARAM", "KIWI", "CHERRY"]);
+
+/** 演示用 AI 建议（预览中心 ?mode=tactics-overlay&demo=1） */
+const DEMO_AI_LINES = [
+  "对面打野在梦游，趁现在压塔开团",
+  "后排别扎堆，防辛德拉一套推三个",
+  "下一件先补魔抗，别被秒成渣",
+];
 
 interface ScoutInfo {
   tier: string;
@@ -35,9 +43,9 @@ interface ScoutInfo {
 }
 
 /**
- * 局内 Tab + 空格的「战况分析」：
+ * 局内按住 Tab 的「战况分析」：
  * 紧贴官方计分板下沿、比计分板略窄的长框（位置/尺寸由 hud.rs place_tactics 负责），
- * 像计分板延伸出来的下半截。按住 Tab 的简单文字注释不在这里，走原生分层文字。
+ * 像计分板延伸出来的下半截；与计分板上的名字线注释（原生分层文字）同屏出现。
  *
  * 可见状态与对局数据都由本页轮询，不依赖事件是否恰好送达（隐藏 WebView 偶发漏事件时
  * 以前会停在一片空白）。数据由后端进局后预热，正常 1 秒内就是现成的。
@@ -52,6 +60,12 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
   const tiers = useAppStore(getActiveAccount).horseTiers;
   const clientQueueId = useAppStore((s) => s.clientStatus.currentQueueId);
   const canvas = useOverlayCanvas(DESIGN_H, DESIGN_W);
+  /** 战况面板的 AI 实时建议（只有用户配置了模型 API 才请求与展示） */
+  const [aiCfg, setAiCfg] = useState({ endpoint: "", model: "" });
+  const [aiKeyReady, setAiKeyReady] = useState(false);
+  const [aiLines, setAiLines] = useState<string[]>([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const aiRef = useRef({ key: "", at: 0, inFlight: false, mode: "" });
 
   useEffect(() => {
     if (demo) {
@@ -132,6 +146,82 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
     return () => { alive = false; window.clearInterval(timer); };
   }, [demo, view.show]);
 
+  // 浮层窗口启动时就预建了：每次打开面板时重新读一次落盘配置，主窗口刚保存的 AI 设置也能生效
+  useEffect(() => {
+    const fresh = readPersistedProfile().aiReview;
+    const next = { endpoint: (fresh?.endpoint ?? "").trim(), model: (fresh?.model ?? "").trim() };
+    setAiCfg((prev) => (prev.endpoint === next.endpoint && prev.model === next.model ? prev : next));
+  }, [view.show]);
+
+  useEffect(() => {
+    if (demo || !isTauriRuntime()) return;
+    let alive = true;
+    const check = () => {
+      void desktopBridge
+        .getAiKeyStatus("user_ai_provider")
+        .then((s) => {
+          if (alive) setAiKeyReady(Boolean(s.configured));
+        })
+        .catch(() => {});
+    };
+    check();
+    const timer = window.setInterval(() => {
+      if (view.show) check();
+    }, 4000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [demo, view.show]);
+
+  const aiConfigured = Boolean(aiCfg.endpoint && aiCfg.model && (isLoopbackEndpoint(aiCfg.endpoint) || aiKeyReady));
+  /** 预览中心 demo 也展示 AI 区块；真实对局仅在配置了模型 API 时展示 */
+  const aiVisible = demo || aiConfigured;
+
+  // AI 实时建议：进局后在后台节流预取（30 秒一段局势变化才请求），打开面板时立刻有结果；
+  // 面板打开且结果偏旧时再补一次刷新。请求不阻塞界面，失败保持上一条或静默。
+  useEffect(() => {
+    if (demo) {
+      setAiLines(live ? DEMO_AI_LINES : []);
+      setAiLoading(false);
+      return;
+    }
+    if (!aiConfigured) {
+      setAiLines([]);
+      setAiLoading(false);
+      aiRef.current = { key: "", at: 0, inFlight: false, mode: "" };
+      return;
+    }
+    if (!live) return;
+    const ally = findSelfPlayer(live)?.team ?? "ORDER";
+    const key = aiSituationKey(live, ally);
+    const now = Date.now();
+    const state = aiRef.current;
+    if (state.inFlight) return;
+    const stale = view.show && now - state.at > 10000;
+    if (!stale && (key === state.key || now - state.at < 12000)) return;
+    if (now - state.at < 5000) return;
+    state.inFlight = true;
+    state.key = key;
+    state.at = now;
+    if (state.mode !== live.gameMode) {
+      state.mode = live.gameMode;
+      setAiLines([]);
+    }
+    setAiLoading(true);
+    const rift = isRiftMode(live);
+    const advice = buildAdvice(live, ally);
+    const facts = buildTacticsAiFacts(live, ally, { summary: advice.summary, call: advice.call, tip: advice.tip });
+    void desktopBridge.analyzeLiveTactics(aiCfg.endpoint, aiCfg.model, facts).then((res) => {
+      state.inFlight = false;
+      if (res.ok && res.content) {
+        const lines = parseTacticsAiLines(res.content, rift);
+        setAiLines(lines);
+      }
+      setAiLoading(false);
+    });
+  }, [live, view.show, aiConfigured, aiCfg.endpoint, aiCfg.model, demo]);
+
   const gameMode = live?.gameMode.toUpperCase() ?? "";
   const modeQueue =
     gameMode === "KIWI" ? 2400 : gameMode === "ARAM" ? 450 : gameMode === "CHERRY" ? 1700 : (clientQueueId ?? null);
@@ -190,8 +280,8 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
         ? "text-[var(--hud-ink)]"
         : "text-[var(--hud-danger)]";
 
-  // 资源计时：只给召唤师峡谷类地图；大龙 20 分钟才首刷，太早不占位置
-  const isRift = !NO_RIFT_MODES.has(gameMode);
+  // 资源计时：只给召唤师峡谷类地图（大乱斗/海斗/斗魂没有小龙大龙，也不出现任何相关字样）
+  const isRift = isRiftMode(live);
   const baronSeen = live.events.some((e) => e.name === "BaronKill");
   const shownTimers = isRift
     ? objectiveTimers(live).filter((t) => t.key === "dragon" || live.gameTime >= 900 || baronSeen)
@@ -214,8 +304,8 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
   const bestAlly = [...allyScouts].sort((a, b) => b.s.score - a.s.score)[0] ?? null;
   const hasScout = Boolean(bestEnemy || bestAlly);
 
-  const chip = (label: string, value: string, tone = "text-[var(--hud-ink)]") => (
-    <div className="flex items-center gap-1 rounded-[6px] bg-[var(--hud-end)] px-1.5 py-0.5">
+  const chip = (label: string, value: string, tone = "text-[var(--hud-ink)]", key?: string) => (
+    <div key={key} className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] bg-[var(--hud-end)] px-1.5 py-0.5">
       <span className="text-[10px] text-[var(--hud-sub)]">{label}</span>
       <span className={`text-[12px] font-semibold tabular-nums ${tone}`}>{value}</span>
     </div>
@@ -237,7 +327,7 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
 
   const rowLine2 = (p: LivePlayer | null, side: "ally" | "enemy") => {
     if (!p) return "";
-    if (p.isDead) return `阵亡 ${Math.ceil(p.respawnTimer)}s`;
+    if (p.isDead) return `阵亡 ${Math.ceil(p.respawnTimer)}s · ${p.kills}/${p.deaths}/${p.assists}`;
     const base = `${p.kills}/${p.deaths}/${p.assists} · ${p.cs} 刀`;
     const scout = scoutOf(p, side);
     return scout ? `${base} · ${Math.round(scout.winRate)}%` : base;
@@ -246,43 +336,79 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
   const visibleRows = rows.some((r) => r.ally || r.enemy) ? rows.filter((r) => r.ally || r.enemy) : rows;
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[var(--hud-base)]">
+    <div
+      className="h-screen w-screen select-none overflow-hidden bg-[var(--hud-base)]"
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <div
         style={{ zoom: canvas.zoom, width: canvas.width, height: DESIGN_H }}
         className="flex flex-col overflow-hidden border-2 border-t-0 border-[var(--hud-divider)] bg-[var(--hud-start)] px-3 py-1.5 text-[var(--hud-ink)]"
       >
-        <header className="flex shrink-0 items-center gap-2 border-b border-[var(--hud-divider)] pb-1.5">
-          <span className="text-[14.5px] font-bold text-[var(--hud-gold)]">战况分析</span>
-          <span className={`text-[12px] font-semibold ${summaryTone}`}>{advice.summary}</span>
-          <span className="mr-1 text-[10.5px] tabular-nums text-[var(--hud-sub)]">{formatClock(live.gameTime)}</span>
-          <div className="flex items-center gap-1">
+        <header className="flex shrink-0 items-center gap-2 border-b border-[var(--hud-divider)] pb-1">
+          <span className="shrink-0 text-[14.5px] font-bold text-[var(--hud-gold)]">战况分析</span>
+          <span className={`shrink-0 text-[12px] font-semibold ${summaryTone}`}>{advice.summary}</span>
+          <span className="max-w-[130px] shrink-0 truncate text-[10.5px] text-[var(--hud-sub)]">{advice.vibe}</span>
+          <span className="mr-1 shrink-0 text-[10.5px] tabular-nums text-[var(--hud-sub)]">{formatClock(live.gameTime)}</span>
+          <div className="flex min-w-0 items-center gap-1 overflow-hidden">
             {chip("人头", `${self.kills} : ${foe.kills}`)}
             {chip("经济差", formatGold(odds.edge.gold), odds.edge.gold >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]")}
             {chip("等级差", `${odds.edge.level > 0 ? "+" : ""}${odds.edge.level}`, odds.edge.level >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]")}
             {chip("存活", `${self.alive} : ${foe.alive}`, self.alive >= foe.alive ? "text-[var(--hud-ink)]" : "text-[var(--hud-danger)]")}
-            {chip("小龙", `${self.dragons} : ${foe.dragons}`)}
-            {self.barons + foe.barons > 0 ? chip("大龙", `${self.barons} : ${foe.barons}`) : null}
+            {isRift ? chip("小龙", `${self.dragons} : ${foe.dragons}`) : null}
+            {isRift && self.barons + foe.barons > 0 ? chip("大龙", `${self.barons} : ${foe.barons}`) : null}
             {chip("推塔", `${self.towers} : ${foe.towers}`)}
+            {shownTimers.map((t) =>
+              chip(
+                t.key === "dragon" ? "下条小龙" : "下条大龙",
+                t.ready ? "已刷新" : formatClock(t.eta),
+                t.ready ? "text-[var(--hud-aqua)]" : t.eta <= 45 ? "text-[var(--hud-gold)]" : "text-[var(--hud-ink)]",
+                t.key,
+              ),
+            )}
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1.5 text-[11px]">
             <span className="font-semibold text-[var(--hud-aqua)]">己方 {odds.ally}%</span>
-            <div className="h-2 w-24 overflow-hidden rounded-full bg-[var(--hud-divider)]">
+            <div className="h-2 w-16 overflow-hidden rounded-full bg-[var(--hud-divider)]">
               <div className="h-full rounded-full bg-[var(--hud-gold)]" style={{ width: `${odds.ally}%` }} />
             </div>
             <span className="font-semibold text-[var(--hud-danger)]">敌方 {odds.enemy}%</span>
           </div>
         </header>
 
-        <div className="mt-1.5 grid min-h-0 flex-1 grid-cols-[1fr_1fr_1.15fr] gap-2.5">
+        <div className="mt-1 grid min-h-0 flex-1 grid-cols-[1.06fr_0.98fr_1.12fr] gap-2.5">
           <div className="flex min-h-0 flex-col gap-1.5">
-            <section className="shrink-0 rounded-[7px] border border-[var(--hud-gold)]/45 bg-[var(--hud-end)] px-2.5 py-1.5">
-              <div className="mb-0.5 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">现在怎么打</div>
-              <p className="text-[12.5px] font-semibold leading-[16px] text-[var(--hud-ink)]">{advice.call}</p>
+            <section className="shrink-0 rounded-[7px] border border-[var(--hud-gold)]/45 bg-[var(--hud-end)] px-2.5 py-1">
+              <div className="mb-0.5 flex items-center justify-between gap-2 leading-[13px]">
+                <span className="text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">这波怎么打</span>
+                {aiVisible ? (
+                  <span className="inline-flex items-center rounded-[4px] bg-[var(--hud-aqua)]/15 px-1 text-[8.5px] font-bold leading-[13px] text-[var(--hud-aqua)]">
+                    AI 支招
+                  </span>
+                ) : null}
+              </div>
+              <p className="text-[12px] font-semibold leading-[16px] text-[var(--hud-ink)]">{advice.call}</p>
+              <p className="text-[10.5px] leading-[14px] text-[var(--hud-sub)]">{advice.tip}</p>
+              {aiVisible && aiLines.length > 0 ? (
+                <ul className="mt-0.5 border-t border-[var(--hud-divider)] pt-0.5 text-[11px] leading-[14px] text-[var(--hud-aqua)]">
+                  {aiLines.map((line, idx) => (
+                    <li key={`${idx}-${line}`} className="truncate">
+                      · {line}
+                    </li>
+                  ))}
+                </ul>
+              ) : aiVisible && aiLoading ? (
+                <div className="mt-0.5 text-[10px] leading-[13px] text-[var(--hud-sub)]">AI 正在掐指一算…</div>
+              ) : null}
             </section>
-            <section className="min-h-0 flex-1 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1.5">
-              <div className="mb-0.5 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">重点人物</div>
-              <ul className="space-y-0.5 text-[11.5px] leading-[15px]">
-                {advice.threats.map((line) => (
+            <section className="shrink-0 rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1">
+              <div className="mb-0.5 flex items-center justify-between gap-2 leading-[13px]">
+                <span className="shrink-0 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">针对出装</span>
+                <span className="shrink-0 text-[9.5px] text-[var(--hud-sub)]">
+                  AD {advice.damage.ad} · AP {advice.damage.ap} · 混合 {advice.damage.mixed}
+                </span>
+              </div>
+              <ul className="text-[11px] leading-[14px]">
+                {advice.items.map((line) => (
                   <li key={line}>· {line}</li>
                 ))}
               </ul>
@@ -290,66 +416,30 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
           </div>
 
           <div className="flex min-h-0 flex-col gap-1.5 overflow-hidden">
-            <section className="shrink-0 rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1.5">
-              <div className="mb-0.5 flex items-center justify-between gap-2">
-                <span className="shrink-0 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">针对出装</span>
-                <span className="shrink-0 text-[9.5px] text-[var(--hud-sub)]">
-                  AD {advice.damage.ad} · AP {advice.damage.ap} · 混合 {advice.damage.mixed}
-                </span>
-              </div>
-              <ul className="space-y-0.5 text-[11px] leading-[14.5px]">
-                {advice.items.map((line) => (
+            <section className="min-h-0 flex-1 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1.5">
+              <div className="mb-0.5 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">重点人物</div>
+              <ul className="space-y-0.5 text-[11px] leading-[14px]">
+                {advice.threats.map((line) => (
                   <li key={line}>· {line}</li>
                 ))}
               </ul>
             </section>
-
-            {shownTimers.length > 0 || hasScout ? (
-              <section className="flex min-h-0 flex-col gap-1 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1.5">
-                {shownTimers.length > 0 ? (
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <span className="shrink-0 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">资源计时</span>
-                    <div className="flex items-center gap-1">
-                      {shownTimers.map((t) => (
-                        <span
-                          key={t.key}
-                          className="inline-flex items-center gap-1 rounded-[5px] bg-[var(--hud-start)] px-1.5 py-[1px] text-[10px]"
-                        >
-                          <span className="text-[var(--hud-sub)]">{t.label}</span>
-                          <span
-                            className={`font-semibold tabular-nums ${
-                              t.ready
-                                ? "text-[var(--hud-aqua)]"
-                                : t.eta <= 45
-                                  ? "text-[var(--hud-gold)]"
-                                  : "text-[var(--hud-ink)]"
-                            }`}
-                          >
-                            {t.ready ? "已刷新" : `剩 ${formatClock(t.eta)}`}
-                          </span>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-                {hasScout ? (
-                  <>
-                    <div className="flex shrink-0 items-center justify-between">
-                      <span className="text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">选手成色</span>
-                      <span className="text-[9px] text-[var(--hud-sub)]">参考选人前战绩</span>
-                    </div>
-                    <ul className="min-h-0 space-y-0.5 overflow-hidden text-[10.5px] leading-[14.5px]">
-                      {bestEnemy ? scoutRow("敌方最强", "text-[var(--hud-danger)]", bestEnemy) : null}
-                      {worstEnemy ? scoutRow("敌方最弱", "text-[var(--hud-aqua)]", worstEnemy) : null}
-                      {bestAlly ? scoutRow("我方最强", "text-[var(--hud-gold)]", bestAlly) : null}
-                    </ul>
-                  </>
-                ) : null}
+            {hasScout ? (
+              <section className="shrink-0 rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1">
+                <div className="mb-0.5 flex shrink-0 items-center justify-between">
+                  <span className="text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">选手成色</span>
+                  <span className="text-[9px] text-[var(--hud-sub)]">参考选人前战绩</span>
+                </div>
+                <ul className="space-y-0.5 text-[10.5px] leading-[14px]">
+                  {bestEnemy ? scoutRow("对面大腿", "text-[var(--hud-danger)]", bestEnemy) : null}
+                  {worstEnemy ? scoutRow("对面最菜", "text-[var(--hud-aqua)]", worstEnemy) : null}
+                  {bestAlly ? scoutRow("我方大腿", "text-[var(--hud-gold)]", bestAlly) : null}
+                </ul>
               </section>
             ) : null}
           </div>
 
-          <section className="min-h-0 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2 py-1.5">
+          <section className="min-h-0 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2 py-1">
             <div className="mb-0.5 flex items-center justify-between px-0.5">
               <span className="text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">五路对位</span>
               {hasScout ? <span className="text-[9px] text-[var(--hud-sub)]">行尾为选人前胜率</span> : null}

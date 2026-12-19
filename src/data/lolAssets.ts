@@ -564,7 +564,7 @@ export function getItemDisplayName(ref: number | string): string {
 }
 
 export function getSpellIconUrl(spellId: number): string {
-  return `/lol-assets/spells/${spellId}.png`;
+  return `/lol-assets/spells/${spellId}.webp`;
 }
 
 export function getSpellCdnFallbackUrl(spellId: number): string | null {
@@ -585,7 +585,7 @@ function resolveRuneId(ref: number | string): number | null {
 
 export function getRuneIconUrl(ref: number | string): string | null {
   const id = resolveRuneId(ref);
-  return id ? `/lol-assets/runes/${id}.png` : null;
+  return id ? `/lol-assets/runes/${id}.webp` : null;
 }
 
 export function getRuneCdnFallbackUrl(ref: number | string): string | null {

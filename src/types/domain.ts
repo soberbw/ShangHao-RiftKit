@@ -133,11 +133,15 @@ export interface MatchParticipantStats {
   teamDamage: number;
   firstBlood?: boolean;
   multiKillMax?: number;
+  /** 本局对英雄伤害为全场最高（严格高于其他所有人，并列不算）；旧缓存缺失表示未打标 */
+  highestDamage?: boolean;
   /** 本局最长连续击杀（不死亡连杀），≥8 达成「超神」；旧缓存缺失为 null */
   killingSpreeMax?: number | null;
-  /** 本局队内综合表现最佳：胜方为 MVP，败方为 SVP（10 人完整对局才计算，缺失表示未打标） */
+  /** 本局队内综合表现最佳：胜方为 MVP，败方为 SVP（完整 5v5 对局才计算，缺失表示未打标） */
   mvp?: boolean;
   svp?: boolean;
+  /** 本局 KDA 队内三项第一：击杀全队最多、死亡全队最少、助攻全队最多（KDA 红字高亮；缺失表示未打标） */
+  teamKdaBest?: boolean;
   items: number[];
   summonerSpells: [number, number];
   keystoneRune: number;
@@ -220,6 +224,10 @@ export interface ChampionMeta {
     starter?: string[];
     core?: string[];
     situational?: string[];
+    /** 同分路存在多套流派时的备选标识（如 ap / onhit）；主推流派或无多套流派时缺省 */
+    variantKey?: string;
+    /** 同分路多套流派的中文名（如「AP 爆发流」「AD 特效流」）；缺省时标题为「XX常规出装」 */
+    variantLabel?: string;
     skillOrder?: string | null;
     recommendedRunes?: ChampionMeta["recommendedRunes"];
   }>;

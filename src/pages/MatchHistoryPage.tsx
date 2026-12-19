@@ -26,6 +26,8 @@ import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import { kdaToneClass, kdaToneHint, MatchBadges } from "@/features/prophet/matchDisplay";
+import { PlayerOverviewCard } from "@/features/prophet/PlayerOverviewCard";
+import { ScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import type { MatchParticipantStats } from "@/types/domain";
 
 
@@ -119,6 +121,10 @@ export const MatchHistoryPage = () => {
           description="已停止战绩预取与缓存同步，打开上方开关即可查看记录。"
         />
       ) : (
+        <>
+        {cachedMatches.length > 0 ? (
+          <PlayerOverviewCard matches={cachedMatches} className="shrink-0" />
+        ) : null}
         <div className="grid min-h-0 flex-1 gap-3.5 lg:grid-cols-[1.55fr_1fr]">
           <SectionCard
             className="flex min-h-0 flex-col overflow-hidden"
@@ -183,7 +189,10 @@ export const MatchHistoryPage = () => {
                 }
               />
             ) : (
-              <div className="sg-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pb-3 pr-1 [scrollbar-gutter:auto]">
+              <ScrollEdgeFade
+                className="min-h-0 flex-1"
+                innerClassName="sg-scroll space-y-2 pb-3 pr-1 [scrollbar-gutter:auto]"
+              >
                 {/* 列头：与下方每一行使用同一套网格列宽，保证纵向对齐 */}
                 <div className="grid grid-cols-[68px_minmax(96px,1fr)_46px_106px_140px_52px] items-center gap-x-2 pl-4 pr-3 text-[11px] font-semibold text-[var(--sg-ink-2)]">
                   <span>英雄</span>
@@ -258,7 +267,7 @@ export const MatchHistoryPage = () => {
                         {res.score}
                       </div>
 
-                      {/* 第 2 行：KDA / 补刀 / 伤害 分块留白，右侧空白放图标徽章（超神/五杀/四杀/三杀/MVP 等） */}
+                      {/* 第 2 行：KDA / 补刀 / 伤害 分块留白，右侧空白放图标徽章（MVP/SVP/超神/五杀/四杀） */}
                       <div className="col-span-4 col-start-2 row-start-2 flex min-w-0 items-center gap-2.5 text-[12px] tabular-nums">
                         <span className="flex shrink-0 items-center gap-1.5">
                           <span className="text-[10px] font-medium text-[var(--sg-ink-2)]">KDA</span>
@@ -284,11 +293,14 @@ export const MatchHistoryPage = () => {
                     </button>
                   );
                 })}
-              </div>
+              </ScrollEdgeFade>
             )}
           </SectionCard>
 
-          <div className="sg-scroll flex min-h-0 flex-col gap-2.5 overflow-y-auto pb-1 pr-1">
+          <ScrollEdgeFade
+            className="min-h-0"
+            innerClassName="sg-scroll flex flex-col gap-2.5 pb-1 pr-1"
+          >
             {growthProfile ? (
               <GrowthRadarCard profile={growthProfile} className="shrink-0" />
             ) : null}
@@ -309,8 +321,11 @@ export const MatchHistoryPage = () => {
             >
               {selectedMatch && selectedScore ? (
                 // 内容（含 AI 报告）允许在详情内部滚动，但不撑破卡片
-                <div className="sg-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
-                  <div className="rk-hero-inset flex h-[138px] shrink-0 flex-col justify-between rounded-[14px] p-3">
+                <ScrollEdgeFade
+                  className="min-h-0 flex-1"
+                  innerClassName="sg-scroll space-y-2 pr-1"
+                >
+                  <div className="rk-hero-inset flex h-[138px] shrink-0 flex-col justify-between rounded-[14px] p-2.5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <ChampionAvatar
@@ -319,7 +334,7 @@ export const MatchHistoryPage = () => {
                           size="lg"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="flex h-[24px] min-w-0 flex-nowrap items-center gap-2">
+                          <div className="flex h-[22px] min-w-0 flex-nowrap items-center gap-2">
                             <span
                               className="min-w-0 truncate text-[15px] font-semibold text-[var(--sg-ink-0)]"
                               title={`${selectedMatch.championName} · ${matchContextLabel(selectedMatch.mode, selectedMatch.role)}`}
@@ -329,7 +344,6 @@ export const MatchHistoryPage = () => {
                             {clientStatus.rankedTier ? (
                               <RankCrestBadge tierText={clientStatus.rankedTier} compact />
                             ) : null}
-                            <MatchBadges match={selectedMatch} className="shrink-0" />
                           </div>
                           <div className="mt-1 flex min-w-0 items-center gap-2 truncate text-[12px] tabular-nums text-[var(--sg-ink-2)]">
                             <span className="text-[10px] font-medium text-[var(--sg-ink-2)]">KDA</span>
@@ -351,7 +365,12 @@ export const MatchHistoryPage = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--sg-divider)] bg-[var(--sg-fill-1)]/85 px-2.5 py-1.5">
+                    {/* 徽章独立一行：多徽章时不再把英雄名挤成一个字；无徽章时保留占位不跳动 */}
+                    <div className="flex h-[20px] items-center">
+                      <MatchBadges match={selectedMatch} />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--sg-divider)] bg-[var(--sg-fill-1)]/85 px-2.5 py-1">
                       <SpellRuneCluster
                         spells={selectedMatch.summonerSpells}
                         keystoneRune={selectedMatch.keystoneRune}
@@ -396,15 +415,16 @@ export const MatchHistoryPage = () => {
                     {segments.map((s,i)=><p key={i} className="mt-2 break-words"><strong className="text-[var(--sg-blue)]">{Math.floor(s.offsetSec/60)}:{String(s.offsetSec%60).padStart(2,"0")}</strong> {s.text}</p>)}
                   </details>}
                   {showReview ? <MatchReviewPanel match={selectedMatch} /> : null}
-                </div>
+                </ScrollEdgeFade>
               ) : (
                 <EmptyState title="请选择一场对局" description="点击左侧列表查看单局分项加减分详情。" />
               )}
             </SectionCard>
 
 
-          </div>
+          </ScrollEdgeFade>
         </div>
+        </>
       )}
     </div>
   );

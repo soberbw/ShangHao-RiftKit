@@ -24,7 +24,7 @@ export interface ChampionGrowthProfile {
   sample: number;
   winRate: number;
   avgKda: number;
-  /** 与对局引擎一致的 150..999 综合评分 */
+  /** 与对局引擎一致的 150..999 综合战力 */
   overall: number;
   dims: GrowthDimension[];
   confidence: "low" | "medium" | "high";

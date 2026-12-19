@@ -20,6 +20,7 @@ import {
   trackLiquidSpecular,
 } from "@/design-system/components";
 import { LiquidGlassDefs } from "@/design-system/LiquidGlassFilter";
+import { useScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import { CLIENT_PHASE_LABELS } from "@/features/client/phaseLabels";
 import { formatPlayedAt } from "@/lib/format";
 import { desktopBridge } from "@/services/bridge";
@@ -52,6 +53,11 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
   const setAlwaysOnTop = useAppStore((s) => s.setAlwaysOnTop);
   const dismissToast = useAppStore((s) => s.dismissToast);
   const pushToast = useAppStore((s) => s.pushToast);
+
+  // 主内容区（页面级滚动时）同样在上下边缘做渐隐 + 毛玻璃
+  const mainViewportRef = React.useRef<HTMLDivElement>(null);
+  const mainRef = React.useRef<HTMLElement>(null);
+  useScrollEdgeFade(mainViewportRef, mainRef);
 
   const phaseMeta = PHASE_COPY[clientStatus.phase] ?? PHASE_COPY.stopped;
 
@@ -259,11 +265,13 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
           </div>
         </aside>
 
-        <main className="sg-scroll min-w-0 flex-1 overflow-y-auto pr-0.5">
-          <div key={activePrimaryNav} className="sg-page-in mx-auto flex h-full max-w-[1180px] flex-col gap-2.5 pb-1">
-            {children}
-          </div>
-        </main>
+        <div ref={mainViewportRef} className="sg-edge-viewport min-w-0 flex-1">
+          <main ref={mainRef} className="sg-edge-list sg-scroll pr-0.5">
+            <div key={activePrimaryNav} className="sg-page-in mx-auto flex h-full max-w-[1180px] flex-col gap-2.5 pb-1">
+              {children}
+            </div>
+          </main>
+        </div>
       </div>
 
       <ToastStack items={toasts} onDismiss={dismissToast} />

@@ -355,7 +355,7 @@ export const InfoHint = ({
         tipWidth={280}
         reserveHeight={88}
         as="span"
-        className="sg-tooltip-surface pointer-events-none fixed z-[120] w-[280px] max-w-[calc(100vw-24px)] rounded-[12px] px-3 py-2 text-[12px] font-normal leading-relaxed text-[var(--sg-ink-1)]"
+        className="sg-tooltip-surface pointer-events-none fixed z-[120] w-[280px] max-w-[calc(100vw-24px)] whitespace-pre-line rounded-[12px] px-3 py-2 text-[12px] font-normal leading-relaxed text-[var(--sg-ink-1)]"
       >
         {text}
       </FixedTooltipPortal>

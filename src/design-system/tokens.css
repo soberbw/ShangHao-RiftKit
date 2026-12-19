@@ -192,6 +192,8 @@ html[data-shell="build-overlay"],
 html[data-shell="build-overlay"] body,
 html[data-shell="build-overlay"] #root {
   background: var(--hud-base) !important;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -431,6 +433,104 @@ a,
   background: rgba(128, 145, 168, 0.35);
 }
 
+/* ---------- 滚动边缘渐隐 + 毛玻璃（对齐上号语音聊天框的上下翻页淡入模糊） ----------
+   由 ScrollEdgeFade 在外层容器上按滚动位置挂 data-content-above / data-content-below：
+   1) 滚动内容本身用多段 mask 在对应边缘渐隐；
+   2) 外层 ::before / ::after 叠一层带渐变 mask 的 backdrop blur，越靠边越模糊。 */
+.sg-edge-viewport {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.sg-edge-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sg-edge-viewport[data-content-above] { --sg-edge-top: 28px; }
+.sg-edge-viewport[data-content-below] { --sg-edge-bottom: 34px; }
+.sg-edge-viewport:is([data-content-above], [data-content-below]) > .sg-edge-list {
+  --sg-edge-fade-top: var(--sg-edge-top, 0px);
+  --sg-edge-fade-bottom: var(--sg-edge-bottom, 0px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 18%) calc(var(--sg-edge-fade-top) * 0.28),
+    rgb(0 0 0 / 75%) calc(var(--sg-edge-fade-top) * 0.68),
+    #000 var(--sg-edge-fade-top),
+    #000 calc(100% - var(--sg-edge-fade-bottom)),
+    rgb(0 0 0 / 75%) calc(100% - var(--sg-edge-fade-bottom) * 0.68),
+    rgb(0 0 0 / 18%) calc(100% - var(--sg-edge-fade-bottom) * 0.28),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 18%) calc(var(--sg-edge-fade-top) * 0.28),
+    rgb(0 0 0 / 75%) calc(var(--sg-edge-fade-top) * 0.68),
+    #000 var(--sg-edge-fade-top),
+    #000 calc(100% - var(--sg-edge-fade-bottom)),
+    rgb(0 0 0 / 75%) calc(100% - var(--sg-edge-fade-bottom) * 0.68),
+    rgb(0 0 0 / 18%) calc(100% - var(--sg-edge-fade-bottom) * 0.28),
+    transparent
+  );
+}
+.sg-edge-viewport[data-content-above]::before,
+.sg-edge-viewport[data-content-below]::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0 8px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image:
+    linear-gradient(
+      var(--sg-edge-direction, to top),
+      #000,
+      rgb(0 0 0 / 84%) 24%,
+      rgb(0 0 0 / 44%) 54%,
+      rgb(0 0 0 / 9%) 81%,
+      transparent
+    ),
+    linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
+  mask-image:
+    linear-gradient(
+      var(--sg-edge-direction, to top),
+      #000,
+      rgb(0 0 0 / 84%) 24%,
+      rgb(0 0 0 / 44%) 54%,
+      rgb(0 0 0 / 9%) 81%,
+      transparent
+    ),
+    linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.sg-edge-viewport[data-content-above]::before {
+  --sg-edge-direction: to bottom;
+  top: 0;
+  height: min(44px, 45%);
+}
+.sg-edge-viewport[data-content-below]::after {
+  bottom: 0;
+  height: min(50px, 45%);
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .sg-edge-viewport:is([data-content-above], [data-content-below]) > .sg-edge-list {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .sg-edge-viewport[data-content-above]::before,
+  .sg-edge-viewport[data-content-below]::after {
+    display: none;
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
@@ -560,12 +660,12 @@ a,
 .rift-group[data-tier="不推荐"] h3 { color:inherit; }
 .rift-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; min-width:0; }
 .rift-chip {
-  display:flex; align-items:center; min-width:0; gap:6px; padding:4px 6px; font-size:12px; text-align:left;
-  background:var(--sg-fill-1); border-radius:8px; border:1px solid var(--sg-divider); min-height:32px;
+  display:flex; align-items:center; min-width:0; gap:5px; padding:3px 6px; font-size:11.5px; text-align:left;
+  background:var(--sg-fill-1); border-radius:8px; border:1px solid var(--sg-divider); min-height:28px;
 }
 .rift-chip:hover,.rift-chip:focus-visible,.rift-chip[data-best=true] { background:var(--sg-blue-soft); border-color:var(--sg-blue); }
 .rift-mini { flex:none; pointer-events:none; }
-.rift-mini > div { width:24px; height:24px; padding:1px; border-radius:6px; }
+.rift-mini > div { width:20px; height:20px; padding:1px; border-radius:5px; }
 .rift-tip { position:fixed; z-index:80; left:10px; right:10px; pointer-events:none; padding:10px 12px;
   background:var(--sg-bg-1); border:1px solid var(--sg-glass-stroke); border-radius:10px; font-size:12px;
   line-height:1.55; color:var(--sg-ink-0); box-shadow:0 6px 22px #0005; }
@@ -602,42 +702,72 @@ a,
 .guide-subnav { display:none; }
 .guide-detail { container-type:size; }
 .guide-top-aug > div:first-child { pointer-events:none; }
+.guide-top-aug { min-width:0; }
+.guide-aug-grid { grid-auto-rows: minmax(0, auto); }
 .guide-skills > div { min-width:0; }
+
+/* 推荐出装：峡谷 / 海斗 两组固定高度，名称完整不截断；点选流派或切换英雄时页面高度不跳动 */
+.guide-style-group { display:flex; align-items:flex-start; gap:6px; min-width:0; }
+.guide-style-group--rift { height:28px; }
+.guide-style-group--sea { height:56px; }
+.guide-style-label {
+  display:inline-flex; height:26px; flex:none; align-items:center; justify-content:center;
+  white-space:nowrap; border-radius:8px; padding:0 8px; font-size:10px; font-weight:700; letter-spacing:.02em;
+}
+.guide-mode-pill--rift { background:var(--sg-blue-soft); color:var(--sg-blue-deep); border:1px solid color-mix(in srgb, var(--sg-blue) 26%, transparent); }
+.guide-mode-pill--sea { background:color-mix(in srgb, var(--sg-purple) 14%, transparent); color:var(--sg-purple); border:1px solid color-mix(in srgb, var(--sg-purple) 30%, transparent); }
+.guide-style-list { display:flex; flex:1; min-width:0; flex-wrap:wrap; align-content:flex-start; gap:4px; }
+.guide-style-btn { height:26px; padding:0 6px; gap:4px; }
+.guide-rel-chip > div:first-child { width:16px; height:16px; }
+.guide-style-grade { height:16px; min-width:22px; padding:0 3px; border-radius:4px; font-size:9px; }
+.guide-style-name { font-size:11px; line-height:1; white-space:nowrap; }
+.guide-build-detail {
+  height:68px; overflow:hidden; border-radius:10px; padding:3px 10px;
+  border:1px solid color-mix(in srgb, var(--sg-divider) 70%, transparent); background:var(--sg-glass-bg-strong);
+}
+
 @container (height < 550px) or (width < 685px) {
   .guide-subnav { display:block; }
   .guide-detail.guide-show-build .guide-aug,
-  .guide-detail.guide-show-aug .guide-build { display:none; }
+  .guide-detail.guide-show-aug .guide-build,
+  .guide-detail.guide-show-aug .guide-rune { display:none; }
   .guide-detail .guide-aug { margin-top:0; }
-  .guide-detail .guide-build > div { padding:10px; }
   .guide-detail .guide-identity { padding:8px; margin-bottom:8px; }
+}
+@container (width < 720px) {
+  .guide-relations { flex-direction: column; align-items: flex-start; gap:3px; }
+}
+@container (width < 640px) {
+  .guide-style-group--rift { height:24px; }
+  .guide-style-group--sea { height:72px; }
+  .guide-style-label { height:22px; padding:0 6px; font-size:9.5px; }
+  .guide-style-list { gap:3px; }
+  .guide-style-btn { height:22px; padding:0 5px; gap:3px; }
+  .guide-style-grade { height:14px; min-width:20px; font-size:8.5px; }
+  .guide-style-name { font-size:10px; }
+  .guide-detail .guide-identity { padding:6px 8px; }
+  /* 窄屏符文行放不下「攻速 · 适应之力 · 成长生命」时直接隐藏，避免挤成只剩省略号 */
+  .guide-rune .guide-rune-shard { display:none; }
 }
 @container (height < 470px) or (width < 630px) {
   .guide-item span[class*="text-"] { display:none; }
-  .guide-detail .guide-build .space-y-2 > * { margin-block:4px; }
   .guide-detail .guide-identity > div { gap:6px; }
 }
 @media (max-width:1120px) {
   .guide-columns { grid-template-columns:205px minmax(0,1fr); }
 }
 
-/* 技能与加点压成底部细栏后空间富余：只在窗口确实很矮时才收紧内边距 */
 @container (height < 540px) {
   .guide-detail { padding:8px 10px; }
   .guide-detail > div:first-child { margin-bottom:6px; }
-  .guide-detail .guide-build > div, .guide-detail .guide-aug, .guide-detail .guide-identity { padding:7px 8px; }
-  .guide-detail .guide-identity { margin-bottom:6px; }
+  .guide-detail .guide-aug { margin-top:5px; }
+  .guide-detail .guide-aug .guide-top-aug { padding-block:3px; }
+  .guide-detail .guide-identity { padding:7px 8px; margin-bottom:6px; }
   .guide-detail .guide-skills { margin-top:5px; }
   .guide-detail .guide-skills > div { padding:4px 8px; }
-  .guide-detail .guide-build .space-y-2 > * { margin-block:2px; }
-  .guide-detail .guide-build .space-y-2 { margin-top:3px; }
-  .guide-detail .guide-aug { margin-top:5px; }
-  .guide-detail .guide-aug .mt-2 { margin-top:4px; }
-  .guide-detail .guide-aug .guide-top-aug { padding-block:4px; min-height:36px; }
-  .guide-detail .guide-aug .rift-mini > div { height:20px; width:20px; }
 }
 @container (height < 510px) {
-  .guide-detail .guide-identity { padding:5px; }
-  .guide-detail .guide-build .guide-item { padding-block:1px; }
+  .guide-detail .guide-identity { padding:5px 7px; }
 }
 @media (min-height:810px) {
   .automation-column > div:not(.quick-templates), .quick-templates > div > div { padding-block:clamp(14px,calc(10vh - 64px),24px); }
@@ -766,6 +896,112 @@ a,
 .rk-sep { width:1px; height:11px; flex:none; background:var(--sg-divider); }
 .rk-cs,.rk-dmg { flex:none; color:var(--sg-ink-1); font-size:10.5px; }
 .rk-tags { margin-left:auto; justify-content:flex-end; flex-wrap:nowrap; gap:3px; }
+.rk-badge {
+  display:inline-flex; height:19px; flex:none; align-items:center; gap:3px; padding:0 6px;
+  border:1px solid transparent; border-radius:6px; font-size:10px; font-weight:700; line-height:1;
+  letter-spacing:.2px; white-space:nowrap;
+}
+/* MVP 金牌：金色渐变 + 微光，显著区别于其他徽章 */
+.rk-badge--mvp {
+  height:20px; padding:0 7px; font-size:10.5px; color:#5b3702;
+  background:linear-gradient(135deg,#fff0b8 0%,#ffd35c 44%,#e2a12a 100%);
+  border-color:color-mix(in srgb,#c98a1a 62%,transparent);
+  box-shadow:0 1px 7px color-mix(in srgb,#e0a12a 48%,transparent), inset 0 1px 0 rgba(255,255,255,.8);
+  text-shadow:0 1px 0 rgba(255,255,255,.45);
+}
+/* SVP 银牌：银灰渐变，与金牌成对 */
+.rk-badge--svp {
+  color:#3f4d68;
+  background:linear-gradient(135deg,#f8fafd 0%,#dfe6f0 52%,#c3cedf 100%);
+  border-color:color-mix(in srgb,#64748b 34%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 4px color-mix(in srgb,#64748b 22%,transparent);
+}
+.rk-badge--red {
+  color:var(--sg-danger); background:var(--sg-danger-soft);
+  border-color:color-mix(in srgb,var(--sg-danger) 24%,transparent);
+}
+/* 最高输出：暖橙浅底，与金牌 MVP（实心渐变）和红色高光区分开 */
+.rk-badge--amber {
+  color:#b3540a; background:color-mix(in srgb,#f59e0b 14%,transparent);
+  border-color:color-mix(in srgb,#f59e0b 38%,transparent);
+}
+/* 玩家数据概览（常玩模式 / 常玩英雄 / 总胜率 / MVP·SVP，无标题栏） */
+.rk-ov {
+  padding:11px 14px 12px; border-radius:12px;
+  border:1px solid color-mix(in srgb,var(--sg-blue) 15%,var(--sg-glass-stroke));
+  background:
+    radial-gradient(420px circle at 0% 0%, color-mix(in srgb,#2bb3a3 10%,transparent), transparent 68%),
+    linear-gradient(130deg, var(--sg-blue-soft), transparent 58%),
+    var(--sg-glass-bg-strong);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 2px 8px rgba(15,23,42,.05);
+  color:var(--sg-ink-0); font-variant-numeric:tabular-nums; container-type:inline-size;
+}
+.rk-ov-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr); align-items:stretch; }
+.rk-ov-cell { display:flex; align-items:center; gap:8px; min-width:0; padding:0 12px; border-left:1px solid var(--sg-divider); }
+.rk-ov-cell:first-child { padding-left:0; border-left:0; }
+.rk-ov-cell:last-child { padding-right:0; }
+.rk-ov-text { display:flex; min-width:0; flex-direction:column; }
+.rk-ov-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10.5px; font-weight:600; line-height:1.2; color:var(--sg-ink-1); }
+.rk-ov-value { white-space:nowrap; font-size:16px; font-weight:700; line-height:1.12; color:var(--sg-ink-0); }
+.rk-ov-value small { margin-left:2px; font-size:9.5px; font-weight:500; color:var(--sg-ink-2); }
+.rk-ov-value small.rk-ov-prefix { margin-left:0; margin-right:3px; font-size:10px; font-weight:600; }
+.rk-ov-champ-rate { margin-left:3px; font-size:9.5px; font-weight:600; color:var(--sg-ink-2); }
+.rk-ov-sub { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:9.5px; line-height:1.22; color:var(--sg-ink-2); }
+.rk-ov-names { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; font-weight:600; line-height:1.3; color:var(--sg-ink-0); }
+.rk-ov-emblem {
+  position:relative; display:inline-flex; width:34px; height:36px; flex:none; align-items:center; justify-content:center;
+  color:#fff; filter:drop-shadow(0 2px 4px rgba(23,32,86,.32));
+}
+.rk-ov-crest { position:absolute; inset:0; display:block; width:100%; height:100%; }
+.rk-ov-crystal { position:relative; display:block; width:19px; height:19px; margin-top:1px; filter:drop-shadow(0 1px 1px rgba(15,23,42,.28)); }
+.rk-ov-glyph { position:relative; width:15px; height:15px; filter:drop-shadow(0 1px 1px rgba(15,23,42,.3)); }
+.rk-crest-s1 { stop-color:var(--crest-1,#8ec5ff); }
+.rk-crest-s2 { stop-color:var(--crest-2,#4f7cf0); }
+.rk-crest-s3 { stop-color:var(--crest-3,#27348f); }
+.rk-crest-shine-1 { stop-color:#ffffff; stop-opacity:.55; }
+.rk-crest-shine-0 { stop-color:#ffffff; stop-opacity:0; }
+.rk-crest-body { stroke:rgba(255,255,255,.72); stroke-width:1.3; stroke-linejoin:round; }
+.rk-crest-inner { fill:none; stroke:rgba(255,255,255,.28); stroke-width:.9; }
+.rk-crest-spark { fill:#ffffff; fill-opacity:.9; }
+.rk-crystal-base { fill:#ffffff; fill-opacity:.94; }
+.rk-crystal-top { fill:#ffffff; }
+.rk-crystal-left { fill:#9ad7ff; fill-opacity:.96; }
+.rk-crystal-right { fill:#8f9bff; fill-opacity:.92; }
+.rk-crystal-lines { fill:none; stroke:#ffffff; stroke-opacity:.62; stroke-width:.75; stroke-linecap:round; }
+.rk-ov-emblem--hex { --crest-1:#7bdcff; --crest-2:#5a6bff; --crest-3:#351f8e; }
+.rk-ov-emblem--aram { --crest-1:#a5e8ff; --crest-2:#3aa9ff; --crest-3:#1842bd; }
+.rk-ov-emblem--solo { --crest-1:#fff1bd; --crest-2:#f2be44; --crest-3:#b97613; color:#5b3702; }
+.rk-ov-emblem--flex { --crest-1:#a9d4ff; --crest-2:#4b8df8; --crest-3:#1e46c7; }
+.rk-ov-emblem--normal { --crest-1:#d7dfe9; --crest-2:#7a8aa1; --crest-3:#404c61; }
+.rk-ov-emblem--arena { --crest-1:#ffb3c1; --crest-2:#f4405f; --crest-3:#941033; }
+.rk-ov-emblem--urf { --crest-1:#ffe79a; --crest-2:#fb923c; --crest-3:#b83a0a; }
+.rk-ov-emblem--mvp {
+  width:31px; height:31px; border-radius:10px; color:#5b3702; filter:none;
+  border:1px solid color-mix(in srgb,#c98a1a 55%,transparent);
+  background:linear-gradient(135deg,#fff0b8 0%,#ffd35c 44%,#e2a12a 100%);
+  box-shadow:0 1px 6px color-mix(in srgb,#e0a12a 40%,transparent), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.rk-ov-emblem--mvp svg { width:16px; height:16px; }
+.rk-ov-avatars { display:flex; align-items:center; flex:none; }
+.rk-ov-avatars > div { width:29px; height:29px; box-shadow:0 0 0 2px var(--sg-surface-panel), 0 1px 4px rgba(15,23,42,.18); }
+.rk-ov-avatars > div + div { margin-left:-8px; }
+.rk-ov-ring { display:inline-flex; width:31px; height:31px; flex:none; align-items:center; justify-content:center; }
+.rk-ov-ring svg { display:block; width:31px; height:31px; }
+.rk-ov-ring-track { fill:none; stroke:var(--sg-divider); stroke-width:4; }
+.rk-ov-ring-fill { fill:none; stroke:var(--sg-blue); stroke-width:4; }
+@container (max-width:700px) {
+  .rk-ov-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .rk-ov-cell { padding:6px 12px; }
+  .rk-ov-cell:nth-child(odd) { padding-left:0; border-left:0; }
+  .rk-ov-cell:nth-child(n+3) { border-top:1px solid var(--sg-divider); }
+}
+/* 矮窗口下的玩家详情：收紧边距并缩小雷达，保证一屏看完不出现弹窗纵向滚动 */
+@media (max-height:700px) {
+  .rk-profile-inner { padding:12px; }
+  .rk-profile .rk-ov { margin-top:8px; }
+  .rk-profile-body { margin-top:8px; gap:10px; }
+  .rk-profile-body .rk-radar { max-width:196px; }
+}
 .rk-when { grid-area:when; justify-self:end; white-space:nowrap; color:var(--sg-ink-2); font-size:10.5px; }
 .rk-kda-hot { color:var(--sg-danger) !important; text-shadow:0 0 10px color-mix(in srgb,var(--sg-danger) 45%,transparent); }
 .rk-kda-clean { color:var(--sg-warning) !important; text-shadow:0 0 10px color-mix(in srgb,var(--sg-warning) 45%,transparent); }

@@ -11,6 +11,7 @@ import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import type { ComputedScoutSlot } from "./chatReportFormatter";
 import { PowerRadarCard } from "./PowerRadarCard";
+import { PlayerOverviewCard } from "./PlayerOverviewCard";
 import { roleLabel } from "@/data/roleLabels";
 import { modeLabel } from "@/data/modeLabels";
 
@@ -37,15 +38,11 @@ function playerVibeSummary(item: ComputedScoutSlot): string {
   } else if (topMode) {
     parts.push(`常玩 ${modeLabel(topMode)}`);
   }
-  parts.push(`近 ${agg.validCount} 场胜率 ${agg.winRate}%`);
+  parts.push(`胜率 ${agg.winRate}%`);
   parts.push(`KDA ${agg.kdaRatio.toFixed(1)}`);
   if (slot.championId) {
     const personal = aggregateScoutScore(matches.filter((m) => m.championId === slot.championId));
-    parts.push(
-      personal.validCount
-        ? `本英雄 ${personal.validCount} 场 ${personal.winRate}%`
-        : "本英雄 0 场",
-    );
+    if (personal.validCount) parts.push(`本英雄胜率 ${personal.winRate}%`);
   }
   return parts.join(" · ");
 }
@@ -77,7 +74,7 @@ export const PlayerDetailDrawer = ({
     try {
       const games=await desktopBridge.expandPlayerMatches(slot.slotId,slot.puuid);
       if (games.length>slot.matches.length) setExtra(games);
-      setHint("可见 "+Math.max(games.length,slot.matches.length)+" 场");
+      setHint(`已加载 ${Math.max(games.length, slot.matches.length)} 条`);
     } catch { setHint("暂时无法加载，可重试"); }
     finally { setBusy(false); }
   };
@@ -138,7 +135,7 @@ export const PlayerDetailDrawer = ({
   return (
     <dialog className="rk-profile" aria-label="玩家详细战绩" ref={dialog} onCancel={onClose}
       onClick={e=>{if(e.target===e.currentTarget) onClose();}}>
-      <div className="p-4">
+      <div className="rk-profile-inner p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sg-divider)] pb-3">
         <div className="flex items-center gap-3">
           <ChampionAvatar
@@ -226,12 +223,16 @@ export const PlayerDetailDrawer = ({
         <div className="ml-auto flex items-center gap-2 text-xs">
           <span role="status">{hint}</span>
           {!slot.isAnonymous && slot.puuid && isTauriRuntime() && !extra && slot.matches.length<100 &&
-            <Button size="sm" variant="secondary" disabled={busy} onClick={()=>void expand()}>{busy ? "加载中…" : "查看近 100 场"}</Button>}
+            <Button size="sm" variant="secondary" disabled={busy} onClick={()=>void expand()}>{busy ? "加载中…" : "加载更多战绩"}</Button>}
         </div>
         <Button size="sm" variant="ghost" onClick={onClose} aria-label="关闭详情抽屉">
           <X className="h-4 w-4" />
         </Button>
       </div>
+
+      {!item.slot.isAnonymous ? (
+        <PlayerOverviewCard matches={item.slot.matches} className="mt-3" />
+      ) : null}
 
       <div className="rk-profile-body mt-3 grid gap-4">
         <div className="rk-profile-list min-w-0"><RecentMatches key={item.slot.slotId} item={item} /></div>

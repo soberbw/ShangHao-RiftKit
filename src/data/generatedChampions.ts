@@ -1621,7 +1621,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "死亡之舞"
       ],
       "situational": [
-        "轻灵之靴",
+        "铁板靴",
         "黑色切割者",
         "挺进破坏者"
       ],
@@ -1679,7 +1679,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "轻灵之靴",
+          "铁板靴",
           "黑色切割者",
           "挺进破坏者"
         ],
@@ -2626,7 +2626,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "朔极之矛"
       ],
       "situational": [
-        "明朗之靴",
+        "铁板靴",
         "无穷饥渴",
         "赛瑞尔达的怨恨"
       ],
@@ -2684,7 +2684,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "朔极之矛"
         ],
         "situational": [
-          "明朗之靴",
+          "铁板靴",
           "无穷饥渴",
           "赛瑞尔达的怨恨"
         ],
@@ -3085,8 +3085,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "situational": [
           "法师之靴",
-          "钢铁烈阳之匣",
-          "海克斯科技火箭腰带"
+          "海克斯科技火箭腰带",
+          "莫雷洛秘典"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -3285,8 +3285,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "situational": [
           "明朗之靴",
-          "卢登的回声",
-          "影焰"
+          "米凯尔的祝福",
+          "钢铁烈阳之匣"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -3384,7 +3384,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "不朽盾弓"
       ],
       "situational": [
-        "铁板靴",
+        "狂战士胫甲",
         "多米尼克领主的致意",
         "无尽之刃"
       ],
@@ -3442,7 +3442,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "不朽盾弓"
         ],
         "situational": [
-          "铁板靴",
+          "狂战士胫甲",
           "多米尼克领主的致意",
           "无尽之刃"
         ],
@@ -3743,7 +3743,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "situational": [
         "狂战士胫甲",
         "卢安娜的飓风",
-        "千变者贾修"
+        "破败王者之刃"
       ],
       "skillOrder": "主W副Q，有R点R"
     },
@@ -3801,8 +3801,55 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "situational": [
           "狂战士胫甲",
           "卢安娜的飓风",
-          "千变者贾修"
+          "破败王者之刃"
         ],
+        "variantKey": "onhit",
+        "variantLabel": "AD 特效流",
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：血统",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "调节",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黄昏与黎明",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "situational": [
+          "法师之靴",
+          "中娅沙漏",
+          "卢登的回声"
+        ],
+        "variantKey": "ap",
+        "variantLabel": "AP 爆发流",
         "skillOrder": "主W副Q，有R点R",
         "recommendedRunes": {
           "primaryTree": "精密",
@@ -4212,7 +4259,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "振奋盔甲"
       ],
       "situational": [
-        "明朗之靴",
+        "铁板靴",
         "冰脉护手",
         "荆棘之甲"
       ],
@@ -4270,7 +4317,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "振奋盔甲"
         ],
         "situational": [
-          "明朗之靴",
+          "铁板靴",
           "冰脉护手",
           "荆棘之甲"
         ],
@@ -4370,8 +4417,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "situational": [
         "法师之靴",
-        "海克斯科技枪刃",
-        "灭世者的死亡之帽"
+        "灭世者的死亡之帽",
+        "风暴狂涌"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -4428,8 +4475,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "situational": [
           "法师之靴",
-          "海克斯科技枪刃",
-          "灭世者的死亡之帽"
+          "灭世者的死亡之帽",
+          "风暴狂涌"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -4526,9 +4573,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "灭世者的死亡之帽"
       ],
       "situational": [
-        "轻灵之靴",
+        "水银之靴",
         "影焰",
-        "鬼索的狂暴之刃"
+        "瑞莱的冰晶节杖"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
@@ -4584,9 +4631,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "灭世者的死亡之帽"
         ],
         "situational": [
-          "轻灵之靴",
+          "水银之靴",
           "影焰",
-          "鬼索的狂暴之刃"
+          "瑞莱的冰晶节杖"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -4840,7 +4887,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "死亡之舞"
       ],
       "situational": [
-        "明朗之靴",
+        "铁板靴",
         "公理圆弧",
         "夜之锋刃"
       ],
@@ -4898,10 +4945,57 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "明朗之靴",
+          "铁板靴",
           "公理圆弧",
           "夜之锋刃"
         ],
+        "variantKey": "bruiser",
+        "variantLabel": "AD 战士流",
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "狂妄",
+          "电震涡流剑",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "明朗之靴",
+          "黑色切割者",
+          "公理圆弧"
+        ],
+        "variantKey": "lethality",
+        "variantLabel": "AD 穿甲流",
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
           "primaryTree": "主宰",
@@ -4998,9 +5092,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "中娅沙漏"
       ],
       "situational": [
-        "水银之靴",
-        "璀璨回响",
-        "败魔"
+        "法师之靴",
+        "风暴狂涌",
+        "影焰"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -5056,9 +5150,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "水银之靴",
-          "璀璨回响",
-          "败魔"
+          "法师之靴",
+          "风暴狂涌",
+          "影焰"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -5098,7 +5192,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "骑士之誓"
         ],
         "situational": [
-          "铁板靴",
+          "明朗之靴",
           "基克的聚合",
           "荆棘之甲"
         ],
@@ -5192,14 +5286,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "风行狐幼体"
       ],
       "core": [
-        "兰德里的折磨",
-        "亡者的板甲",
-        "振奋盔甲"
+        "海克斯科技火箭腰带",
+        "风暴狂涌",
+        "中娅沙漏"
       ],
       "situational": [
-        "水银之靴",
-        "海克斯科技火箭腰带",
-        "中娅沙漏"
+        "法师之靴",
+        "兰德里的折磨",
+        "影焰"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
@@ -5249,14 +5343,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "风行狐幼体"
         ],
         "core": [
-          "兰德里的折磨",
-          "亡者的板甲",
-          "振奋盔甲"
+          "海克斯科技火箭腰带",
+          "风暴狂涌",
+          "中娅沙漏"
         ],
         "situational": [
-          "水银之靴",
-          "海克斯科技火箭腰带",
-          "中娅沙漏"
+          "法师之靴",
+          "兰德里的折磨",
+          "影焰"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -5297,7 +5391,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "影焰",
           "灭世者的死亡之帽"
         ],
@@ -5641,7 +5735,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "多米尼克领主的致意"
       ],
       "situational": [
-        "铁板靴",
+        "狂战士胫甲",
         "三相之力",
         "无尽之刃"
       ],
@@ -5699,7 +5793,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "多米尼克领主的致意"
         ],
         "situational": [
-          "铁板靴",
+          "狂战士胫甲",
           "三相之力",
           "无尽之刃"
         ],
@@ -5798,7 +5892,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "死亡之舞"
       ],
       "situational": [
-        "铁板靴",
+        "狂战士胫甲",
         "鬼索的狂暴之刃",
         "不朽盾弓"
       ],
@@ -5856,7 +5950,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "铁板靴",
+          "狂战士胫甲",
           "鬼索的狂暴之刃",
           "不朽盾弓"
         ],
@@ -6426,7 +6520,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "situational": [
         "法师之靴",
         "灭世者的死亡之帽",
-        "海妖杀手"
+        "虚空之杖"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
@@ -6484,8 +6578,55 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "situational": [
           "法师之靴",
           "灭世者的死亡之帽",
-          "海妖杀手"
+          "虚空之杖"
         ],
+        "variantKey": "ap",
+        "variantLabel": "AP 爆发流",
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "恩赐解脱",
+            "凯旋"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "黑暗封印",
+          "复用型药水"
+        ],
+        "core": [
+          "海妖杀手",
+          "破败王者之刃",
+          "界弓"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "死亡之舞",
+          "挺进破坏者"
+        ],
+        "variantKey": "onhit",
+        "variantLabel": "AD 特效流",
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
           "primaryTree": "主宰",
@@ -6581,9 +6722,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "界弓"
       ],
       "situational": [
-        "暴食胫甲",
-        "千变者贾修",
-        "智慧末刃"
+        "狂战士胫甲",
+        "智慧末刃",
+        "守护天使"
       ],
       "skillOrder": "主E副Q，有R点R"
     },
@@ -6639,9 +6780,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "界弓"
         ],
         "situational": [
-          "暴食胫甲",
-          "千变者贾修",
-          "智慧末刃"
+          "狂战士胫甲",
+          "智慧末刃",
+          "守护天使"
         ],
         "skillOrder": "主E副Q，有R点R",
         "recommendedRunes": {
@@ -6991,13 +7132,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "生命药水 x2"
         ],
         "core": [
-          "海克斯注力刚壁",
-          "基克的聚合",
-          "守护天使"
+          "星蚀",
+          "焚天",
+          "斯特拉克的挑战护手"
         ],
         "situational": [
           "铁板靴",
-          "星蚀",
+          "海克斯注力刚壁",
           "黯影阔剑"
         ],
         "skillOrder": "主Q副E，有R点R",
@@ -7096,7 +7237,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "瑞莱的冰晶节杖"
       ],
       "situational": [
-        "轻灵之靴",
+        "法师之靴",
         "兰德里的折磨",
         "中娅沙漏"
       ],
@@ -7154,7 +7295,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "瑞莱的冰晶节杖"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "兰德里的折磨",
           "中娅沙漏"
         ],
@@ -7197,7 +7338,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "瑞莱的冰晶节杖"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "黯炎火炬",
           "兰德里的折磨"
         ],
@@ -7296,7 +7437,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "无尽之刃"
       ],
       "situational": [
-        "暴食胫甲",
+        "狂战士胫甲",
         "多米尼克领主的致意",
         "黑色切割者"
       ],
@@ -7354,7 +7495,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "无尽之刃"
         ],
         "situational": [
-          "暴食胫甲",
+          "狂战士胫甲",
           "多米尼克领主的致意",
           "黑色切割者"
         ],
@@ -7767,7 +7908,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "无尽之刃"
       ],
       "situational": [
-        "轻灵之靴",
+        "狂战士胫甲",
         "多米尼克领主的致意",
         "幽梦之灵"
       ],
@@ -7825,7 +7966,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "无尽之刃"
         ],
         "situational": [
-          "轻灵之靴",
+          "狂战士胫甲",
           "多米尼克领主的致意",
           "幽梦之灵"
         ],
@@ -7921,13 +8062,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "core": [
         "时光之杖",
-        "末日寒冬",
+        "炽天使之拥",
         "星界驱驰"
       ],
       "situational": [
-        "明朗之靴",
-        "炽天使之拥",
-        "巫妖之祸"
+        "法师之靴",
+        "巫妖之祸",
+        "中娅沙漏"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
@@ -7979,13 +8120,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "core": [
           "时光之杖",
-          "末日寒冬",
+          "炽天使之拥",
           "星界驱驰"
         ],
         "situational": [
-          "明朗之靴",
-          "炽天使之拥",
-          "巫妖之祸"
+          "法师之靴",
+          "巫妖之祸",
+          "中娅沙漏"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -8752,8 +8893,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "situational": [
         "铁板靴",
-        "钢铁烈阳之匣",
-        "骑士之誓"
+        "无终恨意",
+        "原生质护带"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -8809,8 +8950,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "situational": [
           "铁板靴",
-          "钢铁烈阳之匣",
-          "骑士之誓"
+          "无终恨意",
+          "原生质护带"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -9053,7 +9194,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "明朗之靴",
+          "法师之靴",
           "影焰",
           "炽天使之拥"
         ],
@@ -9539,7 +9680,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "明朗之靴",
+          "法师之靴",
           "影焰",
           "时光之杖"
         ],
@@ -9740,9 +9881,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "影焰"
         ],
         "situational": [
-          "铁板靴",
-          "荆棘之甲",
-          "日炎圣盾"
+          "法师之靴",
+          "中娅沙漏",
+          "灭世者的死亡之帽"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -9778,7 +9919,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "MID"
     ],
     "archetype": "assassin",
-    "damageType": "AP",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -10982,7 +11123,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "中娅沙漏"
       ],
       "situational": [
-        "明朗之靴",
+        "法师之靴",
         "影焰",
         "卢登的回声"
       ],
@@ -11040,7 +11181,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "明朗之靴",
+          "法师之靴",
           "影焰",
           "卢登的回声"
         ],
@@ -11138,9 +11279,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "莫雷洛秘典"
       ],
       "situational": [
-        "明朗之靴",
-        "冰霜之心",
-        "帝国指令"
+        "法师之靴",
+        "风暴狂涌",
+        "影焰"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
@@ -11195,9 +11336,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "莫雷洛秘典"
         ],
         "situational": [
-          "明朗之靴",
-          "冰霜之心",
-          "帝国指令"
+          "法师之靴",
+          "风暴狂涌",
+          "影焰"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -11293,7 +11434,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "月石再生器"
       ],
       "situational": [
-        "轻灵之靴",
+        "明朗之靴",
         "流水法杖",
         "炽热香炉"
       ],
@@ -11350,7 +11491,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "月石再生器"
         ],
         "situational": [
-          "轻灵之靴",
+          "明朗之靴",
           "流水法杖",
           "炽热香炉"
         ],
@@ -12264,7 +12405,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "铁板靴",
+          "明朗之靴",
           "无穷饥渴",
           "公理圆弧"
         ],
@@ -12363,7 +12504,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "多米尼克领主的致意"
       ],
       "situational": [
-        "暴食胫甲",
+        "狂战士胫甲",
         "不朽盾弓",
         "死亡之舞"
       ],
@@ -12421,7 +12562,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "多米尼克领主的致意"
         ],
         "situational": [
-          "暴食胫甲",
+          "狂战士胫甲",
           "不朽盾弓",
           "死亡之舞"
         ],
@@ -12677,7 +12818,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "疾射火炮"
       ],
       "situational": [
-        "轻灵之靴",
+        "法师之靴",
         "中娅沙漏",
         "海克斯科技火箭腰带"
       ],
@@ -12735,7 +12876,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "疾射火炮"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "中娅沙漏",
           "海克斯科技火箭腰带"
         ],
@@ -12833,7 +12974,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "米凯尔的祝福"
       ],
       "situational": [
-        "轻灵之靴",
+        "明朗之靴",
         "班德尔音管",
         "骑士之誓"
       ],
@@ -12890,7 +13031,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "米凯尔的祝福"
         ],
         "situational": [
-          "轻灵之靴",
+          "明朗之靴",
           "班德尔音管",
           "骑士之誓"
         ],
@@ -13143,7 +13284,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "班德尔音管"
       ],
       "situational": [
-        "轻灵之靴",
+        "明朗之靴",
         "骑士之誓",
         "冰霜之心"
       ],
@@ -13200,7 +13341,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "班德尔音管"
         ],
         "situational": [
-          "轻灵之靴",
+          "明朗之靴",
           "骑士之誓",
           "冰霜之心"
         ],
@@ -13298,7 +13439,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "班德尔音管"
       ],
       "situational": [
-        "铁板靴",
+        "明朗之靴",
         "荆棘之甲",
         "米凯尔的祝福"
       ],
@@ -13355,7 +13496,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "班德尔音管"
         ],
         "situational": [
-          "铁板靴",
+          "明朗之靴",
           "荆棘之甲",
           "米凯尔的祝福"
         ],
@@ -13454,9 +13595,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "死亡之舞"
       ],
       "situational": [
-        "水银之靴",
+        "铁板靴",
         "海妖杀手",
-        "黄昏与黎明"
+        "海克斯注力刚壁"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -13512,9 +13653,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "水银之靴",
+          "铁板靴",
           "海妖杀手",
-          "黄昏与黎明"
+          "海克斯注力刚壁"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -13768,7 +13909,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "无尽之刃"
       ],
       "situational": [
-        "铁板靴",
+        "狂战士胫甲",
         "海克斯镜片 C44",
         "多米尼克领主的致意"
       ],
@@ -13826,7 +13967,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "无尽之刃"
         ],
         "situational": [
-          "铁板靴",
+          "狂战士胫甲",
           "海克斯镜片 C44",
           "多米尼克领主的致意"
         ],
@@ -14027,7 +14168,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "影焰"
         ],
         "situational": [
-          "明朗之靴",
+          "法师之靴",
           "星界驱驰",
           "裂隙制造者"
         ],
@@ -14128,7 +14269,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "中娅沙漏"
       ],
       "situational": [
-        "明朗之靴",
+        "法师之靴",
         "兰德里的折磨",
         "海克斯科技火箭腰带"
       ],
@@ -14186,7 +14327,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "明朗之靴",
+          "法师之靴",
           "兰德里的折磨",
           "海克斯科技火箭腰带"
         ],
@@ -14272,8 +14413,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "situational": [
           "明朗之靴",
-          "黯炎火炬",
-          "兰德里的折磨"
+          "米凯尔的祝福",
+          "海力亚的回响"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -14783,7 +14924,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "原生质护带"
         ],
         "situational": [
-          "铁板靴",
+          "明朗之靴",
           "心之钢",
           "荆棘之甲"
         ],
@@ -14882,7 +15023,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "振奋盔甲"
       ],
       "situational": [
-        "明朗之靴",
+        "铁板靴",
         "荆棘之甲",
         "兰顿之兆"
       ],
@@ -14939,7 +15080,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "振奋盔甲"
         ],
         "situational": [
-          "明朗之靴",
+          "铁板靴",
           "荆棘之甲",
           "兰顿之兆"
         ],
@@ -15438,7 +15579,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "残疫"
       ],
       "situational": [
-        "轻灵之靴",
+        "法师之靴",
         "影焰",
         "灭世者的死亡之帽"
       ],
@@ -15496,7 +15637,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "残疫"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "影焰",
           "灭世者的死亡之帽"
         ],
@@ -15539,7 +15680,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "兰德里的折磨"
         ],
         "situational": [
-          "暴食胫甲",
+          "法师之靴",
           "影焰",
           "蜕生"
         ],
@@ -15796,9 +15937,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "中娅沙漏"
       ],
       "situational": [
-        "铁板靴",
+        "法师之靴",
         "残疫",
-        "振奋盔甲"
+        "莫雷洛秘典"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -15853,9 +15994,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "铁板靴",
+          "法师之靴",
           "残疫",
-          "振奋盔甲"
+          "莫雷洛秘典"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -15896,7 +16037,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "铁板靴",
+          "法师之靴",
           "兰德里的折磨",
           "黯炎火炬"
         ],
@@ -15939,7 +16080,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "水银之靴",
+          "法师之靴",
           "兰德里的折磨",
           "残疫"
         ],
@@ -16038,7 +16179,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "朔极之矛"
       ],
       "situational": [
-        "暴食胫甲",
+        "轻灵之靴",
         "疾射火炮",
         "无尽之刃"
       ],
@@ -16096,7 +16237,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "朔极之矛"
         ],
         "situational": [
-          "暴食胫甲",
+          "轻灵之靴",
           "疾射火炮",
           "无尽之刃"
         ],
@@ -16350,7 +16491,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "无尽之刃"
       ],
       "situational": [
-        "铁板靴",
+        "轻灵之靴",
         "不朽盾弓",
         "多米尼克领主的致意"
       ],
@@ -16408,7 +16549,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "无尽之刃"
         ],
         "situational": [
-          "铁板靴",
+          "轻灵之靴",
           "不朽盾弓",
           "多米尼克领主的致意"
         ],
@@ -16708,7 +16849,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "影焰"
       ],
       "situational": [
-        "铁板靴",
+        "法师之靴",
         "黄昏与黎明",
         "中娅沙漏"
       ],
@@ -16766,7 +16907,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "影焰"
         ],
         "situational": [
-          "铁板靴",
+          "法师之靴",
           "黄昏与黎明",
           "中娅沙漏"
         ],
@@ -16865,7 +17006,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "多米尼克领主的致意"
       ],
       "situational": [
-        "铁板靴",
+        "狂战士胫甲",
         "不朽盾弓",
         "狂妄"
       ],
@@ -16923,7 +17064,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "多米尼克领主的致意"
         ],
         "situational": [
-          "铁板靴",
+          "狂战士胫甲",
           "不朽盾弓",
           "狂妄"
         ],
@@ -17179,9 +17320,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "死亡之舞"
       ],
       "situational": [
-        "铁板靴",
-        "海克斯科技枪刃",
-        "振奋盔甲"
+        "暴食胫甲",
+        "纳沃利烁刃",
+        "界弓"
       ],
       "skillOrder": "主W副Q，有R点R"
     },
@@ -17237,10 +17378,57 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "铁板靴",
-          "海克斯科技枪刃",
+          "暴食胫甲",
+          "纳沃利烁刃",
+          "界弓"
+        ],
+        "variantKey": "onhit",
+        "variantLabel": "AD 特效流",
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "爆破",
+            "复苏"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "无终恨意",
+          "末日寒冬",
           "振奋盔甲"
         ],
+        "situational": [
+          "铁板靴",
+          "兰顿之兆",
+          "冰脉护手"
+        ],
+        "variantKey": "tank",
+        "variantLabel": "坦克流",
         "skillOrder": "主W副Q，有R点R",
         "recommendedRunes": {
           "primaryTree": "精密",
@@ -17336,9 +17524,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "死亡之舞"
       ],
       "situational": [
-        "水银之靴",
+        "狂战士胫甲",
         "海妖杀手",
-        "荆棘之甲"
+        "巨型九头蛇"
       ],
       "skillOrder": "主W副Q，有R点R"
     },
@@ -17393,9 +17581,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "水银之靴",
+          "狂战士胫甲",
           "海妖杀手",
-          "荆棘之甲"
+          "巨型九头蛇"
         ],
         "skillOrder": "主W副Q，有R点R",
         "recommendedRunes": {
@@ -17436,7 +17624,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "斯特拉克的挑战护手"
         ],
         "situational": [
-          "铁板靴",
+          "狂战士胫甲",
           "挺进破坏者",
           "破败王者之刃"
         ],
@@ -17535,7 +17723,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "班德尔音管"
       ],
       "situational": [
-        "轻灵之靴",
+        "明朗之靴",
         "骑士之誓",
         "荆棘之甲"
       ],
@@ -17592,7 +17780,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "班德尔音管"
         ],
         "situational": [
-          "轻灵之靴",
+          "明朗之靴",
           "骑士之誓",
           "荆棘之甲"
         ],
@@ -17630,14 +17818,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "生命药水"
         ],
         "core": [
-          "焚天",
+          "日炎圣盾",
           "末日寒冬",
           "荆棘之甲"
         ],
         "situational": [
           "铁板靴",
-          "日炎圣盾",
-          "振奋盔甲"
+          "振奋盔甲",
+          "冰脉护手"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -17993,7 +18181,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "明朗之靴",
+          "铁板靴",
           "幽梦之灵",
           "黯影阔剑"
         ],
@@ -18092,7 +18280,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "无尽之刃"
       ],
       "situational": [
-        "暴食胫甲",
+        "狂战士胫甲",
         "岚切",
         "多米尼克领主的致意"
       ],
@@ -18150,7 +18338,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "无尽之刃"
         ],
         "situational": [
-          "暴食胫甲",
+          "狂战士胫甲",
           "岚切",
           "多米尼克领主的致意"
         ],
@@ -18847,7 +19035,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "夜之锋刃"
       ],
       "situational": [
-        "轻灵之靴",
+        "明朗之靴",
         "电震涡流剑",
         "公理圆弧"
       ],
@@ -18904,7 +19092,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "夜之锋刃"
         ],
         "situational": [
-          "轻灵之靴",
+          "明朗之靴",
           "电震涡流剑",
           "公理圆弧"
         ],
@@ -19105,7 +19293,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "多米尼克领主的致意"
         ],
         "situational": [
-          "铁板靴",
+          "明朗之靴",
           "黑色切割者",
           "星蚀"
         ],
@@ -19148,7 +19336,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "守护天使"
         ],
         "situational": [
-          "水银之靴",
+          "铁板靴",
           "电震涡流剑",
           "星蚀"
         ],
@@ -19191,7 +19379,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "破垒者"
         ],
         "situational": [
-          "水银之靴",
+          "明朗之靴",
           "星蚀",
           "黑色切割者"
         ],
@@ -19445,7 +19633,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "无尽之刃"
       ],
       "situational": [
-        "轻灵之靴",
+        "狂战士胫甲",
         "疾射火炮",
         "多米尼克领主的致意"
       ],
@@ -19503,7 +19691,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "无尽之刃"
         ],
         "situational": [
-          "轻灵之靴",
+          "狂战士胫甲",
           "疾射火炮",
           "多米尼克领主的致意"
         ],
@@ -19917,7 +20105,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "实现器"
       ],
       "situational": [
-        "水银之靴",
+        "法师之靴",
         "中娅沙漏",
         "灭世者的死亡之帽"
       ],
@@ -19975,7 +20163,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "实现器"
         ],
         "situational": [
-          "水银之靴",
+          "法师之靴",
           "中娅沙漏",
           "灭世者的死亡之帽"
         ],
@@ -20275,8 +20463,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "situational": [
         "铁板靴",
-        "狂徒铠甲",
-        "破舰者"
+        "破舰者",
+        "黑色切割者"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -20333,8 +20521,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "situational": [
           "铁板靴",
-          "狂徒铠甲",
-          "破舰者"
+          "破舰者",
+          "黑色切割者"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -20432,8 +20620,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "situational": [
         "狂战士胫甲",
-        "亡者的板甲",
-        "幽梦之灵"
+        "幽梦之灵",
+        "黑色切割者"
       ],
       "skillOrder": "主E副Q，有R点R"
     },
@@ -20490,8 +20678,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "situational": [
           "狂战士胫甲",
-          "亡者的板甲",
-          "幽梦之灵"
+          "幽梦之灵",
+          "黑色切割者"
         ],
         "skillOrder": "主E副Q，有R点R",
         "recommendedRunes": {
@@ -20589,7 +20777,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "自然之力"
       ],
       "situational": [
-        "轻灵之靴",
+        "铁板靴",
         "荆棘之甲",
         "无终恨意"
       ],
@@ -20647,7 +20835,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "自然之力"
         ],
         "situational": [
-          "轻灵之靴",
+          "铁板靴",
           "荆棘之甲",
           "无终恨意"
         ],
@@ -20685,14 +20873,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "生命药水 x2"
         ],
         "core": [
-          "海克斯科技火箭腰带",
-          "裂隙制造者",
-          "亡者的板甲"
+          "心之钢",
+          "璀璨回响",
+          "无终恨意"
         ],
         "situational": [
           "铁板靴",
-          "心之钢",
-          "无终恨意"
+          "荆棘之甲",
+          "亡者的板甲"
         ],
         "skillOrder": "主E副Q，有R点R",
         "recommendedRunes": {
@@ -21256,7 +21444,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "死亡之舞"
       ],
       "situational": [
-        "明朗之靴",
+        "铁板靴",
         "守护天使",
         "巨蛇之牙"
       ],
@@ -21314,10 +21502,57 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "明朗之靴",
+          "铁板靴",
           "守护天使",
           "巨蛇之牙"
         ],
+        "variantKey": "bruiser",
+        "variantLabel": "AD 战士流",
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "公理圆弧",
+          "夜之锋刃"
+        ],
+        "situational": [
+          "明朗之靴",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "variantKey": "lethality",
+        "variantLabel": "AD 穿甲流",
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
           "primaryTree": "精密",
@@ -21414,8 +21649,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "situational": [
         "铁板靴",
-        "智慧末刃",
-        "兰顿之兆"
+        "破舰者",
+        "界弓"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -21472,8 +21707,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "situational": [
           "铁板靴",
-          "智慧末刃",
-          "兰顿之兆"
+          "破舰者",
+          "界弓"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -21566,14 +21801,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水 x2"
       ],
       "core": [
-        "舒瑞娅的战歌",
-        "视界专注",
+        "卢登的回声",
+        "影焰",
         "中娅沙漏"
       ],
       "situational": [
         "法师之靴",
-        "卢登的回声",
-        "影焰"
+        "视界专注",
+        "兰德里的折磨"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -21623,14 +21858,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "生命药水 x2"
         ],
         "core": [
-          "舒瑞娅的战歌",
-          "视界专注",
+          "卢登的回声",
+          "影焰",
           "中娅沙漏"
         ],
         "situational": [
           "法师之靴",
-          "卢登的回声",
-          "影焰"
+          "视界专注",
+          "兰德里的折磨"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -21671,7 +21906,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "视界专注",
           "灭世者的死亡之帽"
         ],
@@ -21714,7 +21949,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "黯炎火炬",
           "灭世者的死亡之帽"
         ],
@@ -22374,7 +22609,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "中娅沙漏"
       ],
       "situational": [
-        "轻灵之靴",
+        "法师之靴",
         "残疫",
         "兰德里的折磨"
       ],
@@ -22432,7 +22667,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "残疫",
           "兰德里的折磨"
         ],
@@ -22475,7 +22710,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "兰德里的折磨"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "残疫",
           "中娅沙漏"
         ],
@@ -22517,7 +22752,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "轻灵之靴",
+          "法师之靴",
           "兰德里的折磨",
           "炽天使之拥"
         ],
@@ -22774,7 +23009,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "智慧末刃"
       ],
       "situational": [
-        "铁板靴",
+        "暴食胫甲",
         "死亡之舞",
         "海妖杀手"
       ],
@@ -22832,7 +23067,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "智慧末刃"
         ],
         "situational": [
-          "铁板靴",
+          "暴食胫甲",
           "死亡之舞",
           "海妖杀手"
         ],
@@ -22875,7 +23110,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "水银之靴",
+          "狂战士胫甲",
           "智慧末刃",
           "破舰者"
         ],
@@ -22968,14 +23203,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "风行狐幼体"
       ],
       "core": [
-        "残疫",
-        "海力亚的回响",
-        "月石再生器"
+        "救赎",
+        "月石再生器",
+        "炽热香炉"
       ],
       "situational": [
         "明朗之靴",
-        "救赎",
-        "炽热香炉"
+        "海力亚的回响",
+        "舒瑞娅的战歌"
       ],
       "skillOrder": "主E副Q，有R点R"
     },
@@ -23025,14 +23260,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "风行狐幼体"
         ],
         "core": [
-          "残疫",
-          "海力亚的回响",
-          "月石再生器"
+          "救赎",
+          "月石再生器",
+          "炽热香炉"
         ],
         "situational": [
           "明朗之靴",
-          "救赎",
-          "炽热香炉"
+          "海力亚的回响",
+          "舒瑞娅的战歌"
         ],
         "skillOrder": "主E副Q，有R点R",
         "recommendedRunes": {
@@ -23128,7 +23363,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "骑士之誓"
       ],
       "situational": [
-        "铁板靴",
+        "明朗之靴",
         "荆棘之甲",
         "原生质护带"
       ],
@@ -23185,7 +23420,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "骑士之誓"
         ],
         "situational": [
-          "铁板靴",
+          "明朗之靴",
           "荆棘之甲",
           "原生质护带"
         ],
@@ -23284,7 +23519,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "无尽之刃"
       ],
       "situational": [
-        "暴食胫甲",
+        "狂战士胫甲",
         "海克斯镜片 C44",
         "多米尼克领主的致意"
       ],
@@ -23342,7 +23577,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "无尽之刃"
         ],
         "situational": [
-          "暴食胫甲",
+          "狂战士胫甲",
           "海克斯镜片 C44",
           "多米尼克领主的致意"
         ],
@@ -23442,7 +23677,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "骑士之誓"
       ],
       "situational": [
-        "轻灵之靴",
+        "明朗之靴",
         "亡者的板甲",
         "荆棘之甲"
       ],
@@ -23499,7 +23734,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "骑士之誓"
         ],
         "situational": [
-          "轻灵之靴",
+          "明朗之靴",
           "亡者的板甲",
           "荆棘之甲"
         ],
@@ -23585,9 +23820,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "放血者的诅咒"
         ],
         "situational": [
-          "明朗之靴",
-          "振奋盔甲",
-          "无终恨意"
+          "法师之靴",
+          "中娅沙漏",
+          "莫雷洛秘典"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -23841,7 +24076,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "多米尼克领主的致意"
       ],
       "situational": [
-        "暴食胫甲",
+        "狂战士胫甲",
         "不朽盾弓",
         "守护天使"
       ],
@@ -23899,7 +24134,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "多米尼克领主的致意"
         ],
         "situational": [
-          "暴食胫甲",
+          "狂战士胫甲",
           "不朽盾弓",
           "守护天使"
         ],
@@ -23998,9 +24233,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "海克斯科技火箭腰带"
       ],
       "situational": [
-        "铁板靴",
+        "法师之靴",
         "瑞莱的冰晶节杖",
-        "海克斯注力刚壁"
+        "兰德里的折磨"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
@@ -24056,9 +24291,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "海克斯科技火箭腰带"
         ],
         "situational": [
-          "铁板靴",
+          "法师之靴",
           "瑞莱的冰晶节杖",
-          "海克斯注力刚壁"
+          "兰德里的折磨"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -24154,9 +24389,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "瑞莱的冰晶节杖"
       ],
       "situational": [
-        "明朗之靴",
+        "法师之靴",
         "黯炎火炬",
-        "帝国指令"
+        "莫雷洛秘典"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -24211,9 +24446,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "瑞莱的冰晶节杖"
         ],
         "situational": [
-          "明朗之靴",
+          "法师之靴",
           "黯炎火炬",
-          "帝国指令"
+          "莫雷洛秘典"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -24412,7 +24647,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "中娅沙漏"
         ],
         "situational": [
-          "明朗之靴",
+          "法师之靴",
           "影焰",
           "灭世者的死亡之帽"
         ],
@@ -24668,8 +24903,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "situational": [
         "明朗之靴",
-        "瑞莱的冰晶节杖",
-        "帝国指令"
+        "帝国指令",
+        "米凯尔的祝福"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -24725,8 +24960,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "situational": [
           "明朗之靴",
-          "瑞莱的冰晶节杖",
-          "帝国指令"
+          "帝国指令",
+          "米凯尔的祝福"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -24824,7 +25059,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "无尽之刃"
       ],
       "situational": [
-        "轻灵之靴",
+        "狂战士胫甲",
         "电震涡流剑",
         "多米尼克领主的致意"
       ],
@@ -24882,7 +25117,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "无尽之刃"
         ],
         "situational": [
-          "轻灵之靴",
+          "狂战士胫甲",
           "电震涡流剑",
           "多米尼克领主的致意"
         ],
@@ -24919,14 +25154,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "生命药水 x2"
         ],
         "core": [
-          "黯炎火炬",
-          "帝国指令",
-          "兰德里的折磨"
+          "黯影阔剑",
+          "幽梦之灵",
+          "电震涡流剑"
         ],
         "situational": [
           "明朗之靴",
-          "黯影阔剑",
-          "电震涡流剑"
+          "收集者",
+          "巨蛇之牙"
         ],
         "skillOrder": "主W副E，有R点R",
         "recommendedRunes": {
@@ -25023,7 +25258,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "振奋盔甲"
       ],
       "situational": [
-        "轻灵之靴",
+        "铁板靴",
         "荆棘之甲",
         "无终恨意"
       ],
@@ -25081,7 +25316,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "振奋盔甲"
         ],
         "situational": [
-          "轻灵之靴",
+          "铁板靴",
           "荆棘之甲",
           "无终恨意"
         ],
@@ -25242,6 +25477,53 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "守护天使",
           "玛莫提乌斯之噬"
         ],
+        "variantKey": "bruiser",
+        "variantLabel": "AD 战士流",
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "收集者",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "三相之力",
+          "黑色切割者"
+        ],
+        "variantKey": "crit",
+        "variantLabel": "AD 暴击流",
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
           "primaryTree": "精密",
@@ -25336,7 +25618,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "班德尔音管"
       ],
       "situational": [
-        "铁板靴",
+        "明朗之靴",
         "荆棘之甲",
         "原生质护带"
       ],
@@ -25393,7 +25675,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "班德尔音管"
         ],
         "situational": [
-          "铁板靴",
+          "明朗之靴",
           "荆棘之甲",
           "原生质护带"
         ],
@@ -25652,7 +25934,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "situational": [
         "狂战士胫甲",
         "破败王者之刃",
-        "鬼索的狂暴之刃"
+        "界弓"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -25710,7 +25992,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "situational": [
           "狂战士胫甲",
           "破败王者之刃",
-          "鬼索的狂暴之刃"
+          "界弓"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -25849,7 +26131,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "班德尔音管"
       ],
       "situational": [
-        "铁板靴",
+        "明朗之靴",
         "荆棘之甲",
         "原生质护带"
       ],
@@ -25906,7 +26188,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "班德尔音管"
         ],
         "situational": [
-          "铁板靴",
+          "明朗之靴",
           "荆棘之甲",
           "原生质护带"
         ],
@@ -26004,7 +26286,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "多米尼克领主的致意"
       ],
       "situational": [
-        "铁板靴",
+        "轻灵之靴",
         "黑色切割者",
         "死亡之舞"
       ],
@@ -26061,7 +26343,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "多米尼克领主的致意"
         ],
         "situational": [
-          "铁板靴",
+          "轻灵之靴",
           "黑色切割者",
           "死亡之舞"
         ],
@@ -26377,6 +26659,53 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞",
           "破败王者之刃"
         ],
+        "variantKey": "bruiser",
+        "variantLabel": "AD 战士流",
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "黄昏与黎明",
+          "裂隙制造者",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "明朗之靴",
+          "海克斯科技火箭腰带",
+          "灭世者的死亡之帽"
+        ],
+        "variantKey": "ap",
+        "variantLabel": "AP 爆发流",
         "skillOrder": "主W副E，有R点R",
         "recommendedRunes": {
           "primaryTree": "精密",
@@ -26471,7 +26800,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "疾射火炮"
       ],
       "situational": [
-        "轻灵之靴",
+        "狂战士胫甲",
         "巨蛇之牙",
         "无尽之刃"
       ],
@@ -26528,7 +26857,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "疾射火炮"
         ],
         "situational": [
-          "轻灵之靴",
+          "狂战士胫甲",
           "巨蛇之牙",
           "无尽之刃"
         ],
@@ -26731,7 +27060,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "situational": [
           "铁板靴",
           "心之钢",
-          "巨型九头蛇"
+          "荆棘之甲"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -26828,7 +27157,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "死亡之舞"
       ],
       "situational": [
-        "明朗之靴",
+        "铁板靴",
         "无穷饥渴",
         "玛莫提乌斯之噬"
       ],
@@ -26886,7 +27215,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "死亡之舞"
         ],
         "situational": [
-          "明朗之靴",
+          "铁板靴",
           "无穷饥渴",
           "玛莫提乌斯之噬"
         ],
@@ -27139,12 +27468,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "core": [
         "兰德里的折磨",
         "瑞莱的冰晶节杖",
-        "原生质护带"
+        "裂隙制造者"
       ],
       "situational": [
-        "轻灵之靴",
-        "亡者的板甲",
-        "放血者的诅咒"
+        "明朗之靴",
+        "放血者的诅咒",
+        "中娅沙漏"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
@@ -27197,12 +27526,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "core": [
           "兰德里的折磨",
           "瑞莱的冰晶节杖",
-          "原生质护带"
+          "裂隙制造者"
         ],
         "situational": [
-          "轻灵之靴",
-          "亡者的板甲",
-          "放血者的诅咒"
+          "明朗之靴",
+          "放血者的诅咒",
+          "中娅沙漏"
         ],
         "skillOrder": "主Q副E，有R点R",
         "recommendedRunes": {
@@ -27455,7 +27784,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "舒瑞娅的战歌"
       ],
       "situational": [
-        "轻灵之靴",
+        "明朗之靴",
         "米凯尔的祝福",
         "炽热香炉"
       ],
@@ -27512,7 +27841,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "舒瑞娅的战歌"
         ],
         "situational": [
-          "轻灵之靴",
+          "明朗之靴",
           "米凯尔的祝福",
           "炽热香炉"
         ],
@@ -27611,7 +27940,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "多米尼克领主的致意"
       ],
       "situational": [
-        "明朗之靴",
+        "铁板靴",
         "星蚀",
         "黑色切割者"
       ],
@@ -27669,7 +27998,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "多米尼克领主的致意"
         ],
         "situational": [
-          "明朗之靴",
+          "铁板靴",
           "星蚀",
           "黑色切割者"
         ],
@@ -28081,7 +28410,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "骑士之誓"
       ],
       "situational": [
-        "轻灵之靴",
+        "明朗之靴",
         "荆棘之甲",
         "班德尔音管"
       ],
@@ -28138,7 +28467,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "骑士之誓"
         ],
         "situational": [
-          "轻灵之靴",
+          "明朗之靴",
           "荆棘之甲",
           "班德尔音管"
         ],
@@ -28539,7 +28868,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "骑士之誓"
         ],
         "situational": [
-          "铁板靴",
+          "明朗之靴",
           "荆棘之甲",
           "帝国指令"
         ],
@@ -29424,9 +29753,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "界弓"
       ],
       "situational": [
-        "暴食胫甲",
-        "千变者贾修",
-        "幽梦之灵"
+        "狂战士胫甲",
+        "幽梦之灵",
+        "魔切"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
@@ -29482,9 +29811,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
           "界弓"
         ],
         "situational": [
-          "暴食胫甲",
-          "千变者贾修",
-          "幽梦之灵"
+          "狂战士胫甲",
+          "幽梦之灵",
+          "魔切"
         ],
         "skillOrder": "主Q副W，有R点R",
         "recommendedRunes": {
@@ -29521,13 +29850,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         ],
         "core": [
           "海克斯注力刚壁",
-          "黄昏与黎明",
-          "中娅沙漏"
+          "鬼索的狂暴之刃",
+          "界弓"
         ],
         "situational": [
-          "铁板靴",
+          "狂战士胫甲",
           "斯塔缇克电刃",
-          "鬼索的狂暴之刃"
+          "破舰者"
         ],
         "skillOrder": "主W副Q，有R点R",
         "recommendedRunes": {

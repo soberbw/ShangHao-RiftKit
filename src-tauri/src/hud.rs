@@ -83,7 +83,6 @@ use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
 static HOOK_VK: AtomicI32 = AtomicI32::new(0x09);
 static HOOK_TAB_DOWN: AtomicBool = AtomicBool::new(false);
-static HOOK_SPACE_DOWN: AtomicBool = AtomicBool::new(false);
 static HOOK_STARTED: AtomicBool = AtomicBool::new(false);
 /// F8：呼出/收起「出装跟随」浮窗（边沿触发，消费一次置回 false）
 static HOOK_BUILD_TOGGLE: AtomicBool = AtomicBool::new(false);
@@ -100,7 +99,7 @@ static HOOK_RECALL_PRESS: AtomicBool = AtomicBool::new(false);
 static HOOK_RECALL_DOWN: AtomicBool = AtomicBool::new(false);
 /// 当前对局窗口句柄（由主循环在确认进入局内后写入；0 表示当前不在对局）
 static GAME_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-/// 详细战况框（Tab+Space）当前是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在白屏
+/// 战况分析长框（按住 Tab 时与名字线注释同屏出现）当前是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在白屏
 static TACTICS_VISIBLE: AtomicBool = AtomicBool::new(false);
 /// 出装跟随浮窗是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在「同步中」
 static BUILD_VISIBLE: AtomicBool = AtomicBool::new(false);
@@ -146,18 +145,15 @@ fn game_in_foreground() -> bool {
 static HOTKEYS_ENABLED: AtomicBool = AtomicBool::new(true);
 /// 0 = 跟随游戏内计分板键（默认 Tab），>0 = 用户指定的 VK
 static USER_SCOREBOARD_VK: AtomicI32 = AtomicI32::new(0);
-static USER_DETAIL_VK: AtomicI32 = AtomicI32::new(0x20);
 static USER_BUILD_VK: AtomicI32 = AtomicI32::new(0x77);
 
 /// 由前端设置页调用。只改原子状态，不注入按键、不改游戏配置。
-pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, detail_vk: i32, build_vk: i32) {
+pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, build_vk: i32) {
     HOTKEYS_ENABLED.store(enabled, Ordering::Relaxed);
     USER_SCOREBOARD_VK.store(scoreboard_vk.clamp(0, 255), Ordering::Relaxed);
-    USER_DETAIL_VK.store(detail_vk.clamp(1, 255), Ordering::Relaxed);
     USER_BUILD_VK.store(build_vk.clamp(1, 255), Ordering::Relaxed);
-    // 改键时清掉按住状态，避免上一次的 Tab / Space 残留到新键位上
+    // 改键时清掉按住状态，避免上一次的按键残留到新键位上
     HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
-    HOOK_SPACE_DOWN.store(false, Ordering::Relaxed);
     HOOK_F8_DOWN.store(false, Ordering::Relaxed);
     HOOK_SHOP_DOWN.store(false, Ordering::Relaxed);
     HOOK_ESC_DOWN.store(false, Ordering::Relaxed);
@@ -169,9 +165,8 @@ pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, detail_vk: i32, build_vk: 
     crate::game_ui::diag(
         "keys",
         &format!(
-            "hotkeys updated enabled={enabled} scoreboard=0x{:X} detail=0x{:X} build=0x{:X}",
+            "hotkeys updated enabled={enabled} scoreboard=0x{:X} build=0x{:X}",
             USER_SCOREBOARD_VK.load(Ordering::Relaxed),
-            USER_DETAIL_VK.load(Ordering::Relaxed),
             USER_BUILD_VK.load(Ordering::Relaxed)
         ),
     );
@@ -222,12 +217,6 @@ unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARA
                 HOOK_TAB_DOWN.store(true, Ordering::Relaxed);
             } else if up {
                 HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
-            }
-        } else if vk == USER_DETAIL_VK.load(Ordering::Relaxed) {
-            if down {
-                HOOK_SPACE_DOWN.store(true, Ordering::Relaxed);
-            } else if up {
-                HOOK_SPACE_DOWN.store(false, Ordering::Relaxed);
             }
         } else if vk == USER_BUILD_VK.load(Ordering::Relaxed) {
             // 出装跟随面板开关。长按的自动重复不能反复切换，所以只在按下沿记一次
@@ -337,7 +326,7 @@ pub fn reveal_tactics(app: &tauri::AppHandle) {
     let _ = app.run_on_main_thread(move || reveal_tactics_now(&app2));
 }
 
-/// Tab+Space 的「战况分析」长框：紧贴官方计分板下沿、与计分板同宽，像计分板的下半截。
+/// 按住 Tab 的「战况分析」长框（与名字线注释同屏）：紧贴官方计分板下沿、与计分板同宽，像计分板的下半截。
 /// 按住 Tab 的轻量文字注释不由窗口渲染，而是原生分层文字（present_hud kind="tab"）。
 fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool) {
     let app2 = app.clone();
@@ -559,26 +548,94 @@ fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
     });
 }
 
-pub fn foreground(draft: bool) -> Option<[i32; 4]> {
+/// 客户端是否真的停在房间页面：房间底部中央常驻「寻找对局 / 取消」按钮。
+///
+/// 只看 gameflow 的 Lobby/Matchmaking 不够：人在房间里点开个人资料页、或在页面切换
+/// 出现「加载中，请稍候」时，gameflow 仍然还是 Lobby，但房间按钮已经不在屏幕上了，
+/// 此时必须收起大厅战绩卡。截取底部按钮区域做系统 OCR 判断，没装中文 OCR 时退回旧行为。
+#[cfg(windows)]
+fn lobby_page_visible(bounds: [i32; 4]) -> bool {
+    let [x, y, w, h] = bounds;
+    if w < 640 || h < 400 {
+        return false;
+    }
+    let rx = x + (f64::from(w) * 0.29).round() as i32;
+    let ry = y + (f64::from(h) * 0.885).round() as i32;
+    let rw = ((f64::from(w) * 0.26).round() as i32).max(160);
+    let rh = ((f64::from(h) * 0.11).round() as i32).max(48);
+    let capture = crate::ocr::capture_and_recognize(rx, ry, rw, rh, None);
+    if !capture.available {
+        // 没装中文 OCR 或截屏失败时退回旧行为（保持显示），避免功能整体失效
+        return true;
+    }
+    lobby_page_text_matches(&capture.text)
+}
+
+/// 房间底部按钮 OCR 文本 → 是否停在房间页（OCR 会在字间加空格，先去掉空白再匹配）
+#[cfg(windows)]
+fn lobby_page_text_matches(text: &str) -> bool {
+    let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    ["寻找", "取消", "排队", "准备", "开始"]
+        .iter()
+        .any(|kw| compact.contains(kw))
+}
+
+#[cfg(not(windows))]
+fn lobby_page_visible(_bounds: [i32; 4]) -> bool {
+    true
+}
+
+/// 前台窗口是否属于指定的英雄联盟进程。
+///
+/// 旧实现每次都枚举全系统进程（Toolhelp32）；它被 HUD 主循环、按键循环和每次 present
+/// 校验反复调用，既慢又占 CPU，导致浮层出现/消失慢半拍。这里直接按前台窗口 PID 查映像名，
+/// 只读一次进程路径，微秒级返回。
+#[cfg(windows)]
+fn foreground_is_client_process(draft: bool) -> bool {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
     unsafe {
         let hwnd = GetForegroundWindow();
-        let mut pid = 0;
+        let mut pid = 0u32;
         GetWindowThreadProcessId(hwnd, Some(&mut pid));
-        if pid == 0
-            || !crate::game::probe_win32_processes()
-                .iter()
-                .any(|(id, name)| {
-                    *id == pid
-                        && if draft {
-                            name.eq_ignore_ascii_case("LeagueClientUx.exe")
-                                || name.eq_ignore_ascii_case("LeagueClientUxRender.exe")
-                        } else {
-                            name.eq_ignore_ascii_case("League of Legends.exe")
-                        }
-                })
-        {
-            return None;
+        if pid == 0 {
+            return false;
         }
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if handle.is_null() {
+            return false;
+        }
+        let mut buf = [0u16; 512];
+        let mut len = buf.len() as u32;
+        let ok = QueryFullProcessImageNameW(handle, 0, buf.as_mut_ptr(), &mut len);
+        CloseHandle(handle);
+        if ok == 0 || len == 0 {
+            return false;
+        }
+        let path = String::from_utf16_lossy(&buf[..len as usize]);
+        let name = path.rsplit(['\\', '/']).next().unwrap_or("");
+        if draft {
+            name.eq_ignore_ascii_case("LeagueClientUx.exe")
+                || name.eq_ignore_ascii_case("LeagueClientUxRender.exe")
+        } else {
+            name.eq_ignore_ascii_case("League of Legends.exe")
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn foreground_is_client_process(_draft: bool) -> bool {
+    false
+}
+
+pub fn foreground(draft: bool) -> Option<[i32; 4]> {
+    if !foreground_is_client_process(draft) {
+        return None;
+    }
+    unsafe {
+        let hwnd = GetForegroundWindow();
         let mut rect = RECT::default();
         let mut origin = POINT::default();
         GetClientRect(hwnd, &mut rect).ok()?;
@@ -634,10 +691,8 @@ impl BuildSources {
 /// 现在独立成任务：读键不再依赖网络请求，也不再用上一轮的窗口句柄做前台校验。
 fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
     tauri::async_runtime::spawn(async move {
-        use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+        use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
         let mut tab_held = false;
-        let mut tab_detail = false;
-        let mut prev_space = false;
         let mut build = BuildSources::default();
         let mut build_shown = false;
         let mut prev_dead = false;
@@ -654,15 +709,37 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
         let mut prev_esc_down = false;
         let mut last_frame: Option<Frame> = None;
         let mut poll_logged: u64 = 0;
+        let mut portrait_pressed = false;
 
         while !service.is_stopped() {
             tokio::time::sleep(Duration::from_millis(16)).await;
+            // 选人左侧五个头像的点击命中探测：独立 16ms 轮询，不再阻塞 HUD 主循环
+            let portrait_frame = ACTIVE
+                .lock()
+                .ok()
+                .and_then(|g| g.clone())
+                .filter(|f| f.draft && f.team && !f.tab);
+            if let Some(pf) = portrait_frame {
+                let bounds = [pf.x, pf.y, pf.width, pf.height];
+                let down = unsafe { GetAsyncKeyState(i32::from(VK_LBUTTON.0)) < 0 };
+                if down && !portrait_pressed && foreground(true) == Some(bounds) {
+                    let mut pos = POINT::default();
+                    if unsafe { GetCursorPos(&mut pos) }.is_ok() {
+                        if let Some(floor) = portrait_at(bounds, pos) {
+                            if service.snapshot().status.phase == ClientPhase::ChampSelect {
+                                let _ = app.emit_to("augment-overlay", "riftkit://portrait", floor);
+                            }
+                        }
+                    }
+                }
+                portrait_pressed = down;
+            } else {
+                portrait_pressed = false;
+            }
             let current = ACTIVE.lock().ok().and_then(|g| g.clone());
             let Some(f) = current.filter(|f| f.tab && !f.draft && game_in_foreground()) else {
-                if tab_held || tab_detail {
+                if tab_held {
                     tab_held = false;
-                    tab_detail = false;
-                    prev_space = false;
                     push_tab_state(&app, &crate::game_ui::GameUiPrefs::default(), false, false);
                     if let Some(lf) = last_frame.as_ref() {
                         place_tactics(&app, lf, false, false);
@@ -684,7 +761,6 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 last_frame = None;
                 // 失焦/离开对局时清掉按住状态，避免切回来时卡在按下
                 HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
-                HOOK_SPACE_DOWN.store(false, Ordering::Relaxed);
                 HOOK_F8_DOWN.store(false, Ordering::Relaxed);
                 HOOK_SHOP_DOWN.store(false, Ordering::Relaxed);
                 HOOK_ESC_DOWN.store(false, Ordering::Relaxed);
@@ -715,7 +791,6 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
             };
             let shop_vk = prefs.shop_vk();
             let recall_vk = prefs.recall_vk();
-            let detail_vk = USER_DETAIL_VK.load(Ordering::Relaxed);
             let build_vk = USER_BUILD_VK.load(Ordering::Relaxed);
             HOOK_VK.store(vk, Ordering::Relaxed);
             HOOK_SHOP_VK.store(shop_vk, Ordering::Relaxed);
@@ -725,7 +800,7 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 crate::game_ui::diag(
                     "keys",
                     &format!(
-                        "polling epoch={} vk=0x{vk:X} detail=0x{detail_vk:X} build=0x{build_vk:X} client={}",
+                        "polling epoch={} vk=0x{vk:X} build=0x{build_vk:X} client={}",
                         f.epoch,
                         GAME_HWND.load(Ordering::Relaxed)
                     ),
@@ -734,29 +809,15 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
 
             // 低级钩子为主，GetAsyncKeyState 兜底（游戏非管理员时也能读）
             let held = HOOK_TAB_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(vk) < 0 };
-            let space = HOOK_SPACE_DOWN.load(Ordering::Relaxed)
-                || unsafe { GetAsyncKeyState(detail_vk) < 0 };
-            let mut changed = false;
             if held != tab_held {
                 tab_held = held;
-                if !held {
-                    tab_detail = false;
-                }
-                changed = true;
-            }
-            if tab_held && space && !prev_space {
-                tab_detail = !tab_detail;
-                changed = true;
-            }
-            prev_space = space;
-            if changed {
                 crate::game_ui::diag(
                     "keys",
-                    &format!("held={tab_held} detail={tab_detail} vk=0x{vk:X}"),
+                    &format!("held={tab_held} detail={tab_held} vk=0x{vk:X}"),
                 );
-                push_tab_state(&app, &prefs, tab_held, tab_detail);
-                // 只有 Tab+Space 才显示长框；按住 Tab 只画文字注释（不弹窗口）
-                place_tactics(&app, &f, tab_held && tab_detail, tab_detail);
+                push_tab_state(&app, &prefs, tab_held, tab_held);
+                // 按住计分板键时同屏显示两块：计分板名字线注释 + 下方战况分析长框；松开一起收起
+                place_tactics(&app, &f, tab_held, tab_held);
             }
 
             // ---- 出装跟随：阵亡期间一直显示；复活后保留 15 秒方便买装备并提醒离开泉水 ----
@@ -923,8 +984,6 @@ pub fn track(
 ) {
     tauri::async_runtime::spawn(async move {
         let mut last: Option<Frame> = None;
-        let mut pressed = false;
-        let mut client = 0usize;
         let mut active = false;
         let mut ticks = 0;
         let mut epoch = 0;
@@ -932,41 +991,13 @@ pub fn track(
         ensure_key_hook();
         spawn_hotkey_task(app.clone(), service.clone());
         let mut live_at: Option<Instant> = None;
-        // 大厅战绩卡：确认客户端真的停在匹配大厅里（不是主页/自定义/云顶），1.5s 查一次
+        // 大厅战绩卡：确认客户端真的停在匹配大厅里（不是主页/自定义/云顶/个人资料页），约 1.2s 查一次
         let mut lobby_at: Option<Instant> = None;
         let mut lobby_card = false;
+        let mut lobby_page_ok = true;
         while !service.is_stopped() {
-            if let Some(f) = last.as_ref().filter(|f| f.draft && f.team) {
-                use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
-                for _ in 0..10 {
-                    tokio::time::sleep(Duration::from_millis(22)).await;
-                    unsafe {
-                        if GetForegroundWindow().0 as usize != client {
-                            break;
-                        }
-                        let mut pos = POINT::default();
-                        if GetCursorPos(&mut pos).is_err() {
-                            continue;
-                        }
-                        let Some(floor) = portrait_at([f.x, f.y, f.width, f.height], pos) else {
-                            pressed = false;
-                            continue;
-                        };
-                        let down = GetAsyncKeyState(i32::from(VK_LBUTTON.0)) < 0;
-                        if down
-                            && !pressed
-                            && service.snapshot().status.phase == ClientPhase::ChampSelect
-                            && foreground(true) == Some([f.x, f.y, f.width, f.height])
-                        {
-                            let _ = app.emit_to("augment-overlay", "riftkit://portrait", floor);
-                        }
-                        pressed = down;
-                    }
-                }
-            } else {
-                pressed = false;
-                tokio::time::sleep(Duration::from_millis(if active { 120 } else { 400 })).await;
-            }
+            // 选人期间 80ms 一轮保证浮层跟手；其它阶段放慢到 300ms 省 CPU
+            tokio::time::sleep(Duration::from_millis(if active { 80 } else { 300 })).await;
             let snapshot = service.snapshot();
             let state = snapshot.status;
             let draft = state.phase == ClientPhase::ChampSelect;
@@ -989,18 +1020,31 @@ pub fn track(
             drop(cfg);
             if lobby_phase {
                 let due = lobby_at
-                    .map(|t| t.elapsed() >= Duration::from_millis(1500))
+                    .map(|t| t.elapsed() >= Duration::from_millis(1200))
                     .unwrap_or(true);
                 if due {
                     lobby_at = Some(Instant::now());
                     lobby_card = lcu.lobby_card_info().await.is_some();
+                    if lobby_card {
+                        // phase 仍是 Lobby 但人可能已经切到个人资料页 / 页面加载中，
+                        // 用房间底部按钮 OCR 二次确认，避免战绩卡叠在别的页面上。
+                        if let Some(bounds) = foreground(true) {
+                            lobby_page_ok =
+                                tokio::task::spawn_blocking(move || lobby_page_visible(bounds))
+                                    .await
+                                    .unwrap_or(true);
+                        }
+                    } else {
+                        lobby_page_ok = true;
+                    }
                 }
             } else if lobby_at.is_some() || lobby_card {
                 lobby_at = None;
                 lobby_card = false;
+                lobby_page_ok = true;
             }
-            let show_lobby_card = lobby_card && !draft && !in_game;
-            client = unsafe { GetForegroundWindow().0 as usize };
+            let show_lobby_card = lobby_card && lobby_page_ok && !draft && !in_game;
+            let client = unsafe { GetForegroundWindow().0 as usize };
             let mut frame = if playing && (team || scan || in_game || show_lobby_card) {
                 foreground(draft || show_lobby_card).map(|[x, y, width, height]| Frame {
                     x,
@@ -1027,7 +1071,8 @@ pub fn track(
                 GAME_HWND.store(0, Ordering::Relaxed);
             }
 
-            if frame != last || active != playing {
+            let frame_changed = frame != last || active != playing;
+            if frame_changed {
                 crate::game_ui::diag(
                     "frame",
                     &format!(
@@ -1091,10 +1136,11 @@ pub fn track(
                 LIVE_SELF_DEAD.store(false, Ordering::Relaxed);
                 LIVE_CAN_RECALL.store(true, Ordering::Relaxed);
             }
-            if ticks == 0 {
+            // 帧变化立刻广播（不再等轮询计数），其余时间按节拍心跳兜底重发
+            if frame_changed || ticks == 0 {
                 let _ = win.emit_to("augment-overlay", "riftkit://hud-frame", &frame);
             }
-            ticks = (ticks + 1) % if scan { 3 } else { 5 };
+            ticks = (ticks + 1) % if scan { 2 } else { 5 };
             active = playing;
             last = frame;
         }
@@ -1113,20 +1159,44 @@ pub struct Label {
 }
 
 impl Frame {
+    fn team_label_ok(&self, l: &Label) -> bool {
+        l.x >= self.width / 16
+            && l.x + l.w <= self.width * 3 / 8
+            && l.h <= self.height / 20
+            && l.y >= self.height / 6
+            && l.y + l.h <= self.height * 7 / 10
+    }
+    fn bench_label_ok(&self, l: &Label) -> bool {
+        l.y + l.h <= self.height * 18 / 100
+            && l.x >= self.width / 8
+            && l.x + l.w <= self.width * 7 / 8
+            && l.w <= self.width / 10
+            && l.h <= self.height / 20
+    }
+    fn skin_label_ok(&self, l: &Label) -> bool {
+        l.x >= self.width / 6
+            && l.x + l.w <= self.width * 5 / 6
+            && l.y >= self.height / 3
+            && l.y + l.h <= self.height * 4 / 5
+            && l.w <= self.width / 2
+            && l.h <= self.height / 5
+    }
     fn accepts(&self, kind: &str, labels: &[Label]) -> bool {
         match kind {
             "clear" => return labels.is_empty(),
             "history" => return self.draft && self.team && labels.is_empty(),
             // team：左侧 5 行队友战绩条 + 顶部备战席每个头像的「档位角标 + 小胜率」两个 label（最多 10×2=20），合计上限 25
             "team" if self.draft && self.team && (1..=25).contains(&labels.len()) => {}
+            // draft：选人页同屏共存——队友战绩条 + 备战席角标/胜率 + 锁定英雄后的皮肤说明浮层（5 + 10×2 + 1 = 26）
+            "draft" if self.draft && self.team && (1..=26).contains(&labels.len()) => {}
             // cards：选人牌面徽章 / 局内海克斯三选一（每张卡 2 个图层：卡内大评级 + 卡上短说明），最多 4 张卡
             "cards" if self.scan && (2..=8).contains(&labels.len()) => {}
             // skin：选人锁定英雄后的皮肤展示页，英雄简要说明浮层（玩法 / 层级胜率 / 高选取率海克斯或主推符文）
             "skin" if self.draft && self.team && (1..=4).contains(&labels.len()) => {}
             // tab：局内按住计分板键时，计分板名字线上的「胜率 / KD」简述 + 行首档位称号 + 段位小字，最多 10 人 × 3
             "tab" if !self.draft && self.tab && (1..=30).contains(&labels.len()) => {}
-            // lobby：客户端匹配大厅玩家卡牌下方的战绩卡（单张）
-            "lobby" if self.lobby_card && labels.len() == 1 => {}
+            // lobby：客户端匹配大厅玩家卡牌下方的战绩卡（本人 + 最多 4 个好友，五格卡槽最多 5 张）
+            "lobby" if self.lobby_card && (1..=5).contains(&labels.len()) => {}
             _ => return false,
         }
         labels.iter().all(|l| {
@@ -1143,19 +1213,8 @@ impl Frame {
                 return false;
             }
             match kind {
-                "team" => {
-                    let team_ok = l.x >= self.width / 16
-                        && l.x + l.w <= self.width * 3 / 8
-                        && l.h <= self.height / 20
-                        && l.y >= self.height / 6
-                        && l.y + l.h <= self.height * 7 / 10;
-                    let bench_ok = l.y + l.h <= self.height * 18 / 100
-                        && l.x >= self.width / 8
-                        && l.x + l.w <= self.width * 7 / 8
-                        && l.w <= self.width / 10
-                        && l.h <= self.height / 20;
-                    team_ok || bench_ok
-                }
+                "team" => self.team_label_ok(l) || self.bench_label_ok(l),
+                "draft" => self.team_label_ok(l) || self.bench_label_ok(l) || self.skin_label_ok(l),
                 "tab" => {
                     l.y >= self.height / 6
                         && l.y + l.h <= self.height * 5 / 6
@@ -1163,23 +1222,15 @@ impl Frame {
                         && l.w <= self.height / 2
                 }
                 "lobby" => {
-                    // 中央卡牌列（0.25W~0.6W）中下部（0.6H~0.8H），不能飘到别处
-                    l.x >= self.width / 5
-                        && l.x + l.w <= self.width * 3 / 5
+                    // 五格卡槽横排（约 0.025W~0.81W）中下部（0.6H~0.8H），不能飘到别处
+                    l.x >= self.width / 50
+                        && l.x + l.w <= self.width * 5 / 6
                         && l.y >= self.height * 3 / 5
                         && l.y + l.h <= self.height * 4 / 5
                         && l.w <= self.width / 5
                         && l.h <= self.height / 10
                 }
-                "skin" => {
-                    // 皮肤展示区中上部：居中说明浮层（玩法 / 层级胜率 / 符文或海克斯），不能飘到边缘
-                    l.x >= self.width / 6
-                        && l.x + l.w <= self.width * 5 / 6
-                        && l.y >= self.height / 3
-                        && l.y + l.h <= self.height * 4 / 5
-                        && l.w <= self.width / 2
-                        && l.h <= self.height / 5
-                }
+                "skin" => self.skin_label_ok(l),
                 "cards" => {
                     // 卡牌区域（中段上下）：卡内评级信息块 + 卡片正上方短说明框
                     l.w <= self.width / 3
@@ -1672,9 +1723,9 @@ fn accepts_bench_badges_only_in_top_band() {
     assert!(!f.accepts("tab", &[]));
 }
 
-/// 大厅战绩卡：只在匹配大厅帧放行，单张、必须落在中央卡牌列中下部
+/// 大厅战绩卡：只在匹配大厅帧放行；最多 5 张（本人 + 4 个好友），横排落在五格卡槽区域内
 #[test]
-fn accepts_lobby_card_only_in_central_column() {
+fn accepts_lobby_cards_across_five_slots() {
     let mut f = Frame {
         x: 0,
         y: 0,
@@ -1691,41 +1742,31 @@ fn accepts_lobby_card_only_in_central_column() {
         lobby: None,
         match_id: None,
     };
-    let ok = vec![Label {
-        x: 647,
+    let label = |x: i32| Label {
+        x,
         y: 710,
         w: 300,
         h: 91,
         pixels: String::new(),
-    }];
+    };
+    let ok = vec![label(647)];
     assert!(f.accepts("lobby", &ok));
     assert!(!f.accepts("lobby", &[]));
-    let two = vec![
-        Label {
-            x: 647,
-            y: 710,
-            w: 300,
-            h: 91,
-            pixels: String::new(),
-        },
-        Label {
-            x: 647,
-            y: 710,
-            w: 300,
-            h: 91,
-            pixels: String::new(),
-        },
-    ];
-    assert!(!f.accepts("lobby", &two));
-    // 飘到顶部/角落拒绝
-    let bad = vec![Label {
-        x: 647,
-        y: 100,
-        w: 300,
-        h: 91,
-        pixels: String::new(),
-    }];
-    assert!(!f.accepts("lobby", &bad));
+    // 五格卡槽（1920×1080 下标定 x≈47/347/647/947/1247，步进 300）
+    let five: Vec<Label> = [47, 347, 647, 947, 1247].into_iter().map(label).collect();
+    assert!(f.accepts("lobby", &five));
+    // 超过 5 张拒绝
+    let six: Vec<Label> = [47, 347, 647, 947, 1247, 647]
+        .into_iter()
+        .map(label)
+        .collect();
+    assert!(!f.accepts("lobby", &six));
+    // 飘到顶部/左边越界/右边越界都拒绝
+    let mut top = label(647);
+    top.y = 100;
+    assert!(!f.accepts("lobby", &[top]));
+    assert!(!f.accepts("lobby", &[label(10)]));
+    assert!(!f.accepts("lobby", &[label(1350)]));
     // 非大厅帧不放行；大厅帧也不放行 tab 等其它类型
     f.lobby_card = false;
     assert!(!f.accepts("lobby", &ok));
@@ -1764,6 +1805,18 @@ fn accepts_lobby_card_only_in_central_column() {
         pixels: String::new(),
     }];
     assert!(!big.accepts("lobby", &tall));
+}
+
+#[cfg(windows)]
+#[test]
+fn lobby_page_text_matches_search_or_cancel_button() {
+    // 系统 OCR 常把中文识别成带空格的「寻 找 对 局」
+    assert!(lobby_page_text_matches("寻 找 对 局"));
+    assert!(lobby_page_text_matches("取消排队"));
+    // 个人资料页 / 加载页的底部区域没有这些字样
+    assert!(!lobby_page_text_matches(""));
+    assert!(!lobby_page_text_matches("加载中，请稍候"));
+    assert!(!lobby_page_text_matches("总览 成就 排位 精彩集锦"));
 }
 
 #[test]
@@ -1986,4 +2039,86 @@ fn accepts_tab_notes_with_tier_tags() {
     assert!(!f.accepts("tab", &out));
     f.tab = false;
     assert!(!f.accepts("tab", &labels));
+}
+
+#[test]
+fn accepts_draft_combined_team_bench_and_skin_labels() {
+    let mut f = Frame {
+        x: 0,
+        y: 0,
+        width: 2400,
+        height: 1350,
+        team: true,
+        draft: true,
+        scan: false,
+        tab: false,
+        champion: None,
+        epoch: 1,
+        generation: 1,
+        lobby: None,
+        lobby_card: false,
+        match_id: None,
+    };
+    let make = || -> Vec<Label> {
+        // 5 张队友战绩条
+        let mut v: Vec<Label> = (0..5)
+            .map(|i| Label {
+                x: 243,
+                y: 296 + i * 146,
+                w: 310,
+                h: 29,
+                pixels: String::new(),
+            })
+            .collect();
+        // 备战席 10 格：角标 + 胜率
+        for i in 0..10 {
+            v.push(Label {
+                x: 648 + i * 96,
+                y: 25,
+                w: 38,
+                h: 38,
+                pixels: String::new(),
+            });
+            v.push(Label {
+                x: 650 + i * 96,
+                y: 118,
+                w: 90,
+                h: 30,
+                pixels: String::new(),
+            });
+        }
+        // 锁定英雄后的皮肤说明浮层（居中）
+        v.push(Label {
+            x: 632,
+            y: 661,
+            w: 960,
+            h: 190,
+            pixels: String::new(),
+        });
+        v
+    };
+    let labels = make();
+    assert_eq!(labels.len(), 26);
+    assert!(f.accepts("draft", &labels));
+    // 多一个 / 位置不对都拒绝
+    let mut too_many = make();
+    too_many.push(Label {
+        x: 243,
+        y: 296,
+        w: 310,
+        h: 29,
+        pixels: String::new(),
+    });
+    assert!(!f.accepts("draft", &too_many));
+    let bad = vec![Label {
+        x: 10,
+        y: 10,
+        w: 100,
+        h: 30,
+        pixels: String::new(),
+    }];
+    assert!(!f.accepts("draft", &bad));
+    assert!(!f.accepts("draft", &[]));
+    f.draft = false;
+    assert!(!f.accepts("draft", &labels));
 }

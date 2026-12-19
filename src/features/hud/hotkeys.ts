@@ -3,27 +3,24 @@
  * 只保存 VK 数字，交给 Rust 的低级键盘钩子读取；不注入按键、不改游戏设置。
  */
 
-export type HudHotkeyAction = "scoreboard" | "detail" | "build";
+export type HudHotkeyAction = "scoreboard" | "build";
 
 export interface HudHotkeysConfig {
   /** 总开关：关掉后局内面板和快捷键一起停用 */
   enabled: boolean;
-  /** 0 = 跟随游戏内计分板键（默认 Tab） */
+  /** 0 = 跟随游戏内计分板键（默认 Tab）；按住同时显示计分板注释与战况分析 */
   scoreboardVk: number;
-  detailVk: number;
   buildVk: number;
 }
 
 export const DEFAULT_HUD_HOTKEYS: HudHotkeysConfig = {
   enabled: true,
   scoreboardVk: 0,
-  detailVk: 0x20,
   buildVk: 0x77,
 };
 
-export const HOTKEY_FIELD: Record<HudHotkeyAction, "scoreboardVk" | "detailVk" | "buildVk"> = {
+export const HOTKEY_FIELD: Record<HudHotkeyAction, "scoreboardVk" | "buildVk"> = {
   scoreboard: "scoreboardVk",
-  detail: "detailVk",
   build: "buildVk",
 };
 
@@ -32,8 +29,7 @@ export const HUD_HOTKEY_ACTIONS: ReadonlyArray<{
   label: string;
   description: string;
 }> = [
-  { id: "scoreboard", label: "本局战力", description: "按住查看战力与胜率" },
-  { id: "detail", label: "战况分析", description: "切换详细战况" },
+  { id: "scoreboard", label: "本局战力 + 战况分析", description: "按住同时显示计分板名字线注释与下方战况分析，松开收起" },
   { id: "build", label: "出装跟随", description: "回城 / 阵亡 / 复活后 15 秒 / 商店自动弹出，也可按键手动开关" },
 ];
 
@@ -163,7 +159,6 @@ export function normalizeHotkeys(raw: unknown): HudHotkeysConfig {
   return {
     enabled: typeof value.enabled === "boolean" ? value.enabled : DEFAULT_HUD_HOTKEYS.enabled,
     scoreboardVk: validVk(value.scoreboardVk, DEFAULT_HUD_HOTKEYS.scoreboardVk, true),
-    detailVk: validVk(value.detailVk, DEFAULT_HUD_HOTKEYS.detailVk, false),
     buildVk: validVk(value.buildVk, DEFAULT_HUD_HOTKEYS.buildVk, false),
   };
 }

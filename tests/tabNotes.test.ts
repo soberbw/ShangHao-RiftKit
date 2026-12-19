@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { noteSlot, rankTagBox, tabDetailRect, tabGeometry, tabNoteParts, tabRankFor, tabSidesFor, tierTagBox } from "@/features/augments/tabNotes";
+import { noteSlot, rankBadgeParts, rankTagBox, tabDetailRect, tabGeometry, tabNoteParts, tabRankFor, tabSidesFor, tierTagBox } from "@/features/augments/tabNotes";
 
-describe("Tab 文字注释几何（按 4K 实机截图校准）", () => {
-  it("3840×2160：计分板水平居中，宽度/行位与实机一致", () => {
+describe("Tab 文字注释几何（按实机对局截图重新校准）", () => {
+  it("3840×2160：计分板水平居中，面板宽度/行位与实机比例一致", () => {
     const geo = tabGeometry(3840, 2160);
-    expect(geo.panelW).toBe(2311);
-    expect(geo.panelLeft).toBe(765);
-    expect(geo.panelRight).toBe(3076);
-    expect(geo.panelTop).toBe(492);
-    expect(geo.panelBottom).toBe(1393);
-    expect(geo.rows).toEqual([698, 823, 948, 1074, 1199]);
+    expect(geo.panelW).toBe(2516);
+    expect(geo.panelLeft).toBe(662);
+    expect(geo.panelRight).toBe(3178);
+    expect(geo.panelTop).toBe(475);
+    expect(geo.panelBottom).toBe(1404);
+    expect(geo.rows).toEqual([690, 842, 994, 1146, 1299]);
+    // 行距（名字线间距）≈ 0.0705H，明显大于旧标定的 0.058H，最后一行不会再跌到上一行 KDA 上
+    expect(geo.rows[4] - geo.rows[0]).toBe(609);
     const detail = tabDetailRect(3840, 2160);
     // 比计分板略窄（0.965H）且水平居中，高度收到 0.21H，避开底部英雄/技能栏
     expect(detail.w).toBe(2084);
@@ -78,30 +80,31 @@ describe("计分板行外简述的左右侧", () => {
 describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留白带", () => {
   const bounds = { width: 3840, height: 2160 };
 
-  it("左侧面板：从 ID 右侧起向右排，止于头像之前，行内对齐名字线", () => {
-    const slot = noteSlot(bounds, "left", 0, 112)!;
+  it("左侧面板：从名字右对齐锚点（0.226 面板宽）右侧起向右排，止于头像之前，对齐名字线", () => {
+    const slot = noteSlot(bounds, "left", 0)!;
     const geo = tabGeometry(bounds.width, bounds.height);
-    // 名字中心 0.2242×面板宽 + 半宽 56 + 间距 11（字体 28 的 0.4 倍）
-    expect(slot.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.2242 + 56 + 11));
+    // 左列名字右对齐到 0.226×面板宽，简述间距 = 字体 34 的 0.45 倍（15）
+    expect(slot.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.226 + 15));
     expect(slot.align).toBe("left");
-    // 终点在面板外侧边 0.385×面板宽处，给头像（≈0.397）留出余量
-    expect(slot.x + slot.w).toBe(Math.round(geo.panelLeft + geo.panelW * 0.385));
-    expect(slot.w).toBeGreaterThanOrEqual(280);
-    // 与 ID 同一条名字线（行中心上方 0.277×行高）
-    expect(slot.y).toBe(Math.round(698 - 125.28 * 0.277 - slot.h / 2));
-    expect(slot.h).toBe(Math.round(125.28 * 0.42));
+    // 终点在面板外侧边 0.395×面板宽处，给头像（≈0.421）留出余量
+    expect(slot.x + slot.w).toBe(Math.round(geo.panelLeft + geo.panelW * 0.395));
+    expect(slot.w).toBeGreaterThanOrEqual(360);
+    // 与名字同一条名字线（行中心上方 0.277×行高）
+    expect(slot.y).toBe(Math.round(690 - 152.28 * 0.277 - slot.h / 2));
+    expect(slot.h).toBe(Math.round(152.28 * 0.4));
   });
 
-  it("右侧面板：左右镜像，文字右对齐贴 ID 左侧，离头像留同样的余量", () => {
-    const left = noteSlot(bounds, "left", 2, 112)!;
-    const right = noteSlot(bounds, "right", 2, 112)!;
+  it("右侧面板：贴名字左对齐锚点（0.304 面板宽）向左排，文字右对齐", () => {
+    const left = noteSlot(bounds, "left", 2)!;
+    const right = noteSlot(bounds, "right", 2)!;
+    const geo = tabGeometry(bounds.width, bounds.height);
     expect(right.align).toBe("right");
-    // 左侧 [x, x+w] 关于屏幕中线镜像 ≈ 右侧 [x', x'+w]
-    expect(right.x + right.w).toBeCloseTo(bounds.width - left.x, -1);
-    expect(right.x).toBeCloseTo(bounds.width - (left.x + left.w), -1);
+    expect(right.x + right.w).toBe(Math.round(geo.panelRight - geo.panelW * 0.304 - 15));
+    expect(right.x).toBe(Math.round(geo.panelRight - geo.panelW * 0.415));
     expect(right.y).toBe(left.y);
-    expect(right.w).toBeGreaterThanOrEqual(280);
+    expect(right.w).toBeGreaterThanOrEqual(240);
     expect(right.x).toBeGreaterThan(bounds.width / 2);
+    expect(right.x + right.w).toBeLessThan(bounds.width);
   });
 
   it.each([
@@ -113,16 +116,14 @@ describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留
     const b = { width, height };
     const geo = tabGeometry(width, height);
     const mid = width / 2;
-    // 4 字 ID 宽 ≈ 0.0128H/字
-    const nameWidth = height * 0.0128 * 4;
     for (let row = 0; row < 5; row++) {
-      const left = noteSlot(b, "left", row, nameWidth)!;
-      const right = noteSlot(b, "right", row, nameWidth)!;
+      const left = noteSlot(b, "left", row)!;
+      const right = noteSlot(b, "right", row)!;
       expect(left.x).toBeGreaterThan(geo.panelLeft);
-      expect(left.x + left.w).toBeLessThanOrEqual(Math.round(geo.panelLeft + geo.panelW * 0.385));
+      expect(left.x + left.w).toBeLessThanOrEqual(Math.round(geo.panelLeft + geo.panelW * 0.395));
       expect(left.x + left.w).toBeLessThan(mid);
       expect(left.w).toBeGreaterThan(80);
-      expect(right.x).toBeGreaterThanOrEqual(Math.round(geo.panelRight - geo.panelW * 0.385));
+      expect(right.x).toBeGreaterThanOrEqual(Math.round(geo.panelRight - geo.panelW * 0.415));
       expect(right.x).toBeGreaterThan(mid);
       expect(right.w).toBeGreaterThan(80);
       for (const s of [left, right]) {
@@ -162,21 +163,36 @@ describe("Tab 计分板段位：按队列取单双 / 灵活，其它模式取最
   });
 });
 
-describe("计分板行首段位小字：紧跟称号胶囊内侧，敌方镜像", () => {
+describe("计分板行首段位徽章：紧跟称号胶囊内侧，敌方镜像", () => {
   const bounds = { width: 3840, height: 2160 };
+
+  it("段位文字拆成徽章图像 + 小段罗马数字；未定级退回文字", () => {
+    expect(rankBadgeParts("翡翠 IV")).toEqual({
+      unranked: false,
+      tier: "翡翠",
+      division: "IV",
+      crestUrl: "/lol-assets/ranks/emerald.svg",
+    });
+    expect(rankBadgeParts("铂金 II")).toMatchObject({ tier: "铂金", division: "II", crestUrl: "/lol-assets/ranks/platinum.svg" });
+    expect(rankBadgeParts("大师")).toMatchObject({ tier: "大师", division: "", crestUrl: "/lol-assets/ranks/master.svg" });
+    expect(rankBadgeParts("王者")).toMatchObject({ division: "", crestUrl: "/lol-assets/ranks/challenger.svg" });
+    const unranked = rankBadgeParts("未定级");
+    expect(unranked.unranked).toBe(true);
+    expect(unranked.crestUrl).toBeNull();
+  });
 
   it("左侧面板：有胶囊时排在胶囊右侧，无胶囊时贴外侧边", () => {
     const geo = tabGeometry(bounds.width, bounds.height);
     const withPill = rankTagBox(bounds, "left", 0, 112, 112, 84)!;
-    expect(withPill.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.012 + 112 + 10));
-    expect(withPill.w).toBe(84 + 12);
-    expect(withPill.h).toBe(38);
-    expect(withPill.y).toBe(Math.round(698 - 125.28 * 0.277 - 19));
+    expect(withPill.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.012 + 112 + 12));
+    expect(withPill.w).toBe(84);
+    expect(withPill.h).toBe(51);
+    expect(withPill.y).toBe(Math.round(690 - 152.28 * 0.277 - 25.5));
     const withoutPill = rankTagBox(bounds, "left", 0, 112, 0, 84)!;
     expect(withoutPill.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.012));
   });
 
-  it("右侧面板镜像：段位在胶囊左侧，位置关于屏幕中线对称", () => {
+  it("右侧面板镜像：段位徽章在胶囊左侧，位置关于屏幕中线对称", () => {
     const left = rankTagBox(bounds, "left", 2, 112, 112, 84)!;
     const right = rankTagBox(bounds, "right", 2, 112, 112, 84)!;
     expect(right.x + right.w).toBeCloseTo(bounds.width - left.x, -1);
@@ -197,10 +213,10 @@ describe("计分板行首称号：固定在面板外侧留白，敌方镜像", (
     const geo = tabGeometry(bounds.width, bounds.height);
     // 距面板左缘固定留白 0.012×面板宽
     expect(box.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.012));
-    expect(box.w).toBe(84 + 28);
-    expect(box.h).toBe(42);
-    // 第一行中心 698，名字线在行中心上方 0.277×行高（125.28）
-    expect(box.y).toBe(Math.round(698 - 125.28 * 0.277 - 21));
+    expect(box.w).toBe(84 + 34);
+    expect(box.h).toBe(51);
+    // 第一行中心 690，名字线在行中心上方 0.277×行高（152.28）
+    expect(box.y).toBe(Math.round(690 - 152.28 * 0.277 - 25.5));
     // 远离屏幕边缘，满足 Rust accepts("tab") 的中段安全带
     expect(box.y).toBeGreaterThan(2160 / 6);
     expect(box.y + box.h).toBeLessThan((2160 * 5) / 6);

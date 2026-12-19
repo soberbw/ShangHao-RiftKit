@@ -570,7 +570,7 @@ fn present_hud(
 #[tauri::command]
 fn present_hud() {}
 
-/// Tab+Space 详细战况框是否应显示（前端轮询，避免隐藏窗口漏事件）。
+/// 按住 Tab 的战况分析长框是否应显示（前端轮询，避免隐藏窗口漏事件）。
 #[tauri::command]
 fn tactics_state() -> bool {
     #[cfg(windows)]
@@ -876,17 +876,22 @@ fn ai_key_status(state: State<AppRuntime>, provider: String) -> Result<Value, St
     })
 }
 
-/// 调用用户自配的 OpenAI 兼容接口做赛后复盘；未配置密钥也能调用本地模型
-#[tauri::command]
-async fn analyze_match_with_ai(
-    state: State<'_, AppRuntime>,
-    endpoint: String,
-    model: String,
-    facts: String,
-) -> Result<String, String> {
-    let normalized = validate_endpoint(&endpoint)?;
+/// 调用模型前的统一校验：规范化地址、检查模型名/事实、取密钥并确认 Key 没被带到新主机
+fn prepare_ai_call(
+    state: &AppRuntime,
+    endpoint: &str,
+    model: &str,
+    facts: &str,
+) -> Result<(String, String, Option<String>), String> {
+    let normalized = validate_endpoint(endpoint)?;
+    let model_name = model.trim().to_string();
+    if model_name.is_empty() {
+        return Err("请先填写模型名称".into());
+    }
+    if facts.trim().is_empty() {
+        return Err("没有可分析的对局事实".into());
+    }
     let api_key = load_dpapi_secret(&state.vault_dir, "user_ai_provider")?;
-
     // 地址变了就不再携带旧密钥：否则一次误填、或恶意替换地址，都会把 Key 发给新主机
     if api_key.is_some() {
         let saved_origin = state
@@ -903,8 +908,33 @@ async fn analyze_match_with_ai(
             }
         }
     }
+    Ok((normalized, model_name, api_key))
+}
 
-    crate::ai::analyze(&normalized, &model, api_key.as_deref(), &facts).await
+/// 调用用户自配的 OpenAI 兼容接口做赛后复盘；未配置密钥也能调用本地模型
+#[tauri::command]
+async fn analyze_match_with_ai(
+    state: State<'_, AppRuntime>,
+    endpoint: String,
+    model: String,
+    facts: String,
+) -> Result<String, String> {
+    let (normalized, model_name, api_key) =
+        prepare_ai_call(state.inner(), &endpoint, &model, &facts)?;
+    crate::ai::analyze(&normalized, &model_name, api_key.as_deref(), &facts).await
+}
+
+/// 局内按住 Tab 的战况分析实时 AI 建议：短超时、只要 2 条立刻可执行的短建议
+#[tauri::command]
+async fn analyze_live_tactics(
+    state: State<'_, AppRuntime>,
+    endpoint: String,
+    model: String,
+    facts: String,
+) -> Result<String, String> {
+    let (normalized, model_name, api_key) =
+        prepare_ai_call(state.inner(), &endpoint, &model, &facts)?;
+    crate::ai::analyze_live(&normalized, &model_name, api_key.as_deref(), &facts).await
 }
 
 #[tauri::command]
@@ -1512,12 +1542,7 @@ fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(
             .map(|n| n.clamp(0, 255) as i32)
             .unwrap_or(fallback)
     };
-    hud::set_hotkeys(
-        enabled,
-        vk("scoreboardVk", 0),
-        vk("detailVk", 0x20),
-        vk("buildVk", 0x77),
-    );
+    hud::set_hotkeys(enabled, vk("scoreboardVk", 0), vk("buildVk", 0x77));
     if !enabled {
         hud::hide_panels(&app);
     }
@@ -1958,8 +1983,21 @@ pub struct DesktopNoticePayload {
     pub champion_id: Option<i64>,
 }
 
+/// 发给提醒窗的事件体：序号与提醒内容平铺在一起，前端渲染完回传同一序号确认。
+#[derive(Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DesktopNoticeWire {
+    epoch: u64,
+    #[serde(flatten)]
+    payload: DesktopNoticePayload,
+}
+
 static NOTICE_APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
 static NOTICE_EPOCH: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+/// 前端已渲染并确认过的最高提醒序号：确认之前不显示窗口，避免先亮出占位/旧内容。
+static NOTICE_ACKED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+/// 已经显示过的提醒序号：同一提醒只显示一次、只按实际显示时刻计一次自动隐藏。
+static NOTICE_REVEALED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 /// 最近一条桌面提醒（epoch + 内容）：隐藏的提醒 WebView 偶发收不到事件时，前端可回读这里补上，
 /// 避免只显示上一次/默认文案（例如误弹「已接受对局」）。
 static LAST_NOTICE: std::sync::OnceLock<std::sync::Mutex<Option<(u64, DesktopNoticePayload)>>> =
@@ -2062,31 +2100,28 @@ fn reveal_notice_window(app: &tauri::AppHandle) {
     }
 }
 
-pub(crate) fn show_desktop_notice_with_app(app: &tauri::AppHandle, payload: DesktopNoticePayload) {
-    let epoch = NOTICE_EPOCH.fetch_add(1, Ordering::SeqCst) + 1;
-    if let Ok(mut guard) = LAST_NOTICE
-        .get_or_init(|| std::sync::Mutex::new(None))
-        .lock()
-    {
-        *guard = Some((epoch, payload.clone()));
+/// 真正显示当前这条提醒并安排自动隐藏：同一 epoch 只显示一次，
+/// 自动隐藏从实际显示时刻开始计时（页面加载慢时也能看满 3.8 秒）。
+fn reveal_notice_once(app: &tauri::AppHandle, epoch: u64) {
+    if NOTICE_EPOCH.load(Ordering::SeqCst) != epoch {
+        return;
     }
-    let _ = app.emit_to("notify-toast", "riftkit://desktop-notice", payload);
-    // 先让隐藏窗口把新内容画出来并回调 notice_ready 再显示，避免先亮旧提醒/空白；
-    // 最多等 100ms 兜底（隐藏 WebView 偶发漏事件时也要能弹出来）。
-    let fallback = app.clone();
-    tauri::async_runtime::spawn(async move {
-        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-        if NOTICE_EPOCH.load(Ordering::SeqCst) == epoch {
-            let inner = fallback.clone();
-            let _ = fallback.run_on_main_thread(move || reveal_notice_window(&inner));
-        }
-    });
-    let hide_handle = app.clone();
+    // 窗口还没预创建好时先不登记「已显示」，等窗口建好、前端回读后确认时再显示。
+    if app.get_webview_window("notify-toast").is_none() {
+        return;
+    }
+    if NOTICE_REVEALED.fetch_max(epoch, Ordering::SeqCst) >= epoch {
+        return;
+    }
+    crate::game_ui::diag("toast", &format!("reveal epoch={epoch}"));
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || reveal_notice_window(&handle));
+    let hide = app.clone();
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(std::time::Duration::from_millis(3800)).await;
         if NOTICE_EPOCH.load(Ordering::SeqCst) == epoch {
-            let inner = hide_handle.clone();
-            let _ = hide_handle.run_on_main_thread(move || {
+            let inner = hide.clone();
+            let _ = hide.run_on_main_thread(move || {
                 if let Some(win) = inner.get_webview_window("notify-toast") {
                     hide_toast_window(&win);
                 }
@@ -2095,19 +2130,118 @@ pub(crate) fn show_desktop_notice_with_app(app: &tauri::AppHandle, payload: Desk
     });
 }
 
-/// 右下角提醒前端渲染完成后的回调：立刻显示（避免窗口先出现再等 React 更新）
+pub(crate) fn show_desktop_notice_with_app(app: &tauri::AppHandle, payload: DesktopNoticePayload) {
+    let epoch = NOTICE_EPOCH.fetch_add(1, Ordering::SeqCst) + 1;
+    if let Ok(mut guard) = LAST_NOTICE
+        .get_or_init(|| std::sync::Mutex::new(None))
+        .lock()
+    {
+        *guard = Some((epoch, payload.clone()));
+    }
+    let wire = DesktopNoticeWire { epoch, payload };
+    crate::game_ui::diag(
+        "toast",
+        &format!("show epoch={epoch} title={}", wire.payload.title),
+    );
+    let _ = app.emit_to("notify-toast", "riftkit://desktop-notice", wire.clone());
+    // 只有前端把新内容真正渲染出来并回调 notice_ready 后才显示窗口；
+    // 旧逻辑 100ms 后无条件显示，页面还没读到内容时会亮出「正在读取提醒…」占位。
+    // 这里重发几次事件，兼顾隐藏 WebView 偶发漏事件 / 页面仍在加载的情况。
+    let retry = app.clone();
+    tauri::async_runtime::spawn(async move {
+        for delay_ms in [120u64, 300, 600] {
+            tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+            if NOTICE_EPOCH.load(Ordering::SeqCst) != epoch
+                || NOTICE_ACKED.load(Ordering::SeqCst) >= epoch
+            {
+                return;
+            }
+            let _ = retry.emit_to("notify-toast", "riftkit://desktop-notice", wire.clone());
+        }
+        // 最后兜底：极少数机器隐藏的 WebView 会被系统挂起，先挪到屏幕外显示一下把渲染唤醒，
+        // 等前端确认渲染完成后再真正亮在右下角；没确认就收回，绝不亮出空白白框。
+        tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
+        if NOTICE_EPOCH.load(Ordering::SeqCst) == epoch
+            && NOTICE_ACKED.load(Ordering::SeqCst) < epoch
+        {
+            crate::game_ui::diag("toast", &format!("fallback wake epoch={epoch}"));
+            let wake_handle = retry.clone();
+            let _ = retry.run_on_main_thread(move || wake_toast_offscreen(&wake_handle));
+            tokio::time::sleep(tokio::time::Duration::from_millis(80)).await;
+            if NOTICE_EPOCH.load(Ordering::SeqCst) == epoch
+                && NOTICE_ACKED.load(Ordering::SeqCst) < epoch
+            {
+                let _ = retry.emit_to("notify-toast", "riftkit://desktop-notice", wire);
+            }
+            tokio::time::sleep(tokio::time::Duration::from_millis(720)).await;
+            if NOTICE_EPOCH.load(Ordering::SeqCst) == epoch
+                && NOTICE_ACKED.load(Ordering::SeqCst) < epoch
+            {
+                let inner = retry.clone();
+                let _ = retry.run_on_main_thread(move || {
+                    if let Some(win) = inner.get_webview_window("notify-toast") {
+                        hide_toast_window(&win);
+                    }
+                });
+            }
+        }
+    });
+}
+
+/// 把隐藏的提醒窗临时挪到屏幕外显示，唤醒可能被系统挂起的 WebView2 渲染/脚本执行；
+/// 此时页面在屏幕外不可见，等前端回调 notice_ready 后再由 reveal_notice_window 挪回右下角。
+fn wake_toast_offscreen(app: &tauri::AppHandle) {
+    let Some(win) = app.get_webview_window("notify-toast") else {
+        return;
+    };
+    #[cfg(windows)]
+    {
+        if let Ok(hwnd) = win.hwnd() {
+            use windows::Win32::UI::WindowsAndMessaging::{
+                SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOSIZE, SWP_SHOWWINDOW,
+            };
+            unsafe {
+                let _ = SetWindowPos(
+                    hwnd,
+                    Some(HWND_TOPMOST),
+                    -10000,
+                    -10000,
+                    0,
+                    0,
+                    SWP_NOACTIVATE | SWP_NOSIZE | SWP_SHOWWINDOW,
+                );
+            }
+            return;
+        }
+    }
+    let _ = win.set_position(tauri::PhysicalPosition::new(-10000, -10000));
+    let _ = show_toast_no_activate(&win);
+}
+
+/// 右下角提醒前端渲染完成后的回调：带 epoch 确认，只有当前最新一条提醒才显示，
+/// 旧提醒的迟到确认不会把窗口叫出来。
 #[tauri::command]
-fn notice_ready(app: tauri::AppHandle) {
-    let has_notice = LAST_NOTICE
-        .get()
-        .and_then(|cell| cell.lock().ok())
-        .map(|guard| guard.is_some())
-        .unwrap_or(false);
-    if !has_notice {
+fn notice_ready(app: tauri::AppHandle, epoch: u64) {
+    crate::game_ui::diag(
+        "toast",
+        &format!(
+            "ready epoch={epoch} latest={}",
+            NOTICE_EPOCH.load(Ordering::SeqCst)
+        ),
+    );
+    if epoch == 0 || NOTICE_EPOCH.load(Ordering::SeqCst) != epoch {
         return;
     }
-    let handle = app.clone();
-    let _ = app.run_on_main_thread(move || reveal_notice_window(&handle));
+    let current = LAST_NOTICE
+        .get()
+        .and_then(|cell| cell.lock().ok())
+        .and_then(|guard| guard.as_ref().map(|(e, _)| *e))
+        .unwrap_or(0);
+    if current != epoch {
+        return;
+    }
+    NOTICE_ACKED.fetch_max(epoch, Ordering::SeqCst);
+    reveal_notice_once(&app, epoch);
 }
 
 pub(crate) fn notify_desktop(payload: DesktopNoticePayload) {
@@ -2168,9 +2302,9 @@ fn ensure_build_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWi
     .build()
 }
 
-/// 局内 Tab+Space 的详细战况面板：启动时预建隐藏，由 hud 的按键循环负责显示/隐藏。
+/// 局内按住 Tab 的战况分析面板：启动时预建隐藏，由 hud 的按键循环负责显示/隐藏。
 fn ensure_tactics_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
-    tauri::WebviewWindowBuilder::new(
+    let win = tauri::WebviewWindowBuilder::new(
         app,
         "tactics-overlay",
         tauri::WebviewUrl::App("index.html?mode=tactics-overlay".into()),
@@ -2187,7 +2321,10 @@ fn ensure_tactics_window(app: &tauri::AppHandle) -> tauri::Result<tauri::Webview
     .focused(false)
     .focusable(false)
     .always_on_top(true)
-    .build()
+    .build()?;
+    // 纯展示浮层：鼠标事件全部穿透给游戏，右键/点击都不会被这个窗口接住（更不会弹右键菜单）
+    let _ = win.set_ignore_cursor_events(true);
+    Ok(win)
 }
 
 // 只预建隐藏的识别宿主，用户点头像时才显示战绩详情。
@@ -2630,6 +2767,7 @@ pub fn run() {
             save_ai_key_secure,
             ai_key_status,
             analyze_match_with_ai,
+            analyze_live_tactics,
             runtime_info,
             record_teammates,
             list_teammates,
@@ -2733,7 +2871,7 @@ pub fn run() {
                             }
                         }
                     });
-                    // 局内战况面板（Tab+Space）同样预建隐藏
+                    // 局内战况面板（按住 Tab 时与名字线注释同屏展开）同样预建隐藏
                     std::thread::sleep(std::time::Duration::from_millis(900));
                     let inner_t = handle.clone();
                     let _ = handle.run_on_main_thread(move || {
@@ -2897,6 +3035,31 @@ mod overlay_toast_tests {
         // 正常位置时仍紧贴悬浮窗下沿
         let (_, y2, _, _) = overlay_toast_rect(100, 200, 420, 300, 64, area);
         assert_eq!(y2, 500);
+    }
+}
+
+#[cfg(test)]
+mod desktop_notice_tests {
+    use super::{DesktopNoticePayload, DesktopNoticeWire};
+
+    #[test]
+    fn wire_payload_flattens_epoch_next_to_notice_fields() {
+        let wire = DesktopNoticeWire {
+            epoch: 7,
+            payload: DesktopNoticePayload {
+                title: "已锁定英雄".into(),
+                detail: Some("盖伦".into()),
+                badge: Some("自动选人".into()),
+                tone: Some("success".into()),
+                champion_id: Some(86),
+            },
+        };
+        let json = serde_json::to_value(&wire).unwrap();
+        assert_eq!(json["epoch"], 7);
+        assert_eq!(json["title"], "已锁定英雄");
+        assert_eq!(json["detail"], "盖伦");
+        assert_eq!(json["championId"], 86);
+        assert!(json.get("payload").is_none());
     }
 }
 

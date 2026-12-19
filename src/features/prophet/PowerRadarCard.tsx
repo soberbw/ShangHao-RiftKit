@@ -62,7 +62,7 @@ export const PowerRadarCard = ({ item }: { item: ComputedScoutSlot }) => {
         ) : null}
       </div>
 
-      <div className="relative mx-auto mt-0.5 w-full max-w-[228px]">
+      <div className="rk-radar relative mx-auto mt-0.5 w-full max-w-[228px]">
         <svg viewBox="0 0 260 206" className="block h-auto w-full" role="img" aria-label="六边形个人战力雷达">
           {rings.map((ratio) => (
             <polygon

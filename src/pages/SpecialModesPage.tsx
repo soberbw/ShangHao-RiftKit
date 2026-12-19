@@ -11,6 +11,7 @@ import {
   StatusPill,
 } from "@/design-system/components";
 import { DataPatchBadge } from "@/features/gamedata/DataPatchBadge";
+import { ScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { AugmentCrest } from "@/components/LoLAssets";
 import { AUGMENTS_DB, STATIC_KNOWLEDGE_META } from "@/data/knowledgeBase";
@@ -137,7 +138,10 @@ export const SpecialModesPage = ({
             共 {filteredAugments.length} 条
           </span>
         </div>
-        <div className="sg-scroll grid max-h-[560px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+        <ScrollEdgeFade
+          className="max-h-[560px]"
+          innerClassName="sg-scroll grid gap-2 pr-1 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {filteredAugments.map((aug) => {
             const fav = account.favoriteAugments.includes(aug.id);
             return (
@@ -198,7 +202,7 @@ export const SpecialModesPage = ({
               </div>
             );
           })}
-        </div>
+        </ScrollEdgeFade>
         {hovered
           ? createPortal(
               (() => {

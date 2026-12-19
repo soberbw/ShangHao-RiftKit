@@ -5,6 +5,7 @@ import {
   estimateWinOdds,
   formatClock,
   formatGold,
+  isRiftMode,
   matchupRows,
   objectiveTimers,
   parseLiveGame,
@@ -151,12 +152,50 @@ describe("建议与对位", () => {
     { gameTime: 1100 },
   );
 
-  it("给出形势判断、资源节奏、威胁与出装建议", () => {
+  it("给出形势判断、口头禅、行动建议与坑点、资源节奏、威胁与两行出装建议", () => {
     const advice: TacticsAdvice = buildAdvice(late, "ORDER");
     expect(["优势局", "小优局", "均势局", "小劣局", "劣势局"]).toContain(advice.summary);
+    expect(advice.vibe.length).toBeGreaterThan(0);
+    expect(advice.call.length).toBeGreaterThan(0);
+    expect(advice.tip.length).toBeGreaterThan(0);
     expect(advice.objectives[0]).toContain("小龙");
-    expect(advice.threats.some((t) => t.includes("敌方核心"))).toBe(true);
-    expect(advice.items.length).toBeGreaterThan(0);
+    expect(advice.threats.some((t) => t.includes("对面大腿"))).toBe(true);
+    expect(advice.threats.some((t) => t.includes("我方大腿"))).toBe(true);
+    expect(advice.items).toHaveLength(3);
+  });
+
+  it("经济落后时用大白话给出落后差额，不会出现「落后 +xxxG」", () => {
+    const behind = game(
+      [
+        ...FIVE_ORDER.map((c) => player({ championName: c, team: "ORDER", goldSpent: 4000, deaths: 0 })),
+        ...FIVE_CHAOS.map((c) => player({ championName: c, team: "CHAOS", goldSpent: 7000 })),
+      ],
+      { gameTime: 600 },
+    );
+    const advice = buildAdvice(behind, "ORDER");
+    expect(advice.summary).toBe("劣势局");
+    expect(advice.call).toContain("落后");
+    expect(advice.call).not.toMatch(/落后 \+/);
+    expect(advice.call).not.toContain("小龙");
+    expect(advice.threats.some((t) => t.includes("对面大腿"))).toBe(true);
+  });
+
+  it("对面法伤为主时建议补魔抗；我方送太多时点名提醒", () => {
+    const fed = game([
+      ...FIVE_ORDER.map((c, i) =>
+        player({ championName: c, team: "ORDER", deaths: i === 4 ? 5 : 0, goldSpent: 5000 }),
+      ),
+      player({ championName: "Syndra", championCn: "辛德拉", team: "CHAOS", goldSpent: 6200 }),
+      player({ championName: "Ahri", championCn: "阿狸", team: "CHAOS", goldSpent: 5200 }),
+      player({ championName: "Brand", championCn: "布兰德", team: "CHAOS", goldSpent: 5200 }),
+      player({ championName: "Orianna", championCn: "奥莉安娜", team: "CHAOS", goldSpent: 5000 }),
+      player({ championName: "Viktor", championCn: "维克托", team: "CHAOS", goldSpent: 5000 }),
+    ]);
+    const advice = buildAdvice(fed, "ORDER");
+    expect(advice.items[0]).toContain("魔抗");
+    expect(advice.items[1]).toContain("法师多");
+    expect(advice.threats.some((t) => t.includes("我方最惨") && t.includes("先苟住别送"))).toBe(true);
+    expect(advice.tip).toContain("先稳住别上头");
   });
 
   it("敌方以法术伤害为主时建议补魔抗", () => {
@@ -229,5 +268,66 @@ describe("资源计时（小龙 / 大龙）", () => {
     expect(baron.ready).toBe(false);
     expect(baron.eta).toBe(110);
     expect(baron.at).toBe(1610);
+  });
+});
+
+describe("大乱斗 / 海斗 / 斗魂模式适配（不出现小龙、大龙、野怪相关内容）", () => {
+  const players = () => [
+    ...FIVE_ORDER.map((c) => player({ championName: c, team: "ORDER" })),
+    ...FIVE_CHAOS.map((c) => player({ championName: c, team: "CHAOS" })),
+  ];
+  const FORBIDDEN = /小龙|大龙|男爵|远古龙|峡谷先锋|巢虫|野怪|野区|打野|开龙|控龙|抢龙|拿龙/;
+
+  it.each(["ARAM", "KIWI", "CHERRY"])("%s：行动建议、资源与出装文案都不提龙/野怪", (gameMode) => {
+    const g = game(players(), {
+      gameMode,
+      gameTime: 1100,
+      events: [
+        { name: "DragonKill", time: 900, team: "ORDER" },
+        { name: "BaronKill", time: 1000, team: "CHAOS" },
+      ],
+    });
+    expect(isRiftMode(g)).toBe(false);
+    const advice: TacticsAdvice = buildAdvice(g, "ORDER");
+    expect(advice.objectives).toEqual([]);
+    expect(advice.call.length).toBeGreaterThan(0);
+    for (const line of [advice.call, advice.tip, advice.vibe, ...advice.objectives, ...advice.items, ...advice.threats]) {
+      expect(line).not.toMatch(FORBIDDEN);
+    }
+  });
+
+  it("多种人数差与优劣势场景下，大乱斗建议均不出现禁用词", () => {
+    const deadFoe = players().map((p, i) =>
+      i === 5 || i === 6 ? { ...p, isDead: true, respawnTimer: 20 } : p,
+    );
+    const deadAlly = players().map((p, i) =>
+      i === 0 || i === 1 || i === 2 ? { ...p, isDead: true, respawnTimer: 25 } : p,
+    );
+    const scenarios: LiveGame[] = [
+      game(deadFoe, { gameMode: "KIWI", gameTime: 420 }),
+      game(deadAlly, { gameMode: "KIWI", gameTime: 420 }),
+      game(
+        players().map((p) => ({ ...p, team: p.team === "ORDER" ? "ORDER" : "CHAOS", goldSpent: p.team === "ORDER" ? 9000 : 5000 })),
+        { gameMode: "ARAM", gameTime: 500 },
+      ),
+      game(
+        players().map((p) => ({ ...p, goldSpent: p.team === "ORDER" ? 4000 : 9000 })),
+        { gameMode: "CHERRY", gameTime: 500 },
+      ),
+    ];
+    for (const g of scenarios) {
+      const advice = buildAdvice(g, "ORDER");
+      expect(advice.call).not.toMatch(FORBIDDEN);
+      expect(advice.tip).not.toMatch(FORBIDDEN);
+      expect(advice.vibe).not.toMatch(FORBIDDEN);
+      expect(advice.objectives).toEqual([]);
+      for (const line of [...advice.items, ...advice.threats]) expect(line).not.toMatch(FORBIDDEN);
+    }
+  });
+
+  it("召唤师峡谷仍然保留小龙/大龙节奏", () => {
+    const rift = game(players(), { gameMode: "CLASSIC", gameTime: 1100 });
+    expect(isRiftMode(rift)).toBe(true);
+    expect(buildAdvice(rift, "ORDER").objectives[0]).toContain("小龙");
   });
 });

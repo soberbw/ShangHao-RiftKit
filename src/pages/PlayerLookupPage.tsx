@@ -1,11 +1,13 @@
 import { useState, type ClipboardEvent } from "react";
 import { Search } from "lucide-react";
 import { Button, EmptyState, SectionCard, StatusPill } from "@/design-system/components";
+import { ScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import { ChampionAvatar } from "@/components/LoLAssets";
 import { formatRankTier } from "@/data/lolAssets";
 import { modeLabel } from "@/data/modeLabels";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { kdaToneClass, kdaToneHint, MatchBadges } from "@/features/prophet/matchDisplay";
+import { PlayerOverviewCard } from "@/features/prophet/PlayerOverviewCard";
 import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
@@ -158,15 +160,14 @@ export const PlayerLookupPage = () => {
                 <div>
                   <div className="text-[15px] font-semibold text-[var(--sg-ink-0)]">{slot.displayName}</div>
                   <div className="mt-0.5 text-[12px] text-[var(--sg-ink-2)]">
-                    {formatRankTier(slot.rankTier)} · 近 {slot.matches.length} 场
+                    {formatRankTier(slot.rankTier)}
                   </div>
                 </div>
               </div>
               <div className="flex items-stretch rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-fill-1)] px-3.5 py-2 text-[12px]">
                 {(
                   [
-                    ["综合评分", String(agg.adjustedScore)],
-                    ["胜率", `${agg.winRate}%`],
+                    ["综合战力", String(agg.adjustedScore)],
                     ["均 KDA", agg.kdaRatio.toFixed(1)],
                     ["评级", agg.tier.label],
                   ] as const
@@ -181,10 +182,11 @@ export const PlayerLookupPage = () => {
                 ))}
               </div>
             </div>
+            <PlayerOverviewCard matches={slot.matches} className="mt-3" />
           </SectionCard>
 
           <SectionCard className="flex min-h-0 flex-1 flex-col" title="近期对局">
-            <div className="sg-scroll min-h-0 flex-1 overflow-y-auto pr-1">
+            <ScrollEdgeFade className="min-h-0 flex-1" innerClassName="sg-scroll pr-1">
               <div className={`grid ${LOOKUP_COLS} items-center gap-x-2.5 px-3 pb-1.5 pt-0.5 text-[11px] font-semibold text-[var(--sg-ink-2)]`}>
                 <span>英雄</span>
                 <span>结果</span>
@@ -239,7 +241,7 @@ export const PlayerLookupPage = () => {
                   </div>
                 ))}
               </div>
-            </div>
+            </ScrollEdgeFade>
           </SectionCard>
         </>
       ) : !error ? (

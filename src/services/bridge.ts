@@ -492,6 +492,23 @@ export const desktopBridge = {
     return { ok: false, message: "需要桌面客户端才能调用模型服务" };
   },
 
+  /** 局内战况分析的实时 AI 建议（短提示词、短超时，返回 2 条短建议的 JSON） */
+  async analyzeLiveTactics(
+    endpoint: string,
+    model: string,
+    facts: string,
+  ): Promise<{ ok: boolean; content?: string; message?: string }> {
+    if (isTauriRuntime()) {
+      try {
+        const content = await tauriInvoke<string>("analyze_live_tactics", { endpoint, model, facts });
+        return { ok: true, content };
+      } catch (err) {
+        return { ok: false, message: String(err) };
+      }
+    }
+    return { ok: false, message: "需要桌面客户端才能调用模型服务" };
+  },
+
   /** 当前运行的可执行文件路径与文件时间，用于确认是否最新构建 */
   async getRuntimeInfo(): Promise<{ exePath: string; exeModifiedMs: number; appVersion: string } | null> {
     if (!isTauriRuntime()) return null;

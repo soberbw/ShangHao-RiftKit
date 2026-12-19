@@ -343,7 +343,7 @@ function computeSingleMatch(
   const performanceGain = 395 * Math.tanh(deltaComposite * 2.15);
   let baseScore = 500 + performanceGain;
 
-  // 胜负与零死/多杀/一血微调
+  // 胜负与零死/四杀五杀微调（一血、双杀、三杀太常见，不再作为加分项展示）
   if (m.win) {
     baseScore += 42;
     breakdown.push({ label: "胜利加成", delta: 42, detail: "对局获胜" });
@@ -356,12 +356,8 @@ function computeSingleMatch(
     baseScore += 30;
     breakdown.push({ label: "完美生存", delta: 30, detail: "零阵亡且有效参团" });
   }
-  if (m.firstBlood) {
-    baseScore += 12;
-    breakdown.push({ label: "一血突破", delta: 12, detail: "拿到一血" });
-  }
-  if ((m.multiKillMax ?? 0) >= 3) {
-    const bonus = Math.round(Math.min(40, (m.multiKillMax! - 2) * 14));
+  if ((m.multiKillMax ?? 0) >= 4) {
+    const bonus = Math.round(Math.min(40, (m.multiKillMax! - 3) * 20));
     baseScore += bonus;
     breakdown.push({ label: "团战收割", delta: bonus, detail: `最高 ${m.multiKillMax} 连杀` });
   }

@@ -108,7 +108,7 @@ function AugmentGroup({ label, items, hero }: { label: string; items: Aug[]; her
           onFocus={(e) => show(e.currentTarget)} onBlur={() => setTip(undefined)}
           onKeyDown={(e) => { if (e.key === "Escape") setTip(undefined); }}
           aria-label={a.name} aria-description={a.description}>
-          <span className="rift-mini"><AugmentCrest augmentId={a.id} name={a.name} tier={a.tier} iconUrl={a.iconUrl} cdnFallbackUrl={a.cdnFallbackUrl} /></span>
+          <span className="rift-mini"><AugmentCrest augmentId={a.id} name={a.name} tier={a.tier} iconUrl={a.iconUrl} cdnFallbackUrl={a.cdnFallbackUrl} size="xs" /></span>
           <span className="truncate">{a.name}</span>
         </button>;
       })}

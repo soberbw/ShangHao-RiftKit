@@ -223,8 +223,8 @@ export function InGameStageBackdrop({ children, highlight }: StageProps) {
             <ZoneLabel x={247} y={438} text="出装跟随 · 左侧中部空区" />
           </g>
         )}
-        {highlight === "tabnotes" && <ZoneLabel x={40} y={248} text="按住 Tab · 计分板名字线固定留白（行首称号 + ID 旁简述）" dim={false} />}
-        {highlight === "detail" && <ZoneLabel x={376} y={798} text="Tab + Space · 计分板下方长框" dim={false} />}
+        {highlight === "tabnotes" && <ZoneLabel x={40} y={248} text="按住 Tab · 名字线注释（与下方战况分析同屏）" dim={false} />}
+        {highlight === "detail" && <ZoneLabel x={376} y={798} text="按住 Tab · 计分板下方长框（与名字线注释同屏）" dim={false} />}
         <rect width="1600" height="900" fill="url(#stage-vignette)" />
       </svg>
       {children}

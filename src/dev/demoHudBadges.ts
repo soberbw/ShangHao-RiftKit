@@ -92,7 +92,7 @@ export function demoCardBadges() {
 }
 
 /** 选人锁定英雄后皮肤展示区的英雄简要说明浮层 */
-export function demoSkinInfo() {
+export function demoSkinInfo(onIconReady?: () => void) {
   return [
     {
       ...champSkinInfoLabel({
@@ -101,8 +101,13 @@ export function demoSkinInfo() {
         tier: "T1",
         winRate: 54.32,
         picksLabel: "高选取率海克斯",
-        picks: ["尤里卡", "任务：心之钢", "潘朵拉的盒子"],
+        picks: [
+          { name: "大法师", iconUrl: "/lol-assets/augments/eureka_large.webp" },
+          { name: "回归基本功", iconUrl: "/lol-assets/augments/backtobasics_large.webp" },
+          { name: "利刃华尔兹", iconUrl: "/lol-assets/augments/bladewaltz_large.webp" },
+        ],
         summary: "围绕虚幻武器叠层，靠心之钢堆血量后转AP装备收割。",
+        onIconReady,
       }),
       label: "皮肤展示区 · 英雄简要说明（玩法 / 层级胜率 / 高选取率海克斯或主推符文）",
     },
@@ -110,7 +115,7 @@ export function demoSkinInfo() {
 }
 
 /** 局内按住计分板键：名字线上 ID 与头像之间的「胜率 + KD」简述、行首外侧留白的档位称号示例（几何与实机一致） */
-export function demoTabNotes() {
+export function demoTabNotes(onIconReady?: () => void) {
   const rows: Array<{
     name: string;
     tier: string;
@@ -144,9 +149,9 @@ export function demoTabNotes() {
     { text: r.kd, color: "ink" },
   ];
   const build = (side: "left" | "right", rowIndex: number, r: { name: string; tier: string; rate: number; kd: string; rank: string }) => {
-    const note = demoNote(DEMO_BOUNDS, side, rowIndex, r.name, noteOf(r));
+    const note = demoNote(DEMO_BOUNDS, side, rowIndex, noteOf(r));
     const tag = demoTierTag(DEMO_BOUNDS, side, rowIndex, r.name, r.tier);
-    const rank = demoRankTag(DEMO_BOUNDS, side, rowIndex, r.name, r.tier, r.rank);
+    const rank = demoRankTag(DEMO_BOUNDS, side, rowIndex, r.name, r.tier, r.rank, onIconReady);
     const out = [];
     if (note) out.push({ ...note, label: `${r.name} · 名字线简述：胜率 ${r.rate}% · KD ${r.kd}` });
     if (tag) out.push({ ...tag, label: `${r.name} · 行首称号：${r.tier}` });

@@ -28,7 +28,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 2. 不改软件名称（用户明确「名字你就先别动」）；不多建程序副本 / 快捷方式。
 3. `DEFAULT_ACCOUNT_CONFIG.prophetConfig.autoApplyLoadout` 必须保持 `false`（`tests/contracts.test.ts` 守门）。
 4. 不做内存读取 / DLL 注入 / 模拟键鼠；自动化只走 LCU 官方接口与公开的 `127.0.0.1:2999`。
-5. 波浪键 `~` 与 WeGame 冲突，**禁用**；局内切换键用 `Tab + Space`。
+5. 波浪键 `~` 与 WeGame 冲突，**禁用**；局内按住计分板键（默认 `Tab`）同时显示名字线注释与下方战况分析长框。
 6. 未亲眼证实的效果不写进文档、不虚报验证等级。
 
 ## 3. 已完成（不要重做）
@@ -56,20 +56,20 @@ cargo test --manifest-path src-tauri/Cargo.toml
      渲染走 `augment-overlay` 常驻页 → `present_hud(kind="tab")` 原生分层文字；`tabNotes.ts` 负责几何与画字，
      几何按 4K 实机截图校准（计分板居中、宽 1.07H、行高 0.058H、首行中心 0.323H、底 0.645H；`tests/tabNotes.test.ts`）。
      Rust 热键任务推 `riftkit://tab-state {held, detail, scale, mirrored}` 给 `augment-overlay`。
-   - **Tab + Space = 下方同宽长框**：`hud.rs::place_tactics` 把 `tactics-overlay` 放到计分板底边（y=0.645H-2）、宽 1.07H、高 0.255H。
+   - **按住 Tab = 名字线注释 + 下方同宽长框**：`hud.rs::place_tactics` 把 `tactics-overlay` 放到计分板底边（y=0.645H-2）、宽 1.07H、高 0.255H。
      `TacticsOverlay.tsx` 改为三栏紧凑横向布局（现在怎么打 / 针对出装 / 五路对位）。
    - **白屏/漏事件修复**：`tactics-overlay`、`build-overlay`、`augment-overlay` 壳背景与窗口底色改深色（`--hud-base`/`#061620`），
      boot splash 同步深色；`TacticsOverlay` 用 `tactics_state` 命令每 120ms 轮询可见性并在可见时直接拉 `liveGameData`，
      不再只依赖事件。
    - 按键：管理员权限游戏会触发 UIPI，普通权限 `GetAsyncKeyState` 读不到；用 `WH_KEYBOARD_LL` 钩子只读按键状态。
      `logs/hud.log` 记录钩子、按键、面板开关。
-   - **待实机校准**：Tab 行注释的横向/纵向位置（尤其 16:10 / 非 4K 分辨率）与 Tab+Space 连按节奏。
+   - **待实机校准**：Tab 行注释的横向/纵向位置（尤其 16:10 / 非 4K 分辨率）与长按/松开节奏。
 3. **出装跟随浮窗**：`build-overlay` + `followBuild.ts`，F8 切换；按玩家游戏内 `evtOpenShop` 键自动弹出，Esc 收起；
    根据已购装备匹配路线，显示下一件/缺口金币/已拿海克斯建议。`tests/followBuild.test.ts` 覆盖。
 3.5 **界面预览中心（不用进游戏验收）**：`?mode=panel-preview`，入口在「设置 → 通用 → 局内快捷键」卡片底部的「界面预览」按钮
    （用户要求不放主界面）。不要为它新增独立 SectionCard——会让设置页在 720p 下微溢出 21px，触发 visual_verify 失败；
    必须复用快捷键卡片已有的 footer 行。
-   左侧卡片式导航 6 项（用户明确不要"软件界面"组）：选人（队友卡片 / 海克斯三选一徽章 / 备战席胜率徽章）、局内（Tab 紧凑 / Tab+Space 详细 / 出装跟随）。
+   左侧卡片式导航 6 项（用户明确不要"软件界面"组）：选人（队友卡片 / 海克斯三选一徽章 / 备战席胜率徽章）、局内（按住 Tab 同屏名字线注释与战况分析 / 出装跟随）。
    导航选中态必须有左侧色条 + 蓝底 + 图标反白，扁平文字列表用户看不出点的是哪个。
    - React 面板：`src/dev/demoPanels.ts` + `demo` 参数，走同一套 parseLiveGame / pickRoute 链路渲染真实组件；按正式像素尺寸展示。
    - canvas HUD：`src/dev/demoHudBadges.ts` 造 spec，调真实 `teamCard` / `badge` 绘制函数，`HudCanvasPreview` 把 base64 pixels 还原到可见 canvas；

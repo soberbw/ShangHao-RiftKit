@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Bell, BellRing, Clock, RefreshCw, Users } from "lucide-react";
 import { Button, EmptyState, SectionCard, StatusPill } from "@/design-system/components";
+import { ScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import { ChampionAvatar, RankCrestBadge } from "@/components/LoLAssets";
 import { getChampionDisplayName } from "@/data/lolAssets";
 import {
@@ -225,7 +226,7 @@ export const SquadArchivePage = () => {
               <span className="text-center">同队次数</span>
               <span className="text-right">最近同队</span>
             </div>
-            <div className="sg-scroll min-h-0 flex-1 overflow-y-auto pr-2">
+            <ScrollEdgeFade className="min-h-0 flex-1" innerClassName="sg-scroll pr-2">
               <div className="space-y-1 pt-1">
                 {rows.map((row) => {
                   const liveFriend = activeFriends.find((f) => matchFriendToTeammate(f, [row]) !== null);
@@ -269,7 +270,7 @@ export const SquadArchivePage = () => {
                   );
                 })}
               </div>
-            </div>
+            </ScrollEdgeFade>
           </>
         )}
       </SectionCard>

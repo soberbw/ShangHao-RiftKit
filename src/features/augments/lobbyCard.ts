@@ -1,18 +1,27 @@
 /**
  * 客户端「匹配大厅」玩家卡牌（头像 / 名字 / 称号 / 三个徽章）下方的战绩卡：
- * 左侧胜率、中间 KD、右侧最近几场红绿点。
+ * 左侧胜率、中间 KD、右侧最近几场红绿点。五个卡槽各一张：自己固定居中，好友依次排在两侧。
  *
  * 位置按 1920×1080 实机大厅截图标定：
- * - 横向：居中于玩家卡牌列（列中心 0.41536W，列宽约 0.156W）；
+ * - 横向：五格卡槽等距 300px（0.15625W），正中槽中心 0.41536W（slot=2），
+ *   其余槽位中心 = 中心 + (slot - 2) * 0.15625W；
  * - 纵向：居中于三枚徽章下沿（0.653H）与段位底座上沿（0.746H）之间的空隙（中心 0.6995H）。
  * 画布比内容略大，四边做羽化淡出、不画硬边框与实心底，融进卡牌深紫底色不割裂。
  * 由原生分层窗口（present_hud kind="lobby"）显示，穿透、不抢焦点。
  */
 import type { MatchParticipantStats } from "@/types/domain";
 
+interface LobbyCardScoutMember {
+  puuid?: string;
+  summonerId?: number | null;
+  displayName?: string;
+  isSelf?: boolean;
+  matches: MatchParticipantStats[];
+}
+
 export interface LobbyCardScout {
   queueId: number | null;
-  matches: MatchParticipantStats[];
+  members: LobbyCardScoutMember[];
 }
 
 interface LobbyCardData {
@@ -29,30 +38,59 @@ interface LobbyCardLabel {
   pixels: string;
 }
 
+/** 大厅五格卡槽：正中槽（index=2）是自己的默认位置，左右各两个槽 */
+const LOBBY_SLOT_COUNT = 5;
 const CARD_CENTER_X = 0.41536;
+const SLOT_PITCH = 0.15625;
 const CARD_CENTER_Y = 0.6995;
 const CARD_W = 0.156;
 /** 设计基准（1920×1080 下的画布像素），所有尺寸按 h 等比缩放 */
 const BASE_W = 300;
 const BASE_H = 91;
 
-export function lobbyCardBox(width: number, height: number) {
+/**
+ * 把大厅成员映射到五格卡槽（返回每个成员对应的槽位下标 0..4）：
+ * 自己固定居中（2 号槽），好友按成员顺序依次填左侧近槽、右侧近槽、左侧远槽、右侧远槽；
+ * 没有自己时按人数居中排布。超过 5 人只取前 5 个。
+ */
+export function lobbySlotAssignments(count: number, selfIndex: number): number[] {
+  const n = Math.max(0, Math.min(LOBBY_SLOT_COUNT, count));
+  const slots = new Array<number>(n).fill(-1);
+  if (n === 0) return slots;
+  if (selfIndex >= 0 && selfIndex < n) {
+    const order = [2, 1, 3, 0, 4];
+    const indices = Array.from({ length: n }, (_, i) => i).sort((a, b) =>
+      a === selfIndex ? -1 : b === selfIndex ? 1 : a - b,
+    );
+    indices.forEach((memberIdx, k) => {
+      slots[memberIdx] = order[k];
+    });
+    return slots;
+  }
+  const start = Math.floor((LOBBY_SLOT_COUNT - n) / 2);
+  for (let i = 0; i < n; i++) slots[i] = start + i;
+  return slots;
+}
+
+export function lobbyCardBox(width: number, height: number, slot = 2) {
   const w = Math.max(180, Math.round(width * CARD_W));
   const h = Math.max(56, Math.round((w * BASE_H) / BASE_W));
-  const x = Math.round(width * CARD_CENTER_X - w / 2);
+  const centerX = width * (CARD_CENTER_X + (slot - 2) * SLOT_PITCH);
+  const x = Math.round(centerX - w / 2);
   const y = Math.round(height * CARD_CENTER_Y - h / 2);
   return { x, y, w, h };
 }
 
 /**
- * 画大厅战绩卡：三栏均分居中（胜率 / KD / 最近 N 场红绿点）。
+ * 画单张大厅战绩卡：三栏均分居中（胜率 / KD / 最近 N 场红绿点）。
  * 背景为四边羽化的半透明暗色渐变，没有描边；data 为 null 时显示「暂无近期战绩」。
  */
 export function lobbyCard(
   bounds: { width: number; height: number },
   data: LobbyCardData | null,
+  slot = 2,
 ): LobbyCardLabel {
-  const { x, y, w, h } = lobbyCardBox(bounds.width, bounds.height);
+  const { x, y, w, h } = lobbyCardBox(bounds.width, bounds.height, slot);
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;

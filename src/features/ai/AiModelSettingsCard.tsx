@@ -103,7 +103,7 @@ export const AiModelSettingsCard = () => {
   return (
     <SectionCard
       title="AI 复盘模型"
-      description="配置后，可在「战绩」页对单局对局进行 AI 智能复盘。"
+      description="配置后，可在「战绩」页做 AI 复盘，并在局内按住 Tab 的战况分析里显示 2 条实时 AI 建议。"
       headerAction={
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button

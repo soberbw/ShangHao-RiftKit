@@ -75,7 +75,7 @@ export const DEMO_LIVE_RAW = {
 
 export const DEMO_OWNED: Choice[] = [{ name: "质变：黄金阶" }, { name: "潘多拉的盒子" }];
 
-/* ---------- Tab+空格 战况面板预览：选手成色（选人侦察）演示数据 ---------- */
+/* ---------- 按住 Tab 的战况面板预览：选手成色（选人侦察）演示数据 ---------- */
 
 const DEMO_SCOUT_META: Array<{
   id: number;

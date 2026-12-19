@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Eye, Keyboard, Plus, Settings2 } from "lucide-react";
+import { Eye, Keyboard, Settings2 } from "lucide-react";
 import { Button, SectionCard, Switch } from "@/design-system/components";
 import { useAppStore } from "@/stores/appStore";
 import {
@@ -36,7 +36,6 @@ export const HudHotkeyStrip = ({ demo = false }: { demo?: boolean } = {}) => {
   const navigate = useAppStore((s) => s.navigate);
   const hudHotkeys = demo ? DEFAULT_HUD_HOTKEYS : stored;
   const scoreboard = hotkeyLabel(hudHotkeys.scoreboardVk);
-  const detail = hotkeyLabel(hudHotkeys.detailVk);
   const build = hotkeyLabel(hudHotkeys.buildVk);
 
   const divider = <span aria-hidden className="hidden h-3.5 w-px shrink-0 bg-[var(--sg-divider)] sm:block" />;
@@ -51,14 +50,7 @@ export const HudHotkeyStrip = ({ demo = false }: { demo?: boolean } = {}) => {
       {divider}
       <div className="flex items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">
         <Keycap faint={!hudHotkeys.enabled}>{scoreboard}</Keycap>
-        <span>本局战力</span>
-      </div>
-      {divider}
-      <div className="flex items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">
-        <Keycap faint={!hudHotkeys.enabled}>{scoreboard}</Keycap>
-        <Plus className="h-3 w-3 text-[var(--sg-ink-2)]" />
-        <Keycap faint={!hudHotkeys.enabled}>{detail}</Keycap>
-        <span>战况分析</span>
+        <span>本局战力 + 战况分析</span>
       </div>
       {divider}
       <div className="flex items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">
@@ -80,7 +72,7 @@ export const HudHotkeyStrip = ({ demo = false }: { demo?: boolean } = {}) => {
   );
 };
 
-/** 设置页：总开关 + 一行三个可改键位 + 界面快捷键一览。捕获浏览器 keydown，只保存 VK。 */
+/** 设置页：总开关 + 两个可改键位（局内战力/战况、出装跟随）+ 界面快捷键一览。捕获浏览器 keydown，只保存 VK。 */
 export const HudHotkeySettings = () => {
   const hudHotkeys = useAppStore((s) => s.hudHotkeys);
   const setHudHotkeys = useAppStore((s) => s.setHudHotkeys);
@@ -156,12 +148,6 @@ export const HudHotkeySettings = () => {
             >
               <span>{action.label}</span>
               <span className="flex items-center gap-1">
-                {action.id === "detail" ? (
-                  <>
-                    <Keycap faint={!hudHotkeys.enabled}>{hotkeyLabel(hudHotkeys.scoreboardVk)}</Keycap>
-                    <span className="text-[11px] text-[var(--sg-ink-2)]">+</span>
-                  </>
-                ) : null}
                 {active ? (
                   <span className="text-[11px] font-medium text-[var(--sg-blue-deep)]">请按任意键…</span>
                 ) : (

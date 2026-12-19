@@ -1,4 +1,5 @@
 import { SegmentedControl } from "@/design-system/components";
+import { ScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import { SettingsAdBanner } from "@/features/settings/SettingsAdBanner";
 import { AboutUpdatePage } from "@/pages/AboutUpdatePage";
 import { DataSettingsPage } from "@/pages/DataSettingsPage";
@@ -27,7 +28,7 @@ export const SettingsWorkspace = () => {
       </div>
 
       {/* 四个子页共用一个滚动容器：内容各自滚动，底部推荐位始终固定在相同位置 */}
-      <div className="sg-scroll min-h-0 flex-1 overflow-y-auto">
+      <ScrollEdgeFade className="min-h-0 flex-1" innerClassName="sg-scroll">
         {section === "host" ? (
           <HostLinkPage />
         ) : section === "data" ? (
@@ -37,7 +38,7 @@ export const SettingsWorkspace = () => {
         ) : (
           <SettingsPage />
         )}
-      </div>
+      </ScrollEdgeFade>
 
       <SettingsAdBanner />
     </div>

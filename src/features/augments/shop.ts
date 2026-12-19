@@ -1,4 +1,5 @@
 import { resolveItemIdByName } from "@/data/knowledgeBase";
+import { roleLabel } from "@/data/roleLabels";
 import snapshot from "@/data/generatedMayhem.json";
 import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
@@ -27,47 +28,20 @@ export interface BuildPreset {
   coreItems?: string[];
 }
 
+/**
+ * 人工精选的峡谷备选流派：只给没有逐分路 OP.GG 数据的精编英雄使用。
+ * 有 roleBuilds 的英雄直接用 OP.GG 分路/多流派数据（含同分路多套），不再叠这里的老方案。
+ */
 const CURATED_ALT_BUILDS: Record<
   number,
   Array<{ id: string; label: string; tag: string; items: string[] }>
 > = {
-  // 卡特琳娜：区分 AP 法爆流 与 AD 特效流
-  55: [
-    {
-      id: "kata-ad",
-      label: "AD 特效收割流",
-      tag: "AD",
-      items: ["破败王者之刃", "海妖杀手", "智慧末刃", "界弓", "死亡之舞", "铁板靴"],
-    },
-    {
-      id: "kata-ap",
-      label: "AP 爆发秒杀流",
-      tag: "AP",
-      items: ["巫妖之祸", "纳什之牙", "影焰", "灭世者的死亡之帽", "中娅沙漏", "法师之靴"],
-    },
-  ],
   145: [
     {
       id: "kaisa-ap",
       label: "AP 远程 Poke 流",
       tag: "AP",
       items: ["卢登的回声", "魔宗", "纳什之牙", "影焰", "灭世者的死亡之帽", "法师之靴"],
-    },
-  ],
-  54: [
-    {
-      id: "malph-ap",
-      label: "AP 核爆大招流",
-      tag: "AP",
-      items: ["残疫", "风暴狂涌", "影焰", "灭世者的死亡之帽", "中娅沙漏", "法师之靴"],
-    },
-  ],
-  110: [
-    {
-      id: "varus-poke",
-      label: "穿甲 Q 消耗流",
-      tag: "穿甲",
-      items: ["幽梦之灵", "魔宗", "赛瑞尔达的怨恨", "公理圆弧", "夜之锋刃", "明朗之靴"],
     },
   ],
   64: [
@@ -84,46 +58,6 @@ const CURATED_ALT_BUILDS: Record<
       label: "高爆法刺秒人流",
       tag: "爆发",
       items: ["残疫", "巫妖之祸", "影焰", "灭世者的死亡之帽", "中娅沙漏", "法师之靴"],
-    },
-  ],
-  99: [
-    {
-      id: "lux-support",
-      label: "软辅功能保排流",
-      tag: "软辅",
-      items: ["月石再生器", "帝国指令", "炽热香炉", "舒瑞娅的战歌", "米凯尔的祝福", "明朗之靴"],
-    },
-  ],
-  43: [
-    {
-      id: "karma-support",
-      label: "团队盾奶保排流",
-      tag: "软辅",
-      items: ["月石再生器", "舒瑞娅的战歌", "炽热香炉", "帝国指令", "米凯尔的祝福", "明朗之靴"],
-    },
-  ],
-  18: [
-    {
-      id: "trist-crit",
-      label: "暴击秒杀收割流",
-      tag: "爆发",
-      items: ["收集者", "无尽之刃", "多米尼克领主的致意", "守护天使", "夜之锋刃", "狂战士胫甲"],
-    },
-  ],
-  21: [
-    {
-      id: "mf-crit",
-      label: "穿甲暴击大招流",
-      tag: "穿甲",
-      items: ["幽梦之灵", "收集者", "无尽之刃", "赛瑞尔达的怨恨", "夜之锋刃", "明朗之靴"],
-    },
-  ],
-  32: [
-    {
-      id: "amumu-ap",
-      label: "AP 半肉灼烧流",
-      tag: "AP",
-      items: ["残疫", "日炎圣盾", "影焰", "中娅沙漏", "灭世者的死亡之帽", "法师之靴"],
     },
   ],
 };
@@ -176,44 +110,88 @@ export function buildPresets(champ: ChampionMeta, preferSea = false): BuildPrese
     coreAugments: style.coreAugments,
     coreItems: style.coreItems,
   }));
+  const seaPresets = dedupeBuildPresets(seaList);
 
-  const { core, situational } = champ.recommendedBuilds;
-  const srCoreItems = [...core, ...situational].slice(0, 6);
-  const srList: BuildPreset[] = [
-    {
-      id: "sr-core",
-      label: "峡谷 · 常规六神",
-      tag: "常规",
-      items: srCoreItems,
-      isSea: false,
-      grade: canyonGrade(champ, true),
-      title: "常规六神",
-      summary: canyonSummary(champ, "常规六神"),
-      brief: `出门装：${champ.recommendedBuilds.starter.join("、") || "按局势"}；核心装：${srCoreItems.join("、")}。`,
-      coreAugments: [],
-      coreItems: srCoreItems,
-    },
-  ];
-
-  const curated = CURATED_ALT_BUILDS[champ.id] ?? [];
-  for (const alt of curated) {
-    srList.push({
-      id: alt.id,
-      label: `峡谷 · ${alt.label}`,
-      tag: alt.tag,
-      items: alt.items.slice(0, 6),
-      isSea: false,
-      grade: canyonGrade(champ, false),
-      title: alt.label,
-      summary: canyonSummary(champ, alt.label),
-      brief: `走「${alt.label}」路线，优先出齐：${alt.items.slice(0, 6).join("、")}。`,
-      coreAugments: [],
-      coreItems: alt.items.slice(0, 6),
+  // 峡谷流派：有逐分路 OP.GG 数据的英雄按分路（以及同分路的 AP/AD 等不同流派）展开，
+  // 每套都由同一流派的 3 件核心 + 适配的鞋 + 同流派补装组成；精编英雄回退到人工精选 + 备选。
+  const roleEntries = (champ.roleBuilds ?? []).filter(
+    (r) => Array.isArray(r.core) && r.core.length >= 3,
+  );
+  let srList: BuildPreset[];
+  if (roleEntries.length > 0) {
+    srList = roleEntries.map((r, idx) => {
+      const items = [...(r.core ?? []), ...(r.situational ?? [])].filter(Boolean).slice(0, 6);
+      const base = roleLabel(r.role);
+      const title = r.variantLabel ? `${base} ${r.variantLabel}` : `${base}常规出装`;
+      const tag = r.variantLabel
+        ? r.variantLabel.startsWith("AP")
+          ? "AP"
+          : r.variantLabel.includes("AD")
+            ? "AD"
+            : r.variantLabel.includes("坦克")
+              ? "坦克"
+              : r.variantLabel.includes("辅助")
+                ? "辅助"
+                : r.variantLabel.includes("混伤")
+                  ? "混伤"
+                  : "常规"
+        : r.region === "KR"
+          ? "OP.GG 翡翠+"
+          : "OP.GG Global";
+      return {
+        id: r.variantKey
+          ? `opgg-${r.role.toLowerCase()}-${r.variantKey}`
+          : `opgg-${r.role.toLowerCase()}`,
+        label: `峡谷 · ${title}`,
+        tag,
+        items,
+        isSea: false,
+        grade: canyonGrade(champ, idx === 0),
+        title,
+        summary: canyonSummary(champ, title),
+        brief: `走「${title}」路线，优先凑齐：${items.join("、")}。`,
+        coreAugments: [],
+        coreItems: items,
+      };
     });
+  } else {
+    const { core, situational } = champ.recommendedBuilds;
+    const srCoreItems = [...core, ...situational].slice(0, 6);
+    const fallbackList: BuildPreset[] = [
+      {
+        id: "sr-core",
+        label: "峡谷 · 常规六神",
+        tag: "常规",
+        items: srCoreItems,
+        isSea: false,
+        grade: canyonGrade(champ, true),
+        title: "常规六神",
+        summary: canyonSummary(champ, "常规六神"),
+        brief: `出门装：${champ.recommendedBuilds.starter.join("、") || "按局势"}；核心装：${srCoreItems.join("、")}。`,
+        coreAugments: [],
+        coreItems: srCoreItems,
+      },
+    ];
+    const curated = CURATED_ALT_BUILDS[champ.id] ?? [];
+    for (const alt of curated) {
+      fallbackList.push({
+        id: alt.id,
+        label: `峡谷 · ${alt.label}`,
+        tag: alt.tag,
+        items: alt.items.slice(0, 6),
+        isSea: false,
+        grade: canyonGrade(champ, false),
+        title: alt.label,
+        summary: canyonSummary(champ, alt.label),
+        brief: `走「${alt.label}」路线，优先出齐：${alt.items.slice(0, 6).join("、")}。`,
+        coreAugments: [],
+        coreItems: alt.items.slice(0, 6),
+      });
+    }
+    srList = dedupeBuildPresets(fallbackList);
   }
 
-  const combined = preferSea ? [...seaList, ...srList] : [...srList, ...seaList];
-  return dedupeBuildPresets(combined);
+  return preferSea ? [...seaPresets, ...srList] : [...srList, ...seaPresets];
 }
 
 export function suggestComplementaryBuild(

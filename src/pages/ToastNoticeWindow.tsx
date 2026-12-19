@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { CheckCircle2, Sparkles, X } from "lucide-react";
 import { ChampionAvatar } from "@/components/LoLAssets";
 import { CHAMPION_BRIEF } from "@/data/championNames";
@@ -14,6 +16,8 @@ export interface DesktopNoticeEvent {
   badge?: string | null;
   tone?: "success" | "info" | "warning" | string;
   championId?: number | null;
+  /** 后端提醒序号：渲染完成后回传给 notice_ready，后端据此才显示窗口 */
+  epoch?: number;
   seq?: number;
 }
 
@@ -41,10 +45,12 @@ export const ToastNoticeWindow = () => {
     let unlistenNotice: (() => void) | null = null;
     let timer = 0;
 
+    // 内容提交到 DOM 后立刻回传同一 epoch 确认，后端收到确认才显示窗口
     const applyEpoch = (epoch: number, payload: DesktopNoticeEvent) => {
       if (!payload || epoch <= seenEpoch.current) return;
       seenEpoch.current = epoch;
-      setNotice({ ...payload, seq: epoch });
+      flushSync(() => setNotice({ ...payload, epoch, seq: epoch }));
+      void invoke("notice_ready", { epoch }).catch(() => {});
     };
     const pullLatest = async () => {
       try {
@@ -55,59 +61,69 @@ export const ToastNoticeWindow = () => {
       }
     };
 
+    // 兜底：窗口从隐藏被唤起/切回前台时立刻回读一次最新提醒，不依赖隐藏期间的定时器
+    const onVisible = () => {
+      if (!disposed && document.visibilityState === "visible") void pullLatest();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    window.addEventListener("pageshow", onVisible);
+
     void (async () => {
-      await useAppStore.getState().hydrateSharedConfig();
-      if (disposed) return;
-      unlistenConfig = await onConfigChange((key, value) => {
-        useAppStore.getState().applySharedConfig(key, value);
-      });
-      const { listen } = await import("@tauri-apps/api/event");
-      unlistenNotice = await listen<DesktopNoticeEvent>("riftkit://desktop-notice", (event) => {
-        if (!event.payload) return;
-        setNotice({ ...event.payload, seq: Date.now() });
-      });
-      await pullLatest();
-      // 轮询兜底：隐藏的 WebView 偶发收不到事件时，用它拿到最新一条提醒的真实内容
-      timer = window.setInterval(() => void pullLatest(), 300);
-      if (disposed) {
-        unlistenConfig?.();
-        unlistenNotice?.();
-        window.clearInterval(timer);
+      // 先订阅提醒并回读最近一条：不能被配置同步阻塞。
+      // 之前先 await 配置订阅，任一环节失败就会把后面的提醒订阅/回读/轮询全部中断，
+      // 窗口只能一直显示占位文案。
+      try {
+        unlistenNotice = await listen<DesktopNoticeEvent>("riftkit://desktop-notice", (event) => {
+          const payload = event.payload;
+          if (!payload) return;
+          const epoch = typeof payload.epoch === "number" ? payload.epoch : 0;
+          if (epoch > 0) applyEpoch(epoch, payload);
+          else void pullLatest();
+        });
+      } catch {
+        // 订阅失败时还有下面的轮询兜底
       }
+      if (disposed) {
+        unlistenNotice?.();
+        return;
+      }
+      await pullLatest();
+      if (disposed) {
+        unlistenNotice?.();
+        return;
+      }
+      // 轮询兜底：隐藏的 WebView 偶发收不到事件 / 页面启动晚于事件时，用它补上最新内容
+      timer = window.setInterval(() => void pullLatest(), 300);
+
+      // 主题/账号配置同步与提醒读取无关，放后台做，失败也不影响提醒
+      void (async () => {
+        try {
+          await useAppStore.getState().hydrateSharedConfig();
+          if (disposed) return;
+          unlistenConfig = await onConfigChange((key, value) => {
+            useAppStore.getState().applySharedConfig(key, value);
+          });
+        } catch {
+          // 忽略：提醒窗不依赖配置
+        }
+      })();
     })();
 
     return () => {
       disposed = true;
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+      window.removeEventListener("pageshow", onVisible);
       unlistenConfig?.();
       unlistenNotice?.();
       window.clearInterval(timer);
     };
   }, [demo]);
 
-  // 新提醒内容画到隐藏窗口后立刻让后端显示，避免窗口先亮旧内容/空白
-  useLayoutEffect(() => {
-    if (demo || !notice || !isTauriRuntime()) return;
-    let cancelled = false;
-    let raf1 = 0;
-    let raf2 = 0;
-    raf1 = window.requestAnimationFrame(() => {
-      raf2 = window.requestAnimationFrame(() => {
-        if (!cancelled) void invoke("notice_ready").catch(() => {});
-      });
-    });
-    return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(raf1);
-      window.cancelAnimationFrame(raf2);
-    };
-  }, [demo, notice]);
-
   if (!notice) {
-    return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[var(--sg-bg-0)] text-[12px] text-[var(--sg-ink-2)]">
-        正在读取提醒…
-      </div>
-    );
+    // 内容就绪前不显示任何占位文字（此时窗口应保持隐藏）
+    return <div className="h-screen w-screen bg-[var(--sg-bg-0)]" aria-hidden="true" />;
   }
 
   const champ = notice.championId ? CHAMPION_BRIEF[notice.championId] : undefined;

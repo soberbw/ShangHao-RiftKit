@@ -141,6 +141,32 @@ function loadGeneratedJson(file, marker) {
   return JSON.parse(raw.split(marker)[1].trim().replace(/;\s*$/, ""));
 }
 
+// 判断装备是法伤 / 物伤成装，用来过滤「AP 核心里混进 AD 末件」这类跨流派污染
+const itemHasAp = (it) => Boolean(it && (/法术强度/.test(it.stats ?? "") || (it.tags ?? []).includes("法术强度")));
+const itemHasAd = (it) =>
+  Boolean(
+    it &&
+      (/攻击力|暴击几率|穿甲|护甲穿透/.test(it.stats ?? "") ||
+        (it.tags ?? []).some((t) => ["攻击力", "暴击", "护甲穿透"].includes(t))),
+  );
+function conflictsWithCore(it, coreNames, allItems) {
+  if (!it) return false;
+  const byName = (n) => [...allItems.values()].find((x) => x.name === n);
+  const coreAp = coreNames.filter((n) => {
+    const x = byName(n);
+    return itemHasAp(x) && !itemHasAd(x);
+  }).length;
+  const coreAd = coreNames.filter((n) => {
+    const x = byName(n);
+    return itemHasAd(x) && !itemHasAp(x);
+  }).length;
+  const ap = itemHasAp(it);
+  const ad = itemHasAd(it);
+  if (coreAp >= 2 && coreAd === 0 && ad && !ap) return true;
+  if (coreAd >= 2 && coreAp === 0 && ap && !ad) return true;
+  return false;
+}
+
 function inferDamageType(cid, prevType, core, situational) {
   if (HYBRIDS.has(cid)) return "MIXED";
   const all = [...core, ...situational];
@@ -270,7 +296,7 @@ async function main() {
           for (const id of row.ids ?? []) {
             if (!isLegendary(id)) continue;
             const it = itemById.get(id);
-            if (it && !core.includes(it.name) && !sitNames.includes(it.name)) {
+            if (it && !core.includes(it.name) && !sitNames.includes(it.name) && !conflictsWithCore(it, core, itemById)) {
               sitNames.push(it.name);
               break;
             }
@@ -282,7 +308,7 @@ async function main() {
             for (const id of row.ids ?? []) {
               if (!isLegendary(id)) continue;
               const it = itemById.get(id);
-              if (it && !core.includes(it.name) && !sitNames.includes(it.name)) sitNames.push(it.name);
+              if (it && !core.includes(it.name) && !sitNames.includes(it.name) && !conflictsWithCore(it, core, itemById)) sitNames.push(it.name);
               if (sitNames.length >= 3) break;
             }
             if (sitNames.length >= 3) break;

@@ -8,13 +8,15 @@
  *
  * 都由原生分层小窗口（present_hud kind="tab"）绘制，不弹独立窗口。
  *
- * 几何按实战截图校准（3840×2160）：计分板水平居中、宽 1.07H；行高 0.058H、
- * 首行中心 0.323H、面板底 0.645H。行内玩家 ID 在行的上半行、居中于整行内容区上方
- * （ID 中心距外侧边 0.2242×面板宽，实测 4 字 ID 宽 ≈ 0.0128H/字；头像左缘 ≈ 0.397×面板宽）。
+ * 几何按实机对局截图重新校准（按面板宽度归一化，跨分辨率等比缩放）：
+ * 计分板水平居中、宽 1.165H；面板顶 0.220H、底 0.650H；行高（名字线间距）0.0705H、
+ * 首行中心 0.31925H（名字线在首行中心上方 0.277×行高 → ≈0.300H）。
+ * 行内玩家 ID 在行的上半行、居中于整行内容区上方（ID 中心距外侧边 0.2242×面板宽，
+ * 实测 4 字 ID 宽 ≈ 0.0128H/字；头像左缘 ≈ 0.421×面板宽）。
  */
 import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
 import { mayhem } from "@/data/haidouData";
-import { formatRankTier } from "@/data/lolAssets";
+import { formatRankTier, getRankCrestUrl } from "@/data/lolAssets";
 import { findSelfPlayer, type LiveGame, type LiveTeam } from "@/features/prophet/liveTactics";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import type { HorseTierRule } from "@/types/domain";
@@ -46,27 +48,32 @@ interface TabGeometry {
   rows: number[];
 }
 
-const PANEL_W_RATIO = 1.07;
-const PANEL_TOP_RATIO = 0.228;
-const HEADER_RATIO = 0.066;
-const ROW_RATIO = 0.058;
-const PANEL_BOTTOM_RATIO = 0.645;
+// 实机校准：面板宽约 16.5 倍行高；面板顶/底与首行名字线比例来自当前版本计分板
+const PANEL_W_RATIO = 1.165;
+const PANEL_TOP_RATIO = 0.22;
+const HEADER_RATIO = 0.064;
+const ROW_RATIO = 0.0705;
+const PANEL_BOTTOM_RATIO = 0.65;
 /**
- * 玩家 ID 文字中心距计分板外侧边的比例（相对整块面板宽度）。
- * 实机截图里 ID 居中在整行内容区（装备栏～英雄头像）上方：4 字 ID 中心 ≈ 0.224×面板宽。
+ * 玩家名在名字线上的对齐锚点（距面板相应外侧边的比例，相对面板宽）：
+ * 实机计分板里左列名字右对齐到 0.226（名字右缘固定，长名字向左伸），
+ * 右列名字左对齐到 0.304（名字左缘固定，长名字向右伸）——所以左侧简述挨着 0.226 起排、
+ * 右侧简述挨着 0.304 向左排，不再用估算字宽去猜名字边界，长 ID 也不会压到简述。
  */
-const ID_CENTER_RATIO = 0.2242;
-/** ID 文字中心相对行中心的上移量（相对行高；ID 在行内上半行） */
+const NAME_ANCHOR_LEFT_RATIO = 0.226;
+const NAME_ANCHOR_RIGHT_RATIO = 0.304;
+/** 名字线相对行中心的上移量（相对行高；名字在行内上半行） */
 const ID_LINE_OFFSET = -0.277;
 /** 称号字号相对行高 */
 const TIER_FONT_RATIO = 0.22;
-/** 名字线内侧留白带的终点（距面板外侧边的比例）：再往内就是英雄头像（左缘 ≈ 0.397），不可越界 */
-const INNER_LIMIT_RATIO = 0.385;
+/** 名字线内侧留白带的终点（距面板外侧边的比例）：再往内就是英雄头像（左缘 ≈ 0.421 / 右缘 ≈ 0.430 反向），不可越界 */
+const INNER_LIMIT_LEFT_RATIO = 0.395;
+const INNER_LIMIT_RIGHT_RATIO = 0.415;
 /** 行首称号胶囊距面板外侧边的固定留白（相对面板宽） */
 const OUTER_PAD_RATIO = 0.012;
 /** 行内简述的高度相对行高 */
-const NOTE_HEIGHT_RATIO = 0.42;
-/** 行首段位小字字号相对行高（略小于称号胶囊） */
+const NOTE_HEIGHT_RATIO = 0.4;
+/** 行首段位徽章字号相对行高（略小于称号胶囊） */
 const RANK_FONT_RATIO = 0.2;
 
 const RANK_TIER_ORDER = [
@@ -249,54 +256,58 @@ function measureNameWidth(name: string, rowH: number): number {
 }
 
 /**
- * 行内简述的位置：玩家 ID（名字线）与英雄头像之间的固定留白带。
- * 左列在 ID 右侧（文字左对齐），右列镜像在 ID 左侧（文字右对齐）。
+ * 行内简述的位置：玩家名与英雄头像之间的留白带。
+ * 左列名字右对齐在 0.226 处，简述从其右缘起向右排；右列名字左对齐在 0.304 处，简述从其左缘起向左排。
+ * 位置只由名字锚点决定，不依赖对玩家名字宽度的估算，长 ID 也不会被简述压住。
  */
 export function noteSlot(
   bounds: { width: number; height: number },
   side: "left" | "right",
   rowIndex: number,
-  nameWidth: number,
 ): { x: number; y: number; w: number; h: number; align: "left" | "right" } | null {
   const geo = tabGeometry(bounds.width, bounds.height);
   const yCenter = geo.rows[rowIndex];
   if (yCenter === undefined) return null;
   const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
-  const gap = Math.max(5, Math.round(font * 0.4));
+  const gap = Math.max(6, Math.round(font * 0.45));
   const h = Math.max(18, Math.round(geo.rowH * NOTE_HEIGHT_RATIO));
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
-  const nameHalf = nameWidth / 2;
   if (side === "left") {
-    const x = Math.round(geo.panelLeft + geo.panelW * ID_CENTER_RATIO + nameHalf + gap);
-    const limit = Math.round(geo.panelLeft + geo.panelW * INNER_LIMIT_RATIO);
+    const x = Math.round(geo.panelLeft + geo.panelW * NAME_ANCHOR_LEFT_RATIO + gap);
+    const limit = Math.round(geo.panelLeft + geo.panelW * INNER_LIMIT_LEFT_RATIO);
     return { x, y, w: Math.max(0, limit - x), h, align: "left" };
   }
-  const right = Math.round(geo.panelRight - geo.panelW * ID_CENTER_RATIO - nameHalf - gap);
-  const limit = Math.round(geo.panelRight - geo.panelW * INNER_LIMIT_RATIO);
+  const right = Math.round(geo.panelRight - geo.panelW * NAME_ANCHOR_RIGHT_RATIO - gap);
+  const limit = Math.round(geo.panelRight - geo.panelW * INNER_LIMIT_RIGHT_RATIO);
   return { x: limit, y, w: Math.max(0, right - limit), h, align: "right" };
 }
 
 /**
  * 画一条文字注释：透明底 + 深色细描边，落在名字线的行内留白带里。
- * 左列（align=left）从 ID 右边开始向右排；右列（align=right）贴 ID 左边向左排。
+ * 左列（align=left）从名字右缘向右排；右列（align=right）贴名字左缘向左排。
  */
 function tabNote(
   bounds: { width: number; height: number },
   side: "left" | "right",
   rowIndex: number,
-  nameWidth: number,
   parts: TabNotePart[],
 ): HudLabel | null {
-  const slot = noteSlot(bounds, side, rowIndex, nameWidth);
+  const slot = noteSlot(bounds, side, rowIndex);
   if (!slot || parts.length === 0) return null;
   const { h } = slot;
-  const size = Math.max(11, Math.round(h * 0.5));
+  const startSize = Math.max(11, Math.round(h * 0.5));
   const pad = Math.max(3, Math.round(h * 0.14));
   const maxW = slot.w - pad * 2;
   if (maxW < 24) return null;
 
   const probe = document.createElement("canvas");
   const measure = probe.getContext("2d")!;
+  // 名字特别长时留白带变窄：先逐级缩小字号保证「胜率 · KD」完整显示，实在放不下才截断
+  let size = startSize;
+  for (; size > 11; size--) {
+    measure.font = `500 ${size}px ${NOTE_FONT}`;
+    if (measure.measureText(parts.map((p) => p.text).join("")).width <= maxW) break;
+  }
   const fitted = fitLastPart(measure, parts, maxW, size);
   const widths = measureParts(measure, fitted, size);
   const total = widths.reduce((a, b) => a + b, 0);
@@ -350,15 +361,16 @@ export function tierTagBox(
   const w = Math.ceil(tagWidth) + padX * 2;
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
   const outerPad = Math.max(8, Math.round(geo.panelW * OUTER_PAD_RATIO));
-  const nameHalf = nameWidth / 2;
   if (side === "left") {
     const edge = Math.round(geo.panelLeft + outerPad);
-    const nameLeft = Math.round(geo.panelLeft + geo.panelW * ID_CENTER_RATIO - nameHalf - gap);
+    // 左列名字右对齐：名字左缘 = 锚点 - 名字宽
+    const nameLeft = Math.round(geo.panelLeft + geo.panelW * NAME_ANCHOR_LEFT_RATIO - nameWidth - gap);
     const x = Math.min(edge, Math.max(geo.panelLeft + 2, nameLeft - w));
     return { x, y, w, h };
   }
   const edge = Math.round(geo.panelRight - outerPad - w);
-  const nameRight = Math.round(geo.panelRight - geo.panelW * ID_CENTER_RATIO + nameHalf + gap);
+  // 右列名字左对齐：名字右缘 = 锚点 + 名字宽
+  const nameRight = Math.round(geo.panelRight - geo.panelW * NAME_ANCHOR_RIGHT_RATIO + nameWidth + gap);
   const x = Math.max(edge, Math.min(geo.panelRight - 2 - w, nameRight));
   return { x, y, w, h };
 }
@@ -377,8 +389,76 @@ function tierTagTextWidth(geo: TabGeometry, tier: string): number {
   return Math.ceil(measure.measureText(tier).width);
 }
 
+interface RankBadgeParts {
+  unranked: boolean;
+  /** 中文大段名，如「翡翠」；未定级时为「未定级」 */
+  tier: string;
+  /** 小段罗马数字（IV / III / II / I），大师及以上为空 */
+  division: string;
+  crestUrl: string | null;
+}
+
+/** 把本地化段位文字拆成「徽章图像 + 小段数字」；未定级 / 无法识别时退回文字样式 */
+export function rankBadgeParts(rankText: string): RankBadgeParts {
+  const text = rankText.trim();
+  const m = /^(黑铁|青铜|白银|黄金|铂金|翡翠|钻石|大师|宗师|王者)\s*(IV|III|II|I)?$/i.exec(text);
+  if (!m) return { unranked: true, tier: text || "未定级", division: "", crestUrl: null };
+  const tier = m[1];
+  return {
+    unranked: false,
+    tier,
+    division: (m[2] ?? "").toUpperCase(),
+    crestUrl: getRankCrestUrl(tier),
+  };
+}
+
+const rankCrestCache = new Map<string, { img: HTMLImageElement; ok: boolean; failed: boolean }>();
+const rankCrestWaiters = new Map<string, Set<() => void>>();
+
+/** 加载本地段位徽章 SVG；未就绪时登记回调，加载完成后由调用方触发重绘 */
+function drawRankCrest(ctx: CanvasRenderingContext2D, url: string, x: number, y: number, size: number, onReady?: () => void): "ok" | "pending" | "failed" {
+  let entry = rankCrestCache.get(url);
+  if (!entry) {
+    const img = new Image();
+    const created = { img, ok: false, failed: false };
+    entry = created;
+    rankCrestCache.set(url, created);
+    img.onload = () => {
+      created.ok = true;
+      const waiters = rankCrestWaiters.get(url);
+      rankCrestWaiters.delete(url);
+      if (waiters) for (const fn of waiters) fn();
+    };
+    img.onerror = () => {
+      created.failed = true;
+      rankCrestWaiters.delete(url);
+    };
+    img.src = url;
+  }
+  if (entry.ok && entry.img.naturalWidth > 0) {
+    ctx.drawImage(entry.img, x, y, size, size);
+    return "ok";
+  }
+  if (entry.failed) return "failed";
+  if (onReady) {
+    let set = rankCrestWaiters.get(url);
+    if (!set) {
+      set = new Set();
+      rankCrestWaiters.set(url, set);
+    }
+    set.add(onReady);
+  }
+  return "pending";
+}
+
+function rankBadgeHeight(geo: TabGeometry): number {
+  const font = Math.max(12, Math.round(geo.rowH * RANK_FONT_RATIO));
+  const pillFont = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
+  return Math.max(Math.round(font * 1.5), Math.round(pillFont * 1.5), 20);
+}
+
 /**
- * 行首段位小字的位置：紧跟在档位胶囊内侧（没有胶囊时贴外侧边同一位置），与 ID 同一条名字线；
+ * 行首段位徽章的位置：紧跟在档位胶囊内侧（没有胶囊时贴外侧边同一位置），与 ID 同一条名字线；
  * 会撞到玩家 ID 时返回 null（宁可不显示也不压名字）。
  */
 export function rankTagBox(
@@ -387,35 +467,45 @@ export function rankTagBox(
   rowIndex: number,
   nameWidth: number,
   pillWidth: number,
-  textWidth: number,
+  badgeWidth: number,
 ): { x: number; y: number; w: number; h: number } | null {
   const geo = tabGeometry(bounds.width, bounds.height);
   const yCenter = geo.rows[rowIndex];
   if (yCenter === undefined) return null;
   const font = Math.max(12, Math.round(geo.rowH * RANK_FONT_RATIO));
-  const padX = Math.max(4, Math.round(font * 0.25));
   const gap = Math.max(5, Math.round(font * 0.4));
-  const h = Math.max(18, Math.round(font * 1.5));
-  const w = Math.ceil(textWidth) + padX * 2;
+  const h = rankBadgeHeight(geo);
+  const w = Math.ceil(badgeWidth);
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
   const outerPad = Math.max(8, Math.round(geo.panelW * OUTER_PAD_RATIO));
   const offset = pillWidth > 0 ? pillWidth + gap : 0;
-  const nameHalf = nameWidth / 2;
   if (side === "left") {
     const x = Math.round(geo.panelLeft + outerPad + offset);
-    const nameLeft = Math.round(geo.panelLeft + geo.panelW * ID_CENTER_RATIO - nameHalf - gap);
+    const nameLeft = Math.round(geo.panelLeft + geo.panelW * NAME_ANCHOR_LEFT_RATIO - nameWidth - gap);
     if (x + w > nameLeft) return null;
     return { x, y, w, h };
   }
   const rightEdge = Math.round(geo.panelRight - outerPad - offset);
-  const nameRight = Math.round(geo.panelRight - geo.panelW * ID_CENTER_RATIO + nameHalf + gap);
+  const nameRight = Math.round(geo.panelRight - geo.panelW * NAME_ANCHOR_RIGHT_RATIO + nameWidth + gap);
   const x = rightEdge - w;
   if (x < nameRight) return null;
   return { x, y, w, h };
 }
 
-/** 每行行首的段位小字：浅色字 + 深色描边，压在计分板底纹上也读得清。 */
-function rankTag(
+/** 量一段文字在指定字体下的宽度（无 DOM 时按字符数估算） */
+function measureTextWidth(text: string, fontSpec: string, fallbackCharW: number): number {
+  if (typeof document === "undefined") return Math.ceil(text.length * fallbackCharW);
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx) return Math.ceil(text.length * fallbackCharW);
+  ctx.font = fontSpec;
+  return Math.ceil(ctx.measureText(text).width);
+}
+
+/**
+ * 每行行首的段位徽章：深色半透明小胶囊 + 本地段位徽章图像 + 小段罗马数字（如翡翠 IV）。
+ * 未定级没有对应徽章图，用浅灰小字显示「未定级」；徽章图异步加载完成后回调重绘。
+ */
+function rankBadge(
   bounds: { width: number; height: number },
   geo: TabGeometry,
   side: "left" | "right",
@@ -423,30 +513,76 @@ function rankTag(
   nameWidth: number,
   pillWidth: number,
   text: string,
+  onReady?: () => void,
 ): HudLabel | null {
-  const font = Math.max(12, Math.round(geo.rowH * RANK_FONT_RATIO));
-  const measure = document.createElement("canvas").getContext("2d")!;
-  measure.font = `600 ${font}px ${GAME_FONT}`;
-  const textWidth = Math.ceil(measure.measureText(text).width);
-  const box = rankTagBox(bounds, side, rowIndex, nameWidth, pillWidth, textWidth);
+  const parts = rankBadgeParts(text);
+  const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
+  const divFont = Math.max(10, Math.round(font * 0.78));
+  const h = rankBadgeHeight(geo);
+  const iconSize = Math.round(h * 0.82);
+  const padX = Math.max(4, Math.round(font * 0.3));
+  const iconGap = parts.division ? Math.max(2, Math.round(font * 0.18)) : 0;
+  const divW = parts.division ? measureTextWidth(parts.division, `700 ${divFont}px ${NOTE_FONT}`, divFont) : 0;
+  const textW = parts.unranked ? measureTextWidth(text, `600 ${font}px ${GAME_FONT}`, font) : 0;
+  const width = parts.unranked
+    ? textW + padX * 2
+    : padX + iconSize + iconGap + divW + padX;
+  const box = rankTagBox(bounds, side, rowIndex, nameWidth, pillWidth, width);
   if (!box) return null;
-  const { w, h } = box;
+  const { w } = box;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d")!;
   const theme = getComputedStyle(document.documentElement);
-  const color = theme.getPropertyValue("--hud-ink").trim();
-  if (!color) return null;
-  ctx.font = `600 ${font}px ${GAME_FONT}`;
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "center";
-  ctx.lineJoin = "round";
-  ctx.lineWidth = Math.max(1.5, Math.round(font * 0.16));
-  ctx.strokeStyle = "rgba(3, 12, 18, 0.88)";
-  ctx.strokeText(text, w / 2, h * 0.52);
-  ctx.fillStyle = color;
-  ctx.fillText(text, w / 2, h * 0.52);
+  const ink = theme.getPropertyValue("--hud-ink").trim();
+  const sub = theme.getPropertyValue("--hud-sub").trim() || ink;
+  if (!ink) return null;
+
+  const r = Math.max(4, Math.round(h * 0.32));
+  ctx.beginPath();
+  ctx.roundRect(0.5, 0.5, w - 1, h - 1, r);
+  ctx.fillStyle = "rgba(4, 12, 20, 0.74)";
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.2, Math.round(h * 0.06));
+  ctx.strokeStyle = "rgba(240, 230, 210, 0.3)";
+  ctx.stroke();
+
+  if (parts.unranked) {
+    ctx.font = `600 ${font}px ${GAME_FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = sub;
+    ctx.fillText(text, w / 2, h * 0.53);
+    return { ...box, pixels: encodePixels(canvas) };
+  }
+
+  const ix = padX;
+  const iy = Math.round((h - iconSize) / 2);
+  const state = drawRankCrest(ctx, parts.crestUrl!, ix, iy, iconSize, onReady);
+  if (state === "failed") {
+    // 徽章资源缺失时退回文字，不留下空洞
+    ctx.font = `600 ${font}px ${GAME_FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = ink;
+    ctx.fillText(parts.tier, w / 2, h * 0.53);
+    return { ...box, pixels: encodePixels(canvas) };
+  }
+  if (state === "pending") {
+    // 加载中的占位：淡淡的圆形底，避免徽章位忽空忽有
+    ctx.beginPath();
+    ctx.arc(ix + iconSize / 2, h / 2, iconSize * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(240, 230, 210, 0.16)";
+    ctx.fill();
+  }
+  if (parts.division) {
+    ctx.font = `700 ${divFont}px ${NOTE_FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = ink;
+    ctx.fillText(parts.division, ix + iconSize + iconGap, h * 0.53);
+  }
   return { ...box, pixels: encodePixels(canvas) };
 }
 
@@ -493,6 +629,8 @@ interface TabLabelOptions {
   queueId: number | null | undefined;
   tiers?: HorseTierRule[];
   mirrored?: boolean;
+  /** 段位徽章图像加载完成后回调，触发调用方重绘 */
+  onRankIconReady?: () => void;
 }
 
 function noteTeam(
@@ -519,7 +657,7 @@ function noteTeam(
     const heroWin = mayhem(p.championName)?.win;
     const parts = tabNoteParts(scout, heroWin);
     const nameWidth = measureNameWidth(p.name, geo.rowH);
-    const label = tabNote(bounds, side, i, nameWidth, parts);
+    const label = tabNote(bounds, side, i, parts);
     if (label) out.push(label);
     let pillWidth = 0;
     if (scout) {
@@ -529,7 +667,7 @@ function noteTeam(
     }
     const rankText = tabRankFor(slot, opts.queueId);
     if (rankText) {
-      const rank = rankTag(bounds, geo, side, i, nameWidth, pillWidth, rankText);
+      const rank = rankBadge(bounds, geo, side, i, nameWidth, pillWidth, rankText, opts.onRankIconReady);
       if (rank) out.push(rank);
     }
   });
@@ -579,11 +717,9 @@ export function demoNote(
   bounds: { width: number; height: number },
   side: "left" | "right",
   rowIndex: number,
-  name: string,
   parts: TabNotePart[],
 ): HudLabel | null {
-  const geo = tabGeometry(bounds.width, bounds.height);
-  return tabNote(bounds, side, rowIndex, measureNameWidth(name, geo.rowH), parts);
+  return tabNote(bounds, side, rowIndex, parts);
 }
 
 /** 供预览中心渲染示例称号标签（真实几何 + 真实画字函数） */
@@ -602,7 +738,7 @@ export function demoTierTag(
   });
 }
 
-/** 供预览中心渲染示例段位标签（真实几何 + 真实画字函数；pillTier 为空时贴外侧边） */
+/** 供预览中心渲染示例段位徽章（真实几何 + 真实画图函数；pillTier 为空时贴外侧边） */
 export function demoRankTag(
   bounds: { width: number; height: number },
   side: "left" | "right",
@@ -610,11 +746,12 @@ export function demoRankTag(
   name: string,
   pillTier: string,
   rankText: string,
+  onIconReady?: () => void,
 ): HudLabel | null {
   const geo = tabGeometry(bounds.width, bounds.height);
   const nameWidth = measureNameWidth(name, geo.rowH);
   const pillWidth = pillTier
     ? tierTagBox(bounds, side, rowIndex, nameWidth, tierTagTextWidth(geo, pillTier))?.w ?? 0
     : 0;
-  return rankTag(bounds, geo, side, rowIndex, nameWidth, pillWidth, rankText);
+  return rankBadge(bounds, geo, side, rowIndex, nameWidth, pillWidth, rankText, onIconReady);
 }

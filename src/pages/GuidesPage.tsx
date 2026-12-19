@@ -5,7 +5,6 @@ import { Download, Search, Star, WandSparkles } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
 import { buildRunePresets, importLoadout, importRunes, matchRunePlanForBuild } from "@/features/augments/loadout";
 import { importShop } from "@/features/augments/shop";
-import { BuildStyleList } from "@/features/augments/BuildStyleList";
 import { modeRecommendation } from "@/features/recommendations/modeRecommendations";
 import { championSkillMechanics, parseSkillPriority } from "@/features/skills/skillMechanics";
 
@@ -22,6 +21,7 @@ import {
   StatusPill,
 } from "@/design-system/components";
 import { PresetSelect } from "@/components/PresetSelect";
+import { ScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import {
   AbilityIcon,
@@ -267,6 +267,7 @@ export const GuidesPage = ({
   }, [champRunePresets, savedHeroLoadout?.runeId]);
   const activeBuildPreset =
     champBuildPresets.find((b) => b.id === buildPresetId) ?? champBuildPresets[0] ?? null;
+  const coreAugs = activeBuildPreset?.coreAugments ?? [];
   /** 大乱斗选项复用了峡谷的流派 id，导入商店时去掉模式前缀 */
   const importBuildId = activeBuildPreset?.id.replace(/^aram:/, "");
   const activeRunePlan =
@@ -291,11 +292,15 @@ export const GuidesPage = ({
     saveHeroLoadoutPref(nextId, nextRuneId);
   };
   const gradeClass = (grade?: string) =>
-    grade === "S"
-      ? "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
-      : grade === "A"
-        ? "bg-[var(--sg-warning-soft)] text-[var(--sg-warning)]"
-        : "bg-[var(--sg-fill-2)] text-[var(--sg-ink-1)]";
+    grade === "SSS"
+      ? "bg-[var(--sg-danger)] text-[var(--sg-bg-0)]"
+      : grade === "SS"
+        ? "bg-[var(--sg-warning)] text-[var(--sg-bg-0)]"
+        : grade === "S"
+          ? "bg-[var(--sg-warning-soft)] text-[var(--sg-warning)]"
+          : grade === "A"
+            ? "bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+            : "bg-[var(--sg-fill-2)] text-[var(--sg-ink-1)]";
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -369,7 +374,10 @@ export const GuidesPage = ({
             description="收藏置顶 · 常玩 · T 级"
             className="flex h-full min-h-[360px] flex-col"
           >
-            <div className="sg-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
+            <ScrollEdgeFade
+              className="min-h-0 flex-1"
+              innerClassName="sg-scroll space-y-1.5 pr-1"
+            >
               {filteredChamps.map((c) => {
                 const localStat = localStats.get(c.id);
                 const shownTier = c.tier;
@@ -432,7 +440,7 @@ export const GuidesPage = ({
                   </button>
                 );
               })}
-            </div>
+            </ScrollEdgeFade>
           </SectionCard>
 
           <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -478,150 +486,264 @@ export const GuidesPage = ({
                 </div>
               }
             >
-              <div className="guide-identity mb-3 flex items-center justify-between gap-2 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
-                <div className="flex min-w-0 items-center gap-2.5">
+              <div className="guide-identity mb-2 rounded-[14px] bg-[var(--sg-fill-1)] px-3 py-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                   <ChampionAvatar champRef={selectedChamp.key} name={selectedChamp.name} size="md" rounded="square" />
-                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                    <StatusPill
-                      tone={selectedTier === "T1" ? "blue" : selectedTier === "T2" ? "success" : "neutral"}
-                    >
-                      峡谷 {selectedTier}
+                  <StatusPill
+                    tone={selectedTier === "T1" ? "blue" : selectedTier === "T2" ? "success" : "neutral"}
+                  >
+                    峡谷 {selectedTier}
+                  </StatusPill>
+                  {haidouHero?.winRate ? (
+                    <StatusPill tone="blue">
+                      海斗 {haidouHeroTier(haidouHero.winRate)} · {haidouHero.winRate.toFixed(2)}%
                     </StatusPill>
-                    {haidouHero?.winRate ? (
-                      <StatusPill tone="blue">
-                        海斗 {haidouHeroTier(haidouHero.winRate)} · {haidouHero.winRate.toFixed(2)}%
-                      </StatusPill>
-                    ) : null}
-                    {selectedLocalStat ? (
-                      <StatusPill tone="neutral">
-                        本机 {selectedLocalStat.games} 场 {selectedLocalStat.winRate}%
-                      </StatusPill>
-                    ) : null}
-                    <StatusPill tone="blue">{selectedChamp.roles.map(roleLabel).join(" / ")}</StatusPill>
-                    <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
+                  ) : null}
+                  {selectedLocalStat ? (
+                    <StatusPill tone="neutral">
+                      本机 {selectedLocalStat.games} 场 {selectedLocalStat.winRate}%
+                    </StatusPill>
+                  ) : null}
+                  <StatusPill tone="blue">{selectedChamp.roles.map(roleLabel).join(" / ")}</StatusPill>
+                  <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
+                </div>
+                {/* 第二行：难打克制 / 推荐搭档横向并排、各自左对齐；窄窗口自动改为上下两行，
+                    每一行都从左侧开始，不再出现右对齐导致的左右参差留白 */}
+                <div className="guide-relations mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                  <div className="flex min-w-0 items-center gap-1">
+                    <span className="w-[52px] shrink-0 text-[10.5px] font-medium text-[var(--sg-danger)]">难打克制</span>
+                    <div className="flex min-w-0 flex-wrap items-center gap-1">
+                      {selectedChamp.counters.map((cName) => (
+                        <span
+                          key={cName}
+                          className="guide-rel-chip inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--sg-danger-soft)] px-1.5 py-0.5 text-[10px] text-[var(--sg-danger)]"
+                        >
+                          <ChampionAvatar champRef={cName} name={cName} size="xs" /> {cName}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex min-w-0 items-center gap-1">
+                    <span className="w-[52px] shrink-0 text-[10.5px] font-medium text-[var(--sg-success)]">推荐搭档</span>
+                    <div className="flex min-w-0 flex-wrap items-center gap-1">
+                      {selectedChamp.synergies.map((sName) => (
+                        <span
+                          key={sName}
+                          className="guide-rel-chip inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--sg-success-soft)] px-1.5 py-0.5 text-[10px] text-[var(--sg-success)]"
+                        >
+                          <ChampionAvatar champRef={sName} name={sName} size="xs" /> {sName}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className={`guide-build grid gap-3 ${activeBuildPreset?.isSea ? "" : "md:grid-cols-2"}`}>
-                <div className="flex flex-col rounded-[14px] bg-[var(--sg-fill-1)] p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <span className="shrink-0 text-[13px] font-semibold">推荐出装 · 流派</span>
-                      {activeBuildPreset ? (
-                        <span className="truncate text-[11px] text-[var(--sg-ink-2)]">
-                          已选：{activeBuildPreset.title ?? activeBuildPreset.label}
-                          {activeBuildPreset.isSea ? "（海斗无需选符文）" : ""}
-                        </span>
-                      ) : null}
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      title="将当前模式的全部流派一起导入游戏商店，当前查看的流派排在第一栏"
-                      onClick={() =>
-                        void importShop(selectedChamp, importBuildId, activeBuildPreset?.isSea ?? false)
-                      }
-                    >
-                      <Download className="h-3.5 w-3.5" /> 导入
-                    </Button>
-                  </div>
-
-                  <div className="mt-2.5 min-h-[62px] flex-1">
-                    <div className="sg-scroll max-h-[228px] overflow-y-auto pr-0.5">
-                      <BuildStyleList
-                        presets={champBuildPresets}
-                        activeId={activeBuildPreset?.id ?? ""}
-                        onSelect={selectBuildPreset}
-                        dense
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {!activeBuildPreset?.isSea ? (
-                <div className="flex flex-col rounded-[14px] bg-[var(--sg-fill-1)] p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <span className="shrink-0 text-[13px] font-semibold">推荐符文</span>
-                      {activeRunePlan ? (
-                        <PresetSelect
-                          ariaLabel="选择符文方案"
-                          className="max-w-[240px] flex-1"
-                          value={activeRunePlan.id}
-                          onChange={(nextRuneId) => {
-                            setRunePresetId(nextRuneId);
-                            saveHeroLoadoutPref(activeBuildPreset?.id ?? buildPresetId, nextRuneId);
-                          }}
-                          options={champRunePresets.map((r) => ({
-                            id: r.id,
-                            label: r.label,
-                            tag: r.styleTag,
-                            preview: r.runes.slice(0, 6).map((rune) => (
-                              <RuneBadge key={rune.id} runeRef={rune.id} size="xs" />
-                            )),
-                          }))}
-                        />
-                      ) : null}
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() =>
-                        void importRunes(selectedChamp, {
-                          allowOutsideChampSelect: true,
-                          plan: activeRunePlan ?? undefined,
-                        })
-                      }
-                    >
-                      <Download className="h-3.5 w-3.5" /> 导入
-                    </Button>
-                  </div>
-                  <div className="mt-2.5 flex min-h-[62px] flex-1 items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-3 py-2 text-[12px]">
-                    {activeRunePlan ? (
-                      <>
-                        <div className="flex items-center gap-1.5">
-                          {activeRunePlan.runes.map((r, idx) => (
-                            <span
-                              key={r.id}
-                              className={idx === 4 ? "ml-1 border-l border-[var(--sg-divider)] pl-2" : ""}
-                              title={`${r.name} · ${r.summary}`}
-                            >
-                              <RuneBadge runeRef={r.id} size={idx === 0 ? "md" : "sm"} />
-                            </span>
-                          ))}
-                        </div>
-                        <span className="truncate text-[11px] text-[var(--sg-ink-2)]">
-                          {activeRunePlan.shardText}
-                        </span>
-                      </>
+              {/* 推荐出装：峡谷出装 与 海斗流派 分成两组，组内胶囊自动换行、名称完整显示不截断；
+                  两组高度固定（峡谷 1 行 / 海斗 2 行，窄屏海斗预留 3 行），所选流派详情固定两行摘要 + 一行核心，
+                  切换英雄或点选不同流派时页面高度与下方模块位置保持不动。 */}
+              <div className="guide-build flex flex-col gap-1.5 rounded-[14px] bg-[var(--sg-fill-1)] p-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className="shrink-0 text-[12.5px] font-semibold">推荐出装 · 流派</span>
+                    {activeBuildPreset ? (
+                      <span
+                        className="truncate text-[11px] text-[var(--sg-ink-2)]"
+                        title={activeBuildPreset.title ?? activeBuildPreset.label}
+                      >
+                        已选：{activeBuildPreset.title ?? activeBuildPreset.label}
+                      </span>
                     ) : null}
                   </div>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    title="将当前模式的全部流派一起导入游戏商店，当前查看的流派排在第一栏"
+                    onClick={() =>
+                      void importShop(selectedChamp, importBuildId, activeBuildPreset?.isSea ?? false)
+                    }
+                  >
+                    <Download className="h-3.5 w-3.5" /> 导入
+                  </Button>
                 </div>
+
+                <div className="flex flex-col gap-1">
+                  <div className="guide-style-group guide-style-group--rift">
+                    <span className="guide-style-label guide-mode-pill--rift">峡谷出装</span>
+                    <div className="guide-style-list">
+                      {champBuildPresets
+                        .filter((preset) => !preset.isSea)
+                        .map((preset) => {
+                          const active = preset.id === activeBuildPreset?.id;
+                          const grade = preset.grade ?? "B";
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              aria-pressed={active}
+                              title={preset.summary ?? preset.label}
+                              onClick={() => selectBuildPreset(preset.id)}
+                              className={`guide-style-btn inline-flex shrink-0 items-center rounded-[8px] border text-left transition-colors ${
+                                active
+                                  ? "border-[var(--sg-blue)]/55 bg-[var(--sg-blue-soft)]"
+                                  : "border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] hover:border-[var(--sg-blue)]/35"
+                              }`}
+                            >
+                              <span className={`guide-style-grade inline-flex shrink-0 items-center justify-center font-extrabold leading-none ${gradeClass(grade)}`}>
+                                {grade}
+                              </span>
+                              <span className="guide-style-name font-semibold text-[var(--sg-ink-0)]">
+                                {preset.title ?? preset.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+
+                  <div className="guide-style-group guide-style-group--sea">
+                    <span className="guide-style-label guide-mode-pill--sea">海斗流派</span>
+                    <div className="guide-style-list">
+                      {champBuildPresets
+                        .filter((preset) => preset.isSea)
+                        .map((preset) => {
+                          const active = preset.id === activeBuildPreset?.id;
+                          const grade = preset.grade ?? "B";
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              aria-pressed={active}
+                              title={preset.summary ?? preset.label}
+                              onClick={() => selectBuildPreset(preset.id)}
+                              className={`guide-style-btn inline-flex shrink-0 items-center rounded-[8px] border text-left transition-colors ${
+                                active
+                                  ? "border-[var(--sg-purple)]/55 bg-[var(--sg-blue-soft)]"
+                                  : "border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] hover:border-[var(--sg-purple)]/40"
+                              }`}
+                            >
+                              <span className={`guide-style-grade inline-flex shrink-0 items-center justify-center font-extrabold leading-none ${gradeClass(grade)}`}>
+                                {grade}
+                              </span>
+                              <span className="guide-style-name font-semibold text-[var(--sg-ink-0)]">
+                                {preset.title ?? preset.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                </div>
+
+                {activeBuildPreset ? (
+                  <div className="guide-build-detail">
+                    <p className="line-clamp-2 h-[32px] text-[11.5px] leading-[16px] text-[var(--sg-ink-1)]">
+                      {activeBuildPreset.summary ?? activeBuildPreset.brief ?? ""}
+                    </p>
+                    <div className="mt-0.5 flex items-center gap-2.5 overflow-hidden whitespace-nowrap">
+                      {coreAugs.length > 0 ? (
+                        <div className="flex min-w-0 shrink items-center gap-2">
+                          <span className="shrink-0 text-[10px] font-semibold text-[var(--sg-blue-deep)]">
+                            核心海克斯
+                          </span>
+                          <span className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+                            {coreAugs.slice(0, 3).map((name) => (
+                              <span
+                                key={name}
+                                title={name}
+                                className="inline-flex shrink-0 items-center rounded-[6px] bg-[var(--sg-fill-2)] px-2 py-0.5 text-[10px] text-[var(--sg-ink-0)]"
+                              >
+                                {name}
+                              </span>
+                            ))}
+                          </span>
+                        </div>
+                      ) : null}
+                      {/* 有核心海克斯时：海克斯靠左、核心出装靠右，中间留出弹性间距铺满整行；
+                          没有核心海克斯时：标签靠左、装备靠右，整行两端对齐，不在右侧留下大片空白 */}
+                      <div
+                        className={`flex min-w-0 items-center gap-2 ${
+                          coreAugs.length > 0 ? "ml-auto shrink-0" : "flex-1 justify-between"
+                        }`}
+                      >
+                        <span className="shrink-0 text-[10px] font-semibold text-[var(--sg-blue-deep)]">
+                          核心出装
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-2">
+                          {(activeBuildPreset.coreItems?.length
+                            ? activeBuildPreset.coreItems
+                            : activeBuildPreset.items
+                          )
+                            .slice(0, 6)
+                            .map((it, idx) => (
+                              <span key={`${it}-${idx}`} title={it} className="shrink-0">
+                                <ItemIcon itemRef={it.replace(/\s*[xX×]\s*\d+$/, "").trim()} size="md" />
+                              </span>
+                            ))}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 ) : null}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-hidden">
-                  <span className="shrink-0 text-[11px] text-[var(--sg-danger)]">难打克制：</span>
-                  {selectedChamp.counters.map((cName) => (
-                    <span key={cName} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--sg-danger-soft)] px-2 py-0.5 text-[11px] text-[var(--sg-danger)]">
-                      <ChampionAvatar champRef={cName} name={cName} size="xs" /> {cName}
-                    </span>
-                  ))}
+              {/* 推荐符文：独立卡片，任何流派都固定显示（海斗不写入符文页，但攻略面板仍可查看与参考） */}
+              <div className="guide-rune mt-1.5 flex min-w-0 items-center gap-2 rounded-[14px] bg-[var(--sg-fill-1)] px-2.5 py-1.5">
+                <span className="shrink-0 text-[12px] font-semibold">推荐符文</span>
+                {activeRunePlan ? (
+                  <PresetSelect
+                    ariaLabel="选择符文方案"
+                    className="w-[188px] max-w-[38%] shrink-0"
+                    value={activeRunePlan.id}
+                    onChange={(nextRuneId) => {
+                      setRunePresetId(nextRuneId);
+                      saveHeroLoadoutPref(activeBuildPreset?.id ?? buildPresetId, nextRuneId);
+                    }}
+                    options={champRunePresets.map((r) => ({
+                      id: r.id,
+                      label: r.label,
+                      tag: r.styleTag,
+                      preview: r.runes.slice(0, 6).map((rune) => (
+                        <RuneBadge key={rune.id} runeRef={rune.id} size="xs" />
+                      )),
+                    }))}
+                  />
+                ) : null}
+                <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
+                  {activeRunePlan ? (
+                    <>
+                      {activeRunePlan.runes.map((r, idx) => (
+                        <span
+                          key={r.id}
+                          className={idx === 4 ? "ml-0.5 border-l border-[var(--sg-divider)] pl-2" : ""}
+                          title={`${r.name} · ${r.summary}`}
+                        >
+                          <RuneBadge runeRef={r.id} size="md" />
+                        </span>
+                      ))}
+                      <span className="guide-rune-shard ml-auto truncate pl-2 text-[10.5px] text-[var(--sg-ink-2)]">
+                        {activeRunePlan.shardText}
+                      </span>
+                    </>
+                  ) : null}
                 </div>
-                <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-hidden">
-                  <span className="shrink-0 text-[11px] text-[var(--sg-success)]">推荐搭档：</span>
-                  {selectedChamp.synergies.map((sName) => (
-                    <span key={sName} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--sg-success-soft)] px-2 py-0.5 text-[11px] text-[var(--sg-success)]">
-                      <ChampionAvatar champRef={sName} name={sName} size="xs" /> {sName}
-                    </span>
-                  ))}
-                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="shrink-0"
+                  onClick={() =>
+                    void importRunes(selectedChamp, {
+                      allowOutsideChampSelect: true,
+                      plan: activeRunePlan ?? undefined,
+                    })
+                  }
+                >
+                  <Download className="h-3.5 w-3.5" /> 导入
+                </Button>
               </div>
 
               {/* 海斗海克斯候选：卡片只留图标 / 名字 / 评级 / 一行胜率；悬停看效果和「什么情况下拿」 */}
-              <div className="guide-aug mt-3 flex min-h-0 flex-1 flex-col rounded-[14px] bg-[var(--sg-fill-1)] p-3">
+              <div className="guide-aug mt-2 flex shrink-0 flex-col rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
                 <div className="flex flex-nowrap items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="shrink-0 text-[13px] font-semibold">海斗海克斯候选 ({topAugments.length})</span>
@@ -678,7 +800,7 @@ export const GuidesPage = ({
                     </div>
                   ) : null}
                 </div>
-                <div className="guide-aug-grid mt-2 grid min-h-0 flex-1 auto-rows-fr grid-cols-3 gap-2">
+                <div className="guide-aug-grid mt-1.5 grid grid-cols-3 gap-1.5">
                   {topAugments.map((aug) => {
                     const insight = buildAugInsight(aug.name, synergyByAug.get(aug.name));
                     return (
@@ -705,7 +827,7 @@ export const GuidesPage = ({
                       onMouseLeave={() =>
                         setAugHover((prev) => (prev?.name === aug.name ? null : prev))
                       }
-                      className="guide-top-aug flex min-h-[44px] cursor-help items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2.5 py-1.5 transition-colors hover:border-[var(--sg-blue)]/40"
+                      className="guide-top-aug flex cursor-help items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2.5 py-1 transition-colors hover:border-[var(--sg-blue)]/40"
                     >
                       <AugmentCrest
                         augmentId={aug.id}
@@ -713,6 +835,7 @@ export const GuidesPage = ({
                         tier={aug.tier}
                         iconUrl={aug.iconUrl}
                         cdnFallbackUrl={aug.cdnFallbackUrl}
+                        size="sm"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1">
@@ -825,7 +948,10 @@ export const GuidesPage = ({
           {filteredItems.length === 0 ? (
             <EmptyState title="没有匹配的装备" description="换个关键词，或切换上方的装备分类。" />
           ) : (
-            <div className="sg-scroll grid min-h-0 flex-1 grid-cols-1 content-start gap-2.5 overflow-y-auto pr-1 md:grid-cols-2">
+            <ScrollEdgeFade
+              className="min-h-0 flex-1"
+              innerClassName="sg-scroll grid grid-cols-1 content-start gap-2.5 pr-1 md:grid-cols-2"
+            >
               {filteredItems.map((item) => {
                 const recipeParts = item.buildsFrom.length > 0 ? groupItemIds(item.buildsFrom) : [];
                 const fallbackDesc = item.buildsFrom.length === 0 ? (item.description?.split("\n")[0] ?? "") : "";
@@ -888,7 +1014,7 @@ export const GuidesPage = ({
                   </div>
                 );
               })}
-            </div>
+            </ScrollEdgeFade>
           )}
         </SectionCard>
       ) : null}
@@ -953,7 +1079,10 @@ export const GuidesPage = ({
               </div>
 
               {/* 右侧符文树 */}
-              <div className="sg-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
+              <ScrollEdgeFade
+                className="min-h-0 flex-1"
+                innerClassName="sg-scroll flex flex-col gap-2 pr-1"
+              >
                 {keystones.length === 0 && rows.every((r) => r.length === 0) ? (
                   <div className="flex h-full items-center justify-center text-[12px] text-[var(--sg-ink-2)]">
                     该符文系没有匹配的符文
@@ -1010,7 +1139,7 @@ export const GuidesPage = ({
                     ))}
                   </>
                 )}
-              </div>
+              </ScrollEdgeFade>
             </div>
           </SectionCard>
         );

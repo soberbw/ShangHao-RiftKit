@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, X } from "lucide-react";
 import { ChampionAvatar, ItemSlotRow, SpellRuneCluster } from "@/components/LoLAssets";
+import { ScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import type { GameModeId, MatchParticipantStats } from "@/types/domain";
 import type { ComputedScoutSlot } from "./chatReportFormatter";
 import { kdaToneClass, kdaToneHint, MatchBadges } from "./matchDisplay";
@@ -24,12 +25,11 @@ export function RecentMatches({ item: { slot }, onClose }: { item: ComputedScout
         <div className="rk-filters" role="group" aria-label="战绩筛选">
           {["全部", "本英雄", "排位", "海斗", "大乱斗"].map(label =>
             <button key={label} aria-pressed={mode === label} onClick={() => setMode(label)}>{label}</button>)}
-          <span>{filtered.length} 场</span>
         </div>
       ) : null}
       {onClose && <button aria-label="关闭战绩" onClick={onClose}><X size={16} /></button>}
     </header>
-    {detail ? <div className="rk-game-detail">
+    {detail ? <ScrollEdgeFade className="min-h-0 flex-1" innerClassName="rk-game-detail">
       <button onClick={() => show(null)}><ChevronLeft size={15}/>返回战绩列表</button>
       <div className="flex items-center gap-3">
         <ChampionAvatar champRef={detail.championId} name={detail.championName} size="lg"/>
@@ -50,8 +50,12 @@ export function RecentMatches({ item: { slot }, onClose }: { item: ComputedScout
       </div>
       <div className="flex flex-wrap items-center gap-3"><ItemSlotRow items={detail.items ?? []} size="sm"/>
         {detail.summonerSpells?.every(Boolean) && <SpellRuneCluster spells={detail.summonerSpells} keystoneRune={detail.keystoneRune} size="sm"/>}</div>
-    </div> : <>
-    <div className="rk-matches" aria-label="对局列表">
+    </ScrollEdgeFade> : <>
+    <ScrollEdgeFade
+      className="min-h-0 flex-1"
+      innerClassName="rk-matches"
+      innerProps={{ "aria-label": "对局列表" }}
+    >
       {!filtered.length && <div className="m-auto">暂无公开对局</div>}
       {filtered.map((m, i) => {
         const date = new Date(m.playedAt);
@@ -82,6 +86,6 @@ export function RecentMatches({ item: { slot }, onClose }: { item: ComputedScout
           <span className="rk-when">{stamp} · {Math.floor(m.durationSec / 60)}分</span>
         </button>;
       })}
-    </div></>}
+    </ScrollEdgeFade></>}
   </section>;
 }

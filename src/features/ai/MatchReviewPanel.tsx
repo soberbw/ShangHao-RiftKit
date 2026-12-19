@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bot, Play, Settings2, ShieldCheck } from "lucide-react";
 import { Button, StatusPill } from "@/design-system/components";
+import { ScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import { aggregatePlayerScore, SCORING_RULE_VERSION } from "@/features/scoring/engine";
 import { isFeatureEnabled } from "@/features/registry/featureState";
 import { matchContextLabel } from "@/data/roleLabels";
@@ -266,7 +267,7 @@ export const MatchReviewPanel = ({ match }: { match: MatchParticipantStats }) =>
           还没有这场比赛的报告，生成后会保存在本地（按账号隔离）。
         </p>
       ) : (
-        <div className="sg-scroll mt-1.5 max-h-[220px] space-y-1.5 overflow-y-auto pr-1">
+        <ScrollEdgeFade className="mt-1.5 max-h-[220px]" innerClassName="sg-scroll space-y-1.5 pr-1">
           {reports.map((report, idx) => (
             <div key={report.id} className="rounded-[10px] bg-[var(--sg-fill-1)] px-2.5 py-2">
               <div className="flex items-center justify-between gap-2 text-[11px] whitespace-nowrap">
@@ -288,7 +289,7 @@ export const MatchReviewPanel = ({ match }: { match: MatchParticipantStats }) =>
               ) : null}
             </div>
           ))}
-        </div>
+        </ScrollEdgeFade>
       )}
 
       {!keyConfigured && !isLoopbackEndpoint(aiConfig.endpoint) ? (

@@ -1,4 +1,5 @@
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { getChampionDisplayName } from "@/data/lolAssets";
 import type { LobbySlotAnalysis } from "./types";
 
 interface RawLivePlayer {
@@ -21,11 +22,26 @@ interface RawLiveGame {
 }
 
 const BY_KEY = new Map(CHAMPIONS_DB.map((c) => [c.key.toLowerCase(), c]));
-const BY_NAME = new Map(CHAMPIONS_DB.map((c) => [c.name, c]));
+const BY_NAME = new Map<string, (typeof CHAMPIONS_DB)[number]>();
+for (const c of CHAMPIONS_DB) {
+  BY_NAME.set(c.name, c);
+  // 国服 Live Client Data 的 championName 可能是称号（如「圣锤之毅」），称号也收进索引
+  if (c.title) BY_NAME.set(c.title, c);
+}
 
 function championMeta(p: RawLivePlayer) {
-  const key = String(p.championName ?? "").toLowerCase();
-  return BY_KEY.get(key) ?? BY_NAME.get(String(p.championName ?? ""));
+  const raw = String(p.championName ?? "").trim();
+  if (!raw) return undefined;
+  const direct = BY_KEY.get(raw.toLowerCase()) ?? BY_NAME.get(raw);
+  if (direct) return direct;
+  // 昵称 / 别称 / 称号 → 统一解析成中文英雄名（波比）再查
+  const display = getChampionDisplayName(raw);
+  return BY_NAME.get(display);
+}
+
+/** 比较玩家名时忽略空格与大小写（LCU 显示名带空格，如「名字 #12345」，实时接口是「名字#12345」） */
+function normalizeName(name: string): string {
+  return name.replace(/\s+/g, "").toLowerCase();
 }
 
 function playerNames(p: RawLivePlayer): string[] {
@@ -98,9 +114,16 @@ export function reconcileInGameSlots(slots: LobbySlotAnalysis[], raw: unknown): 
     const floor = floorCount[side];
     const meta = championMeta(p);
     const champId = meta?.id ?? 0;
+    const liveName = normalizeName(displayNameOf(p));
 
-    // 先同队同英雄，再跨队同英雄，复用 LCU 里已有的段位/近期战绩
-    let hit = slots.findIndex((s, i) => !used.has(i) && s.championId === champId && s.team === side);
+    // 复用 LCU 槽位时优先按玩家名匹配（最稳：称号/ID 解析出错也不会重复添人），
+    // 再按同队同英雄、跨队同英雄匹配，保留原有段位/近期战绩
+    let hit = liveName
+      ? slots.findIndex((s, i) => !used.has(i) && normalizeName(s.displayName) === liveName)
+      : -1;
+    if (hit < 0 && champId > 0) {
+      hit = slots.findIndex((s, i) => !used.has(i) && s.championId === champId && s.team === side);
+    }
     if (hit < 0 && champId > 0) {
       hit = slots.findIndex((s, i) => !used.has(i) && s.championId === champId);
     }
@@ -143,9 +166,21 @@ export function reconcileInGameSlots(slots: LobbySlotAnalysis[], raw: unknown): 
     });
   }
 
-  // 实时接口还没返回的人（理论上不会发生）保留原槽位，避免比原来更少
+  // 实时接口还没返回的人（理论上不会发生）保留原槽位，避免比原来更少；
+  // 每队最多 5 人，并跳过与已有条目重名/同 puuid 的残留槽位，绝不出现 6 人以上或重复玩家
   slots.forEach((slot, i) => {
-    if (!used.has(i)) out.push(slot);
+    if (used.has(i)) return;
+    const count = out.filter((s) => s.team === slot.team).length;
+    if (count >= 5) return;
+    const nameKey = normalizeName(slot.displayName);
+    const duplicated = out.some(
+      (s) =>
+        (slot.puuid && s.puuid === slot.puuid) ||
+        (nameKey && normalizeName(s.displayName) === nameKey),
+    );
+    if (duplicated) return;
+    out.push(slot);
+    used.add(i);
   });
   return out;
 }

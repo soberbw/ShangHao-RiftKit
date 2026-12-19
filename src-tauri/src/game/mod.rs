@@ -1,3 +1,4 @@
+mod champion_archetypes;
 mod discovery;
 mod matches;
 mod process;
@@ -526,6 +527,8 @@ pub struct LcuService {
     pub(crate) fixture: Option<Fixture>,
     http_local: reqwest::Client,
     scout_semaphore: Arc<Semaphore>,
+    /// 补拉单局详情（拿齐 10 人数据算 MVP / 队内对比）的全局并发闸门
+    detail_semaphore: Arc<Semaphore>,
     match_ttl_cache: Mutex<HashMap<String, (Instant, Vec<Value>)>>,
     session_tracker: Arc<Mutex<SessionTracker>>,
     cached_cred: Mutex<Option<LcuLockfile>>,
@@ -592,6 +595,7 @@ impl LcuService {
             fixture: None,
             http_local,
             scout_semaphore: Arc::new(Semaphore::new(4)),
+            detail_semaphore: Arc::new(Semaphore::new(8)),
             match_ttl_cache: Mutex::new(HashMap::new()),
             session_tracker: Arc::new(Mutex::new(SessionTracker::new())),
             cached_cred: Mutex::new(None),
@@ -1141,10 +1145,68 @@ impl LcuService {
             offset += rows.len();
             page_size = page_size.min(rows.len());
         }
+        // 列表接口里每场可能只带本人数据（其它玩家 stats 被裁剪），先补拉缺完整 10 人数据的单局详情，
+        // 否则队内对比（MVP/SVP、最高输出、KDA 三项全队第一、参团率）永远算不出来。
+        self.enrich_match_details(cred, &mut games).await;
         let mut cache = self.match_ttl_cache.lock().await;
         cache.retain(|_, (t, _)| t.elapsed() < Duration::from_secs(120));
         cache.insert(cache_key, (Instant::now(), games.clone()));
         Ok(games)
+    }
+
+    /// 单场记录里带完整 stats（含 win）的参战者数量。
+    fn ready_participant_count(game: &Value) -> usize {
+        game.get("participants")
+            .and_then(Value::as_array)
+            .map(|list| {
+                list.iter()
+                    .filter(|p| p.pointer("/stats/win").and_then(Value::as_bool).is_some())
+                    .count()
+            })
+            .unwrap_or(0)
+    }
+
+    /// 列表接口返回的单场记录如果只有本人 stats，补拉 `/lol-match-history/v1/games/{gameId}`
+    /// 拿到完整的 10 人数据替换原记录；拉取失败或详情同样不完整时保留原记录，不影响战绩列表。
+    async fn enrich_match_details(&self, cred: &LcuLockfile, games: &mut [Value]) {
+        let jobs: Vec<(usize, String)> = games
+            .iter()
+            .enumerate()
+            .filter_map(|(idx, g)| {
+                if Self::ready_participant_count(g) >= 10 {
+                    return None;
+                }
+                let id = g.get("gameId").and_then(|v| {
+                    v.as_i64()
+                        .map(|n| n.to_string())
+                        .or_else(|| v.as_str().map(str::to_owned))
+                })?;
+                Some((idx, id))
+            })
+            .collect();
+        if jobs.is_empty() {
+            return;
+        }
+        use futures_util::StreamExt;
+        let results: Vec<(usize, Option<Value>)> =
+            futures_util::stream::iter(jobs.into_iter().map(|(idx, id)| async move {
+                let _permit = self.detail_semaphore.acquire().await.ok();
+                let path = format!("/lol-match-history/v1/games/{id}");
+                let detail = self
+                    .lcu_request(cred, reqwest::Method::GET, &path, None)
+                    .await
+                    .ok();
+                (idx, detail)
+            }))
+            .buffer_unordered(6)
+            .collect()
+            .await;
+        for (idx, detail) in results {
+            let Some(detail) = detail else { continue };
+            if Self::ready_participant_count(&detail) > Self::ready_participant_count(&games[idx]) {
+                games[idx] = detail;
+            }
+        }
     }
 
     fn map_game_to_mode(g: &Value) -> &'static str {
@@ -1801,8 +1863,9 @@ impl LcuService {
         }))
     }
 
-    /// 大厅玩家卡片数据：当前匹配大厅里本人的近期战绩（按当前队列筛选由前端做）。
-    /// 不在大厅 / 不支持的大厅类型 / 拿不到召唤师时返回 None。
+    /// 大厅玩家卡片数据：当前匹配大厅里所有成员（本人 + 好友）的近期战绩。
+    /// 返回 `{ queueId, members: [{ puuid, summonerId, displayName, isSelf, matches }] }`，
+    /// 按当前队列筛选由前端做。不在大厅 / 不支持的大厅类型 / 拿不到召唤师时返回 None。
     pub async fn fetch_lobby_card_scout(&self) -> Option<Value> {
         let (cred_opt, _, _) = self.discover_credentials_with_diag(None).await;
         let (_dir, cred) = cred_opt?;
@@ -1820,41 +1883,120 @@ impl LcuService {
             )
             .await
             .ok()?;
-        let puuid = summoner
+        let self_puuid = summoner
             .get("puuid")
             .and_then(|v| v.as_str())
             .unwrap_or("")
             .to_string();
-        if puuid.is_empty() {
+        if self_puuid.is_empty() {
             return None;
         }
-        let gname = summoner
-            .get("gameName")
-            .or_else(|| summoner.get("displayName"))
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
-        let tag = summoner
-            .get("tagLine")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
-        let display_name = if tag.is_empty() {
-            gname.to_string()
-        } else {
-            format!("{gname}#{tag}")
+        let self_sid = summoner.get("summonerId").and_then(|v| v.as_i64());
+        let self_display_name = {
+            let gname = summoner
+                .get("gameName")
+                .or_else(|| summoner.get("displayName"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let tag = summoner
+                .get("tagLine")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            if tag.is_empty() {
+                gname.to_string()
+            } else {
+                format!("{gname}#{tag}")
+            }
         };
-        let raw_games = self
-            .fetch_recent_matches_by_puuid(&cred, &puuid, SCOUT_MATCH_SAMPLE)
-            .await
-            .unwrap_or_default();
-        let matches = Self::parse_lcu_match_list(
-            &raw_games,
-            &puuid,
-            &display_name,
-            "FLEX",
-            100,
-            SCOUT_MATCH_SAMPLE,
-        );
-        Some(json!({ "queueId": queue_id, "matches": matches }))
+
+        // 大厅成员保持客户端返回的顺序（前端会把自己放中间、好友按顺序向两侧排开）。
+        // 响应里没有 members 时退回只查本人，保证旧行为不丢。
+        let mut rows: Vec<(String, Option<i64>, String, bool)> = Vec::new();
+        for member in lobby
+            .get("members")
+            .and_then(|v| v.as_array())
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+            .iter()
+            .take(5)
+        {
+            let puuid = member
+                .get("puuid")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            if puuid.is_empty() || puuid == "00000000-0000-0000-0000-000000000000" {
+                continue;
+            }
+            let summoner_id = member.get("summonerId").and_then(|v| v.as_i64());
+            let is_self = puuid == self_puuid
+                || (self_sid.is_some() && self_sid == summoner_id && summoner_id.is_some());
+            let gname = member
+                .get("gameName")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let tag = member.get("tagLine").and_then(|v| v.as_str()).unwrap_or("");
+            let mut display_name = member
+                .get("displayName")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            if display_name.is_empty() && !gname.is_empty() {
+                display_name = if tag.is_empty() {
+                    gname.to_string()
+                } else {
+                    format!("{gname}#{tag}")
+                };
+            }
+            if display_name.is_empty() {
+                display_name = member
+                    .get("summonerName")
+                    .and_then(|v| v.as_str())
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_string)
+                    .unwrap_or_else(|| {
+                        if is_self {
+                            self_display_name.clone()
+                        } else if let Some(sid) = summoner_id {
+                            format!("召唤师 #{sid}")
+                        } else {
+                            "召唤师".to_string()
+                        }
+                    });
+            }
+            rows.push((puuid, summoner_id, display_name, is_self));
+        }
+        if rows.is_empty() {
+            rows.push((
+                self_puuid.clone(),
+                self_sid,
+                self_display_name.clone(),
+                true,
+            ));
+        }
+        let mut members = Vec::with_capacity(rows.len());
+        for (puuid, summoner_id, display_name, is_self) in rows {
+            let raw_games = self
+                .fetch_recent_matches_by_puuid(&cred, &puuid, SCOUT_MATCH_SAMPLE)
+                .await
+                .unwrap_or_default();
+            let matches = Self::parse_lcu_match_list(
+                &raw_games,
+                &puuid,
+                &display_name,
+                "FLEX",
+                100,
+                SCOUT_MATCH_SAMPLE,
+            );
+            members.push(json!({
+                "puuid": puuid,
+                "summonerId": summoner_id,
+                "displayName": display_name,
+                "isSelf": is_self,
+                "matches": matches,
+            }));
+        }
+        Some(json!({ "queueId": queue_id, "members": members }))
     }
 
     pub async fn lookup_summoner_matches(
@@ -1925,11 +2067,17 @@ impl LcuService {
             ("未查询".to_string(), None, None)
         };
         let raw_games = self
-            .fetch_recent_matches_by_puuid(&cred, &puuid, 15)
+            .fetch_recent_matches_by_puuid(&cred, &puuid, SCOUT_MATCH_SAMPLE)
             .await
             .map_err(|e| format!("查询失败：{e}"))?;
-        let parsed_matches =
-            Self::parse_lcu_match_list(&raw_games, &puuid, &display_name, "FLEX", 100, 15);
+        let parsed_matches = Self::parse_lcu_match_list(
+            &raw_games,
+            &puuid,
+            &display_name,
+            "FLEX",
+            100,
+            SCOUT_MATCH_SAMPLE,
+        );
         let first_champ = parsed_matches
             .first()
             .and_then(|m| m.get("championId").and_then(|v| v.as_i64()))
@@ -2662,6 +2810,10 @@ mod chat_payload_tests {
 async fn history_handles_capped_pages_and_ignores_repeats() {
     let mut service = LcuService::new();
     service.fixture = Some(Box::new(|_, path, _| {
+        // 补拉单局详情的请求：返回不带参战者的空壳，验证失败时保留列表原记录
+        if path.contains("/lol-match-history/v1/games/") {
+            return Ok(json!({"gameId": 0}));
+        }
         let start: usize = path
             .split("begIndex=")
             .nth(1)
@@ -2702,6 +2854,76 @@ async fn history_handles_capped_pages_and_ignores_repeats() {
             .len(),
         20
     );
+}
+
+#[tokio::test]
+async fn enriches_list_games_with_single_participant_from_game_detail() {
+    let target_stats = json!({
+        "win": true, "kills": 12, "deaths": 1, "assists": 8,
+        "totalDamageDealtToChampions": 32000, "totalDamageTaken": 15000,
+        "goldEarned": 16000, "visionScore": 24, "timeCCingOthers": 10,
+        "totalHeal": 0, "totalDamageShieldedOnTeammates": 0,
+        "damageDealtToObjectives": 8000
+    });
+    // 列表接口只给本人一条 participant（其它玩家的 stats 被 LCU 裁剪）
+    let list_game = json!({
+        "gameId": 777, "queueId": 420, "gameMode": "CLASSIC", "gameDuration": 1800,
+        "participantIdentities": [{ "participantId": 1, "player": { "puuid": "me" } }],
+        "participants": [{
+            "participantId": 1, "championId": 103, "stats": target_stats.clone()
+        }]
+    });
+    // 详情接口返回完整 10 人（5 胜 5 负）
+    let mut participants = vec![json!({
+        "participantId": 1, "championId": 103, "stats": target_stats
+    })];
+    let mut identities = vec![json!({
+        "participantId": 1, "player": { "puuid": "me" }
+    })];
+    for pid in 2..=10i64 {
+        let win = pid <= 5;
+        participants.push(json!({
+            "participantId": pid, "championId": 103,
+            "stats": {
+                "win": win, "kills": 2, "deaths": 5, "assists": 2,
+                "totalDamageDealtToChampions": 8000, "totalDamageTaken": 9000,
+                "goldEarned": 8000, "visionScore": 8, "timeCCingOthers": 0,
+                "totalHeal": 0, "totalDamageShieldedOnTeammates": 0,
+                "damageDealtToObjectives": 1000
+            }
+        }));
+        identities.push(json!({
+            "participantId": pid, "player": { "puuid": format!("p{pid}") }
+        }));
+    }
+    let detail = json!({
+        "gameId": 777, "queueId": 420, "gameMode": "CLASSIC", "gameDuration": 1800,
+        "participantIdentities": identities, "participants": participants
+    });
+    let mut service = LcuService::new();
+    service.fixture = Some(Box::new(move |_, path, _| {
+        if path.contains("/lol-match-history/v1/games/777") {
+            Ok(detail.clone())
+        } else {
+            Ok(json!({"games":{"games":[list_game.clone()]}}))
+        }
+    }));
+    let cred = LcuLockfile {
+        port: 1,
+        pid: 0,
+        process_name: String::new(),
+        protocol: "https".into(),
+        password_ephemeral: String::new(),
+    };
+    let games = service
+        .fetch_recent_matches_by_puuid(&cred, "me", 1)
+        .await
+        .unwrap();
+    assert_eq!(games[0]["participants"].as_array().unwrap().len(), 10);
+    let parsed = LcuService::parse_lcu_match_list(&games, "me", "Me", "MID", 100, 10);
+    assert_eq!(parsed[0]["mvp"], true, "补齐 10 人数据后应能算出 MVP");
+    assert_eq!(parsed[0]["teamKdaBest"], true);
+    assert_eq!(parsed[0]["teamKills"], 20);
 }
 
 #[test]

@@ -131,7 +131,7 @@ export const GrowthAnalysisPage = () => {
             { label: "样本场次", value: `${agg.sampleCount}` },
             { label: "有效场次", value: `${agg.validCount}` },
             { label: "胜率", value: `${agg.winRate}%` },
-            { label: "综合评分", value: `${agg.adjustedScore}` },
+            { label: "综合战力", value: `${agg.adjustedScore}` },
             { label: "评级", value: agg.tier.label },
             { label: "KDA", value: agg.kdaRatio.toFixed(1) },
           ].map((item) => (

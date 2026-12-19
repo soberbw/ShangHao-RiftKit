@@ -6,9 +6,10 @@ import { badge, teamBox, teamBoxSolo, teamCard, cardBox, augmentCardBox, augment
 import { recentDots } from "./hudText";
 import { benchGradeOf, benchToneOf, rateToneOf } from "./benchGrade";
 import { buildTabLabels } from "./tabNotes";
-import { lobbyCard, type LobbyCardScout } from "./lobbyCard";
+import { lobbyCard, lobbySlotAssignments, type LobbyCardScout } from "./lobbyCard";
 import { cardInsight, haidouAugmentGrade, haidouHeroTier, mayhem } from "@/data/haidouData";
-import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { getRuneIconUrl } from "@/data/lolAssets";
+import { AUGMENTS_DB, CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { buildPresets } from "./shop";
 import { buildRunePresets } from "./loadout";
 import { recommendAugmentsForChampion } from "./championAugmentRecommender";
@@ -23,7 +24,7 @@ import { cardLabels } from "./augmentOcrMatch";
 type Frame = { x: number; y: number; width: number; height: number; team: boolean; scan: boolean; draft: boolean; tab?: boolean; lobby_card?: boolean; epoch: number; lobby?: string; match_id?: string; generation: number; champion?: number };
 type Cards = ReturnType<typeof cardLabels>;
 type Spec = Parameters<typeof badge>[0];
-/** 后端按住计分板键时推送的状态（Tab=文字注释 / Tab+Space=下方同宽长框） */
+/** 后端按住计分板键时推送的状态（同屏显示计分板文字注释 + 下方战况分析长框） */
 type TabState = { held: boolean; detail: boolean; scale: number; mirrored: boolean };
 
 function useGameHud() {
@@ -108,7 +109,8 @@ function useGameHud() {
 
 export function AugmentOverlay() {
   const { frame, cards, tab } = useGameHud();
-  return frame ? <GameHud key={frame.epoch} frame={frame} cards={cards} tab={tab} /> : null;
+  // 不再按 epoch 整块重挂载：换帧时保留备战席/队友/皮肤缓存的 React 状态，避免每帧重置导致浮层慢半拍
+  return frame ? <GameHud frame={frame} cards={cards} tab={tab} /> : null;
 }
 
 function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabState | null }) {
@@ -123,8 +125,12 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
   const [bench, setBench] = useState<{ ids: number[]; lockedChamp: number }>({ ids: [], lockedChamp: 0 });
   /** 局内公开对局数据（按住 Tab 时才轮询） */
   const [live, setLive] = useState<LiveGame | null>(null);
-  /** 客户端匹配大厅：本人近期战绩（大厅战绩卡用） */
+  /** 客户端匹配大厅：全部成员近期战绩（大厅五格卡槽战绩卡用） */
   const [lobbyScout, setLobbyScout] = useState<LobbyCardScout | null>(null);
+  /** 选人皮肤说明里的符文/海克斯图标加载完成后触发一次重绘 */
+  const [skinIconTick, setSkinIconTick] = useState(0);
+  /** Tab 计分板段位徽章图像加载完成后触发一次重绘 */
+  const [rankIconTick, setRankIconTick] = useState(0);
   const isLobby = Boolean(frame.lobby_card);
   const tabHeld = !frame.draft && Boolean(tab?.held);
   const showTeam = frame.draft && frame.team && !cards.length && (!frame.lobby || session === frame.lobby);
@@ -150,18 +156,34 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
     const winRate = sample?.win;
     const tier = typeof winRate === "number" ? haidouHeroTier(winRate) : champ.tier;
     let picksLabel = "主推符文";
-    let picks: string[];
+    let picks: Array<{ name: string; iconUrl: string | null }>;
     if (preferSea) {
+      // 海克斯模式只展示海克斯卡牌（图标 + 名称），不出现符文
       picksLabel = "高选取率海克斯";
-      picks = style?.coreAugments?.slice(0, 3) ?? [];
-      if (!picks.length) {
+      const names = style?.coreAugments?.slice(0, 3) ?? [];
+      const findAugmentIcon = (name: string) =>
+        AUGMENTS_DB.find((a) => a.name === name)?.iconUrl ??
+        AUGMENTS_DB.find((a) => a.name.includes(name) || name.includes(a.name))?.iconUrl ??
+        null;
+      if (names.length) {
+        picks = names.map((name) => ({ name, iconUrl: findAugmentIcon(name) }));
+      } else {
         const rec = recommendAugmentsForChampion(champ.id);
-        picks = [...rec.prismatic, ...rec.gold, ...rec.silver].slice(0, 3).map((a) => a.name);
+        picks = [...rec.prismatic, ...rec.gold, ...rec.silver]
+          .slice(0, 3)
+          .map((a) => ({ name: a.name, iconUrl: a.iconUrl ?? null }));
       }
     } else {
       const plan = buildRunePresets(champ)[0];
-      picks = plan ? [plan.keystone, ...plan.subRunes.slice(0, 2)] : [];
+      picks = plan
+        ? plan.runes.slice(0, 3).map((r) => ({ name: r.name, iconUrl: getRuneIconUrl(r.id) }))
+        : [];
     }
+    // 攻略信息保持简短有效：一句话只给「先做什么/先出什么」
+    const core3 = (style?.coreItems?.length ? style.coreItems : style?.items ?? []).slice(0, 3);
+    const shortSummary = core3.length
+      ? `核心装：${core3.join(" → ")}`
+      : (style?.summary ?? "").split("。")[0];
     return champSkinInfoLabel({
       ...skinInfoBox(frame),
       title: style?.title ?? champ.name,
@@ -169,28 +191,30 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
       winRate,
       picksLabel,
       picks,
-      summary: style?.summary,
+      summary: shortSummary,
+      onIconReady: () => setSkinIconTick((tick) => tick + 1),
     });
-  }, [frame, bench.lockedChamp, cards.length, queueId, account.championLoadouts]);
+  }, [frame, bench.lockedChamp, cards.length, queueId, account.championLoadouts, skinIconTick]);
 
-  // 客户端匹配大厅：拉取本人近期战绩（进入大厅/换大厅时立即拉，停留期间 8 秒刷新一次）
+  // 客户端匹配大厅：拉取全部成员近期战绩（进入大厅/换大厅时立即拉，停留期间 5 秒刷新一次）
   useEffect(() => {
     if (!isLobby) { setLobbyScout(null); return; }
     let alive = true;
     const load = async () => {
       try {
         const res = await invoke<LobbyCardScout | null>("lobby_card_scout");
-        if (alive) setLobbyScout(res ?? { queueId: null, matches: [] });
+        if (alive) setLobbyScout(res ?? { queueId: null, members: [] });
       } catch {
-        if (alive) setLobbyScout((prev) => prev ?? { queueId: null, matches: [] });
+        if (alive) setLobbyScout((prev) => prev ?? { queueId: null, members: [] });
       }
     };
     void load();
-    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 8000);
+    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 5000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [isLobby]);
+  }, [isLobby, frame.lobby]);
 
   // 选人期间轮询备战席（10 格「可用」英雄）并记录自己是否已锁定，其它阶段清空
+  // 400ms 一次 + 英雄变化立即拉，保证锁定后皮肤说明和备战席胜率第一时间出现
   useEffect(() => {
     if (!frame.draft) { setBench({ ids: [], lockedChamp: 0 }); return; }
     let alive = true;
@@ -208,9 +232,9 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
       }
     };
     void load();
-    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 1500);
+    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 400);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [frame.draft]);
+  }, [frame.draft, frame.champion]);
 
   // 按住 Tab：拉取公开对局数据，给每行文字注释用（松开清空，下一次保持新鲜）
   useEffect(() => {
@@ -233,23 +257,40 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
   const tabLabels = useMemo(
     () => (tabHeld && live ? buildTabLabels(frame, live, {
       slots, queueId, tiers, mirrored: Boolean(tab?.mirrored),
+      onRankIconReady: () => setRankIconTick((tick) => tick + 1),
     }) : []),
-    [tabHeld, live, frame, slots, queueId, tiers, tab?.mirrored],
+    [tabHeld, live, frame, slots, queueId, tiers, tab?.mirrored, rankIconTick],
   );
 
-  // 客户端匹配大厅：玩家卡牌下方的战绩卡（胜率 / KD / 最近几场红绿点）
+  // 客户端匹配大厅：五格卡槽玩家卡牌下方的战绩卡（胜率 / KD / 最近几场红绿点）
   const lobby = useMemo(() => {
     if (!frame.lobby_card || !lobbyScout) return null;
-    const pool = selectQueueMatches(lobbyScout.matches, lobbyScout.queueId);
-    const agg = aggregateScoutScore(pool, tiers);
-    if (agg.validCount <= 0) {
-      return { label: lobbyCard(frame, null), sig: "none" };
-    }
-    const dots = recentDots(pool, 5);
-    return {
-      label: lobbyCard(frame, { winRate: agg.winRate, kd: agg.kdaRatio, dots }),
-      sig: `${Math.round(agg.winRate)}|${agg.kdaRatio.toFixed(1)}|${dots.map((d) => (d ? 1 : 0)).join("")}`,
-    };
+    const members = (lobbyScout.members ?? []).slice(0, 5);
+    if (!members.length) return null;
+    const selfIndex = members.findIndex((m) => m.isSelf);
+    const slots = lobbySlotAssignments(members.length, selfIndex);
+    const labels: Array<ReturnType<typeof lobbyCard>> = [];
+    const sig: string[] = [];
+    members.forEach((member, i) => {
+      const slot = slots[i];
+      if (slot === undefined || slot < 0) return;
+      const pool = selectQueueMatches(member.matches ?? [], lobbyScout.queueId);
+      const agg = aggregateScoutScore(pool, tiers);
+      if (agg.validCount <= 0) {
+        // 自己没数据也显示「暂无近期战绩」；好友没有可查战绩就不占位，避免整排空卡
+        if (!member.isSelf) return;
+        labels.push(lobbyCard(frame, null, slot));
+        sig.push(`${slot}:none`);
+        return;
+      }
+      const dots = recentDots(pool, 5);
+      labels.push(lobbyCard(frame, { winRate: agg.winRate, kd: agg.kdaRatio, dots }, slot));
+      sig.push(
+        `${slot}:${Math.round(agg.winRate)}|${agg.kdaRatio.toFixed(1)}|${dots.map((d) => (d ? 1 : 0)).join("")}`,
+      );
+    });
+    if (!labels.length) return null;
+    return { labels, sig: sig.join(";") };
   }, [frame, lobbyScout, tiers]);
 
   useEffect(() => {
@@ -266,8 +307,9 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
     type Rate = Parameters<typeof benchRate>[0];
     const benchCorners: Corner[] = [];
     const benchRates: Rate[] = [];
-    // 不再限制队列 ID：自定义/训练等有备战席的模式，只要读到「可用」英雄就贴
-    if (showTeam && bench.ids.length > 0) {
+    // 不再限制队列 ID：自定义/训练等有备战席的模式，只要读到「可用」英雄就贴；
+    // 备战席数据来自当前选人会话本身，不依赖旧大厅槽位，也不受锁定英雄后皮肤说明浮层影响
+    if (frame.draft && frame.team && bench.ids.length > 0) {
       bench.ids.forEach((id, i) => {
         const sample = mayhem(id);
         if (!sample || typeof sample.win !== "number") return;
@@ -357,22 +399,22 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
           return [{ id: `${i}:${m.name}`, box, grade, color, pickText, note, brief }];
         });
 
-    const lobbyLabel = lobby?.label ?? null;
+    const lobbyLabels = lobby?.labels ?? [];
     const skinSig = skinLabel
       ? `${skinLabel.w}x${skinLabel.h}:${skinLabel.pixels.length}:${skinLabel.pixels.slice(-32)}`
       : "";
+    // 选人页：队友战绩条 + 备战席角标/胜率 + 锁定英雄后的皮肤说明浮层同屏共存（draft 组合批次）
     const kind = inspecting ? "history"
       : tabHeld ? "tab"
-      : frame.lobby_card ? (lobbyLabel ? "lobby" : "clear")
+      : frame.lobby_card ? (lobbyLabels.length ? "lobby" : "clear")
       : cards.length ? "cards"
-      : skinLabel ? "skin"
-      : rows.length || benchSpecs.length ? "team"
+      : frame.draft && (skinLabel || teamCards.length > 0 || benchSpecs.length > 0) ? "draft"
       : "clear";
     const tabSig = tabHeld
-      ? `${tabLabels.map((l) => `${l.x},${l.y},${l.w},${l.h},${l.pixels.length}`).join(";")}|${live?.players.map((p) => `${p.kills}/${p.deaths}/${p.assists}/${p.isDead ? Math.ceil(p.respawnTimer) : 0}`).join(",") ?? ""}`
+      ? `${tabLabels.map((l) => `${l.x},${l.y},${l.w},${l.h},${pixelsSig(l.pixels)}`).join(";")}|${live?.players.map((p) => `${p.kills}/${p.deaths}/${p.assists}/${p.isDead ? Math.ceil(p.respawnTimer) : 0}`).join(",") ?? ""}`
       : "";
     const augSig = augSpecs.map((s) => [s.id, s.grade, s.color, s.pickText, s.note, s.brief]);
-    const key = JSON.stringify([kind, cardSpecs, augSig, teamCards, benchCorners, benchRates, tabSig, skinSig, lobby?.sig ?? ""]);
+    const key = JSON.stringify([frame.epoch, kind, cardSpecs, augSig, teamCards, benchCorners, benchRates, tabSig, skinSig, lobby?.sig ?? ""]);
     if (previous.current === key) {
       if (kind !== "cards") return;
       // 同样的三选一内容只续期，不销毁重建原生窗口，避免周期性闪一下
@@ -381,8 +423,13 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
     }
     lastDraw.current = performance.now();
     previous.current = key;
-    const labels = kind === "team"
-      ? [...teamCards.map(teamCard), ...benchCorners.map(benchCorner), ...benchRates.map(benchRate)]
+    const labels = kind === "draft"
+      ? [
+          ...teamCards.map(teamCard),
+          ...benchCorners.map(benchCorner),
+          ...benchRates.map(benchRate),
+          ...(skinLabel ? [skinLabel] : []),
+        ]
       : kind === "cards"
         ? frame.draft
           ? cardSpecs.map(badge)
@@ -406,18 +453,23 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
                 note: s.note,
               }),
             ])
-        : kind === "skin"
-          ? (skinLabel ? [skinLabel] : [])
-          : kind === "tab"
-            ? tabLabels
-            : kind === "lobby" && lobbyLabel
-              ? [lobbyLabel]
-              : [];
+        : kind === "tab"
+          ? tabLabels
+          : kind === "lobby"
+            ? lobbyLabels
+            : [];
     void invoke("present_hud", { epoch: frame.epoch, kind, labels }).catch(() => { previous.current = ""; });
   });
   return inspecting ? <div className="rk-draft-history">
     <RecentMatches key={inspecting.slot.slotId} item={inspecting} onClose={() => setFloor(null)} />
   </div> : null;
+}
+
+/** 标签位图摘要：抽样哈希，段位徽章图加载完成后内容变化也能触发重绘 */
+function pixelsSig(pixels: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < pixels.length; i += 53) h = Math.imul(h ^ pixels.charCodeAt(i), 16777619);
+  return `${pixels.length}:${(h >>> 0).toString(36)}`;
 }
 
 /** 马力档位 → 附着条强调色（对齐原型的 gold / 默认 aqua / danger / 中性 slate） */

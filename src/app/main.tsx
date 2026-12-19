@@ -15,6 +15,27 @@ const isOverlayToastMode = modeParam === "overlay-toast";
 const query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const panelDemo = query.get("demo") === "1";
 
+// 游戏内浮层窗口只做展示：一律吞掉右键菜单（WebView 默认菜单/长按菜单），
+// 避免对局中按住 Tab 或在浮层上误点右键时弹出系统菜单挡住游戏。
+const SHELL_MODES = new Set([
+  "overlay",
+  "toast",
+  "overlay-toast",
+  "augment-overlay",
+  "tactics-overlay",
+  "build-overlay",
+]);
+if (modeParam && SHELL_MODES.has(modeParam)) {
+  window.addEventListener(
+    "contextmenu",
+    (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true,
+  );
+}
+
 /** 移除 index.html 里的启动占位；失败时用它显示错误，避免用户只看到一片纯白 */
 function clearBootSplash(errorText?: string) {
   const splash = document.getElementById("boot-splash");
@@ -133,7 +154,7 @@ async function bootstrap() {
     return;
   }
 
-  // 局内 Tab 战力面板（按住 Tab）/ Tab+Space 战况分析（独立隐藏浮窗）
+  // 局内按住 Tab：名字线注释 + 下方战况分析长框（同一按键同屏显示）
   if (modeParam === "tactics-overlay") {
     const { TacticsOverlay } = await import("@/pages/TacticsOverlay");
     clearBootSplash();

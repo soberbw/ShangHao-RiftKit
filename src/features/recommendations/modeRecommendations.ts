@@ -108,54 +108,35 @@ export function modeRecommendation(champ: ChampionMeta, mode: GuideMode): ModeRe
     };
   }
 
-  // 若已有逐分路同步数据，排位模式按分路各给一套独立出装
-  const roles = (champ.roleBuilds ?? []).filter((r) => Array.isArray(r.core) && r.core.length >= 3);
-  if (roles.length) {
-    return {
-      mode,
-      builds: roles.map((r) => ({
-        id: `opgg-${r.role.toLowerCase()}`,
-        label: `峡谷 · ${roleLabel(r.role)}`,
-        tag: r.region === "KR" ? "OP.GG 翡翠+" : "OP.GG Global",
-        items: [...(r.core ?? []), ...(r.situational ?? [])].filter(Boolean).slice(0, 6),
-        isSea: false,
-        evidence: `OP.GG ${patch} · ${roleLabel(r.role)} · ${r.region === "KR" ? "KR 翡翠+" : "Global All"}${typeof r.winRate === "number" ? ` · 胜率 ${(r.winRate * 100).toFixed(1)}%` : ""}`,
-      })),
-      skillOrder,
-      skillPriority,
-      balance,
-      evidence: `OP.GG ${patch} 排位统计 · 按分路独立出装（${roles.map((r) => roleLabel(r.role)).join(" / ")}）`,
-      note: "峡谷排位按分路独立保存出装/符文/加点；不同分路的数据口径单独标注。",
-      provenance: baseProv({
-        source: "OP.GG 排位统计",
-        region: "MIXED",
-        role: roles[0].role,
-        rankTier: "emerald_plus / all",
-        sampleUnit: "match",
-        status: "normal",
-      }),
-    };
-  }
-
+  // 峡谷排位：统一复用 buildPresets 里的峡谷流派（分路独立 + 单分路多流派），
+  // 这样攻略页展示、流派选择与商店导入使用同一套 id 和装备，不再各说各话。
   const sr = all.filter((b) => !b.isSea);
+  const roles = (champ.roleBuilds ?? []).filter((r) => Array.isArray(r.core) && r.core.length >= 3);
+  const roleNames = [...new Set(roles.map((r) => roleLabel(r.role)))];
   return {
     mode,
     builds: sr.map((b) => ({
       ...b,
       evidence:
-        b.id === "sr-core"
-          ? `OP.GG ${patch} 排位统计`
-          : `本地精选参考（非统计）`,
+        b.tag === "本地精选"
+          ? "本地精选参考（非统计）"
+          : b.id.startsWith("opgg-") || b.id === "sr-core"
+            ? `OP.GG ${patch} 排位统计 · ${b.title ?? b.label}`
+            : `本地精选参考（非统计）`,
     })),
     skillOrder,
     skillPriority,
     balance,
-    evidence: `OP.GG ${patch} 排位统计（KR 翡翠+ / Global All）· 参考强度与出装按主分路`,
-    note: "峡谷排位出装/符文/加点来自 OP.GG 快照；不同分路可能不同，分组数据以最新同步为准。",
+    evidence: roleNames.length
+      ? `OP.GG ${patch} 排位统计 · 按分路独立出装（${roleNames.join(" / ")}）`
+      : `OP.GG ${patch} 排位统计（KR 翡翠+ / Global All）· 参考强度与出装按主分路`,
+    note: roleNames.length
+      ? "峡谷排位按分路独立保存出装/符文/加点；不同分路、不同流派的数据口径单独标注。"
+      : "峡谷排位出装/符文/加点来自 OP.GG 快照；不同分路可能不同，分组数据以最新同步为准。",
     provenance: baseProv({
       source: "OP.GG 排位统计",
       region: "MIXED",
-      role: champ.roles[0] ?? "all",
+      role: roles[0]?.role ?? champ.roles[0] ?? "all",
       rankTier: "emerald_plus / all",
       sampleUnit: "match",
       status: "normal",

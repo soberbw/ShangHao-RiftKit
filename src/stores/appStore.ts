@@ -169,3 +169,29 @@ export const useAppStore = create<AppState>()((...a) => ({
 export function getActiveAccount(state: AppState): AccountProfileConfig {
   return state.profile ?? DEFAULT_ACCOUNT_CONFIG;
 }
+
+/**
+ * 直接读取最新落盘的账号配置。
+ * 局内浮层窗口在启动时就预建了，主窗口之后保存的 AI 配置不会同步进它的内存快照；
+ * 浮层需要配置时（例如战况面板读取 AI 模型设置）用这个函数取最新值。
+ */
+export function readPersistedProfile(): AccountProfileConfig {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.schemaVersion === 1) {
+        const legacyAccounts = (parsed.accounts ?? {}) as Record<string, Partial<AccountProfileConfig>>;
+        const legacyKey = typeof parsed.activeAccountKey === "string" ? parsed.activeAccountKey : "";
+        const rawProfile =
+          (parsed.profile as Partial<AccountProfileConfig> | undefined) ??
+          (legacyKey && legacyAccounts[legacyKey] ? legacyAccounts[legacyKey] : undefined) ??
+          Object.values(legacyAccounts)[0];
+        if (rawProfile) return normalizeAccount(rawProfile);
+      }
+    }
+  } catch {
+    // 存储不可用时退回默认值
+  }
+  return normalizeAccount(undefined);
+}

@@ -1,6 +1,6 @@
 [package]
 name = "shanghao-lol"
-version = "0.8.22"
+version = "0.8.23"
 description = "上号 · 峡谷工具箱 (ShangHao RiftKit)"
 authors = ["ShangHao Team"]
 license = "AGPL-3.0-or-later"
@@ -22,6 +22,8 @@ tauri = { version = "2", features = ["tray-icon"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time"] }
+# 补拉单局详情时做有界并发（buffer_unordered），不新增运行时
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # 使用 Windows 自带的 SChannel（native-tls），比内置 rustls + ring 少约 1 MB 体积
 reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls"] }
 base64 = "0.22"

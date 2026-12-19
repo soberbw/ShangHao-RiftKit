@@ -69,8 +69,8 @@ const GROUPS: Group[] = [
     label: "局内对局",
     icon: <Swords className="h-3.5 w-3.5" />,
     items: [
-      { id: "tab-compact", name: "本局战力", when: "按住 Tab · 名字线简述（胜率/KD）+ 行首称号与段位", icon: <ShieldCheck className="h-4 w-4" /> },
-      { id: "tab-detail", name: "战况分析", when: "Tab + Space · 计分板下方同宽长框", icon: <Crosshair className="h-4 w-4" /> },
+      { id: "tab-compact", name: "本局战力", when: "按住 Tab · 名字线简述 + 行首称号与段位（同时显示下方战况分析）", icon: <ShieldCheck className="h-4 w-4" /> },
+      { id: "tab-detail", name: "战况分析", when: "按住 Tab · 计分板下方同宽长框（与名字线注释同屏）", icon: <Crosshair className="h-4 w-4" /> },
       { id: "build-follow", name: "出装跟随", when: "回城 / 阵亡 / 复活后 15 秒 / 商店 · 左侧中部空区浮窗", icon: <ShoppingBag className="h-4 w-4" /> },
     ],
   },
@@ -83,8 +83,8 @@ const BRIEF: Record<PreviewId, string> = {
   "augment-badges": "局内海克斯三选一出现时：每张卡内下方有细分隔线 + 大号评级（‹S› 金色 / ‹A› 红色 / ‹B› 青色 / ‹C› 灰色）+ 选取率 + 最次要的一行提示，卡片正上方浮一个短说明框（星标 + 最多两行玩法要点）。主字大、次要字小，一眼看出该选哪张；数据不足时回退到全英雄均值。",
   "skin-info": "选人锁定英雄后的皮肤展示区：居中一块半透明深色说明浮层，左列右对齐「玩法：流派名 / 层级·胜率 / 一句话怎么玩」，右列左对齐「高选取率海克斯」（非海斗模式显示「主推符文」）；海斗按流派核心海克斯取前三个，峡谷按当前符文方案取基石与常用符文。",
   "bench-badges": "大乱斗/斗魂备战席里，每个头像左上角是 T1~T5 档位角标，正下方一行小胜率（绿高红低），一眼看出该抢哪个。",
-  "tab-compact": "局内按住 Tab 时不弹窗口：文字全部落在计分板面板内部的名字线固定留白上——胜率与 KD 写在玩家 ID 与英雄头像之间（左列贴 ID 右侧、右列镜像贴 ID 左侧），档位称号固定在每行行首外侧留白（敌方行左右镜像），称号内侧紧跟段位小字（单双排看单双段位、灵活组排看灵活段位，其它模式取最高段位），不越出面板、不挡头像与召唤师技能。",
-  "tab-detail": "局内 Tab + Space 时，在计分板正下方展开一个比计分板略窄的长框：胜率预测、人头/经济/等级/存活/龙塔差值、现在怎么打、重点人物、针对出装、小龙大龙刷新倒计时、选手成色（选人前侦察的大腿与软肋）以及带「我」标记和选人前胜率的五路对位。",
+  "tab-compact": "局内按住 Tab 时，计分板上出现名字线注释（不弹独立窗口）：胜率与 KD 写在玩家 ID 与英雄头像之间（左列贴 ID 右侧、右列镜像贴 ID 左侧），档位称号固定在每行行首外侧留白（敌方行左右镜像），称号内侧紧跟段位徽章（单双排看单双段位、灵活组排看灵活段位，其它模式取最高段位），不越出面板、不挡头像与召唤师技能。同一时间下方还会展开战况分析长框，松开 Tab 一起收起。",
+  "tab-detail": "局内按住 Tab 时，与计分板名字线注释同屏展开：在计分板正下方展开一个比计分板略窄的长框，显示胜率预测、人头/经济/等级/存活/龙塔差值、现在怎么打、重点人物、针对出装、资源计时、选手成色（选人前侦察的大腿与软肋）以及带「我」标记和选人前胜率的五路对位。配置了 AI 模型后，「现在怎么打」下方还会显示 2 条实时 AI 建议；大乱斗 / 海斗 / 斗魂模式自动隐藏并过滤小龙、大龙、野怪等无关内容。窗口为纯展示层，右键不会弹出菜单。",
   "build-follow": "回城到达泉水、阵亡、复活后 15 秒内或打开商店时自动弹出（死亡期间一直在；Esc 收起商店/回城来源，F8 也可手动开关），浮在左侧中部空区，不挡顶部计时条、队友栏、技能栏与小地图；顶部提示行固定预留空间，复活/回城后在原地待满 5 秒才淡入提醒离开泉水；按局势/海克斯逐件推荐下一件装备。",
 };
 
@@ -225,6 +225,7 @@ function PanelCloseup({ url, titleText, size }: { url: string; titleText: string
 export const PanelPreviewPage = () => {
   const [active, setActive] = useState<PreviewId>("team-cards");
   const [page, setPage] = useState<PreviewPage>("overview");
+  const [iconTick, setIconTick] = useState(0);
   const base = typeof window !== "undefined" ? window.location.pathname : "/";
 
   useEffect(() => {
@@ -242,17 +243,17 @@ export const PanelPreviewPage = () => {
       return demoCardBadges();
     }
     if (active === "skin-info") {
-      return demoSkinInfo();
+      return demoSkinInfo(() => setIconTick((tick) => tick + 1));
     }
     if (active === "bench-badges") {
       // demoBenchBadges 已直接返回绘制结果（角标 + 胜率），无需再过 badge()
       return demoBenchBadges().map((spec) => ({ ...spec, label: "备战席档位/胜率" }));
     }
     if (active === "tab-compact") {
-      return demoTabNotes();
+      return demoTabNotes(() => setIconTick((tick) => tick + 1));
     }
     return [];
-  }, [active]);
+  }, [active, iconTick]);
 
   const renderPreview = () => {
     const isBadge = active === "lobby-card" || active === "team-cards" || active === "augment-badges" || active === "skin-info" || active === "bench-badges" || active === "tab-compact";
