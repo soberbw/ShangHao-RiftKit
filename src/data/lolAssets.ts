@@ -181,8 +181,11 @@ const ITEM_ALIASES: Record<string, number> = {
   控制守卫: 2055,
 };
 
+const isClassicItem = (item: (typeof ITEMS_DB)[number]) => (item.modes ?? ["classic"]).includes("classic");
 const ITEM_NAME_TO_ID: Record<string, number> = {
-  ...Object.fromEntries(ITEMS_DB.map((item) => [item.name, item.id])),
+  // 非经典版本先写入，经典版本后写入覆盖：同名装备（如无尽之刃）始终解析到峡谷原版 ID
+  ...Object.fromEntries(ITEMS_DB.filter((item) => !isClassicItem(item)).map((item) => [item.name, item.id])),
+  ...Object.fromEntries(ITEMS_DB.filter(isClassicItem).map((item) => [item.name, item.id])),
   ...ITEM_ALIASES,
 };
 
@@ -226,7 +229,7 @@ const SPELL_NAMES: Record<number, string> = {
   12: "传送",
   14: "引燃",
   21: "屏障",
-  32: "标记/雪球",
+  32: "雪球",
 };
 
 const RUNE_ALIASES: Record<string, number> = {

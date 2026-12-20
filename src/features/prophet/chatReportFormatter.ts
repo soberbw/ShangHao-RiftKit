@@ -1,6 +1,6 @@
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { selectQueueMatches } from "@/features/scoring/engine";
-import type { HorseTierRule, MatchParticipantStats } from "@/types/domain";
+import type { HorseTierRule } from "@/types/domain";
 import type { LobbySlotAnalysis } from "./types";
 
 export interface ComputedScoutSlot {
@@ -21,45 +21,39 @@ export interface ComputedScoutSlot {
   };
 }
 
-export type LobbyReportPresetId = "standard" | "detail" | "custom";
-
-export type LobbyReportBlockId = "floor" | "role" | "score" | "tier" | "winRate" | "kda";
-
-export const DEFAULT_REPORT_BLOCK_ORDER: readonly LobbyReportBlockId[] = [
-  "floor",
-  "role",
-  "score",
-  "tier",
-  "winRate",
-  "kda",
-];
-
-const VALID_BLOCK_IDS = new Set<LobbyReportBlockId>(DEFAULT_REPORT_BLOCK_ORDER);
+export type LobbyReportPresetId = "standard" | "commentary" | "circles";
 
 export interface LobbyReportFormatConfig {
   preset: LobbyReportPresetId;
-  showRole: boolean;
   scoreMode: "full" | "short" | "off";
   tierMode: "icon" | "text" | "off";
   winRateMode: "decimal" | "int" | "off";
   kdaMode: "label" | "short" | "off";
   separator: "｜" | "·" | " ";
-  /** 自定义拼图顺序（缺省时按默认顺序与开关状态推导） */
-  blockOrder?: LobbyReportBlockId[];
 }
 
 export const LOBBY_REPORT_PRESETS: Array<{
-  id: Exclude<LobbyReportPresetId, "custom">;
+  id: LobbyReportPresetId;
   label: string;
   badge?: string;
   config: Omit<LobbyReportFormatConfig, "preset">;
 }> = [
   {
-    id: "standard",
-    label: "极简单行",
+    id: "commentary",
+    label: "五字概括",
     badge: "默认",
     config: {
-      showRole: true,
+      scoreMode: "off",
+      tierMode: "off",
+      winRateMode: "decimal",
+      kdaMode: "label",
+      separator: "｜",
+    },
+  },
+  {
+    id: "standard",
+    label: "极简单行",
+    config: {
       scoreMode: "full",
       tierMode: "text",
       winRateMode: "int",
@@ -68,110 +62,46 @@ export const LOBBY_REPORT_PRESETS: Array<{
     },
   },
   {
-    id: "detail",
-    label: "双行战绩",
+    id: "circles",
+    label: "胜负圈圈",
     config: {
-      showRole: true,
-      scoreMode: "full",
+      scoreMode: "off",
       tierMode: "text",
-      winRateMode: "int",
-      kdaMode: "label",
+      winRateMode: "decimal",
+      kdaMode: "off",
       separator: "｜",
     },
   },
 ];
 
 export const DEFAULT_LOBBY_REPORT_FORMAT: LobbyReportFormatConfig = {
-  preset: "standard",
+  preset: "commentary",
   ...LOBBY_REPORT_PRESETS[0].config,
 };
 
-function resolveCustomBlockOrder(raw: Partial<LobbyReportFormatConfig>): LobbyReportBlockId[] {
-  const seen = new Set<LobbyReportBlockId>();
-  const normalized: LobbyReportBlockId[] = [];
-  if (Array.isArray(raw.blockOrder)) {
-    for (const id of raw.blockOrder) {
-      if (VALID_BLOCK_IDS.has(id) && !seen.has(id)) {
-        seen.add(id);
-        normalized.push(id);
-      }
-    }
-  }
-  if (normalized.length > 0) {
-    return normalized;
-  }
-  const derived: LobbyReportBlockId[] = ["floor"];
-  if (raw.showRole ?? true) derived.push("role");
-  if ((raw.scoreMode ?? "full") !== "off") derived.push("score");
-  if ((raw.tierMode ?? "text") !== "off") derived.push("tier");
-  if ((raw.winRateMode ?? "int") !== "off") derived.push("winRate");
-  if ((raw.kdaMode ?? "label") !== "off") derived.push("kda");
-  return derived;
+function presetConfig(id: LobbyReportPresetId): LobbyReportFormatConfig {
+  const found = LOBBY_REPORT_PRESETS.find((p) => p.id === id) ?? LOBBY_REPORT_PRESETS[0];
+  return { preset: found.id, ...found.config };
 }
 
+/**
+ * 旧配置兼容：缺省、已删除的「双行战绩 / 自定义拼图」与旧版极简预设名统一回落到当前默认模板（五字概括），
+ * 仅保留「极简单行」「胜负圈圈」两个可选固定模板。
+ */
 export function resolveEffectiveReportFormat(
   raw?: Partial<LobbyReportFormatConfig> | null,
 ): LobbyReportFormatConfig {
-  if (!raw) {
-    return {
-      ...DEFAULT_LOBBY_REPORT_FORMAT,
-      blockOrder: getPresetBlockOrder(DEFAULT_LOBBY_REPORT_FORMAT),
-    };
+  const rawPreset = raw?.preset as string | undefined;
+  if (rawPreset === "standard" || rawPreset === "commentary" || rawPreset === "circles") {
+    return presetConfig(rawPreset);
   }
-  const rawPreset = raw.preset as string | undefined;
-  const preset =
-    rawPreset === "compact" || rawPreset === "minimal" || rawPreset === "kda" || !rawPreset
-      ? "detail"
-      : rawPreset;
-  if (preset !== "custom") {
-    const found = LOBBY_REPORT_PRESETS.find((p) => p.id === preset);
-    if (found) {
-      return {
-        preset: found.id,
-        ...found.config,
-        blockOrder: getPresetBlockOrder(found.config),
-      };
-    }
-  }
-  const blockOrder = resolveCustomBlockOrder(raw);
-  return {
-    preset: "custom",
-    showRole: raw.blockOrder ? blockOrder.includes("role") : (raw.showRole ?? true),
-    scoreMode: raw.blockOrder && !blockOrder.includes("score") ? "off" : (raw.scoreMode ?? "full"),
-    tierMode: raw.blockOrder && !blockOrder.includes("tier") ? "off" : (raw.tierMode ?? "text"),
-    winRateMode: raw.blockOrder && !blockOrder.includes("winRate") ? "off" : (raw.winRateMode ?? "int"),
-    kdaMode: raw.blockOrder && !blockOrder.includes("kda") ? "off" : (raw.kdaMode ?? "label"),
-    separator: raw.separator ?? "｜",
-    blockOrder,
-  };
-}
-
-function getPresetBlockOrder(cfg: Omit<LobbyReportFormatConfig, "preset">): LobbyReportBlockId[] {
-  const order: LobbyReportBlockId[] = ["floor"];
-  if (cfg.showRole) order.push("role");
-  if (cfg.scoreMode !== "off") order.push("score");
-  if (cfg.tierMode !== "off") order.push("tier");
-  if (cfg.winRateMode !== "off") order.push("winRate");
-  if (cfg.kdaMode !== "off") order.push("kda");
-  return order;
+  return presetConfig(DEFAULT_LOBBY_REPORT_FORMAT.preset);
 }
 
 export function reportFormatLabel(raw?: Partial<LobbyReportFormatConfig> | null): string {
   const eff = resolveEffectiveReportFormat(raw);
-  if (eff.preset === "custom") return "自定义";
-  return LOBBY_REPORT_PRESETS.find((p) => p.id === eff.preset)?.label ?? "极简单行";
+  return LOBBY_REPORT_PRESETS.find((p) => p.id === eff.preset)?.label ?? "五字概括";
 }
-
-const ROLE_LABEL: Record<string, string> = {
-  TOP: "上单",
-  JUNGLE: "打野",
-  MID: "中单",
-  ADC: "下路",
-  SUPPORT: "辅助",
-  MIDDLE: "中单",
-  BOTTOM: "下路",
-  UTILITY: "辅助",
-};
 
 export function estimateDisplayUnits(line: string): number {
   let units = 0;
@@ -179,35 +109,6 @@ export function estimateDisplayUnits(line: string): number {
     units += ch.charCodeAt(0) > 127 ? 2 : 1;
   }
   return units;
-}
-
-function buildRecentMatchDetailLine(
-  matches: MatchParticipantStats[],
-  streak?: { type: "win" | "loss" | "none"; count: number },
-): string {
-  const valid = matches.filter((m) => {
-    const minSec = m.mode === "arena" ? 180 : m.mode === "aram" || m.mode === "aram_hex" || m.mode === "urf" ? 240 : 300;
-    return m.durationSec >= minSec;
-  });
-  if (valid.length === 0) return "";
-  const prefix =
-    streak && streak.type === "win" && streak.count >= 3
-      ? `🔥${streak.count}连胜`
-      : streak && streak.type === "loss" && streak.count >= 3
-        ? `💔${streak.count}连败`
-        : "近期";
-  let line = prefix;
-  let added = 0;
-  for (const m of valid.slice(0, 5)) {
-    const token = `${m.kills}/${m.deaths}/${m.assists}${m.win ? "胜" : "负"}`;
-    const candidate = `${line} ${token}`;
-    if (added > 0 && estimateDisplayUnits(candidate) > 38) {
-      break;
-    }
-    line = candidate;
-    added++;
-  }
-  return line.replace(/[\r\n]/g, "");
 }
 
 interface LobbyCompTip {
@@ -272,6 +173,100 @@ export function buildLobbyCompTip(allySlots: LobbySlotAnalysis[]): LobbyCompTip 
  * 遵守 docs/COMPLIANCE.md：仅输出勾选档位的中性战绩摘要，不发送攻击性/违规信息。
  * 固定首行标题由系统统一生成，不允许自定义去掉或更改。
  */
+/** 五字概括里的大腿分路彩蛋：强势且位置明确时给一条分路专属称号（均为 5 个汉字） */
+function roleFlavorFor(roleLabel: string): { emoji: string; text: string } | null {
+  switch (roleLabel) {
+    case "TOP":
+      return { emoji: "🚜", text: "上路推土机" };
+    case "JUNGLE":
+      return { emoji: "🐺", text: "野区大魔王" };
+    case "MID":
+    case "MIDDLE":
+      return { emoji: "🔮", text: "中路定海针" };
+    case "ADC":
+    case "BOTTOM":
+      return { emoji: "🎯", text: "下路炮台王" };
+    case "SUPPORT":
+    case "UTILITY":
+      return { emoji: "🧸", text: "辅助真大腿" };
+    default:
+      return null;
+  }
+}
+
+/**
+ * 「五字概括」模板的玩家标签：统一 5 个汉字 + 1 个对应表情，按战绩强弱、分路与风格挑选。
+ * 评价只做轻松调侃、语气保持友好，不输出人身攻击类文案。
+ */
+function commentaryForPlayer(item: ComputedScoutSlot): { emoji: string; text: string } {
+  const { winRate: wr, kdaRatio: kda, tier, streak, validCount } = item.agg;
+  const role = item.slot.roleLabel;
+  const roleFlavor = roleFlavorFor(role);
+
+  // 断层大腿：通天代档位或高胜率 + 超高 KDA
+  if (tier.id === "tongtian" || (wr >= 62 && kda >= 4.5)) {
+    return kda >= 6 ? { emoji: "🐴", text: "通天代下凡" } : { emoji: "⚔️", text: "绝活哥出列" };
+  }
+  // 连胜状态
+  if (streak.type === "win" && streak.count >= 3 && wr >= 52) {
+    return streak.count >= 5
+      ? { emoji: "🚀", text: "上分火箭筒" }
+      : { emoji: "🔥", text: "连胜停不下" };
+  }
+  if (wr >= 60 && kda >= 3.8) return { emoji: "🚀", text: "上分火箭筒" };
+  // 强势选手：优先给分路专属彩蛋，分路不明时退回通用大腿标签
+  if (wr >= 52 && kda >= 4) {
+    return roleFlavor ?? { emoji: "👑", text: "本局大腿子" };
+  }
+  if (tier.id === "xiaodai" || (wr >= 55 && kda >= 3.5)) {
+    return roleFlavor ?? { emoji: "🛡️", text: "上分好帮手" };
+  }
+  // 高 KDA 但胜率不高：尽力局局长 / 杂技表演家
+  if (kda >= 4.5 && wr < 48) return { emoji: "😤", text: "尽力局局长" };
+  if (kda >= 4 && wr < 52) return { emoji: "🎪", text: "杂技表演家" };
+  // 明显拉胯：下饭操作手 / 敌方突破口
+  if (tier.id === "niuma" || (wr < 42 && kda < 2.2)) {
+    return kda < 1.5
+      ? { emoji: "🍜", text: "下饭操作手" }
+      : { emoji: "🤡", text: "敌方突破口" };
+  }
+  if (streak.type === "loss" && streak.count >= 3) return { emoji: "💔", text: "连败求翻身" };
+  if (wr < 46) {
+    return validCount >= 5
+      ? { emoji: "🎈", text: "快乐游戏人" }
+      : { emoji: "🐣", text: "又菜又爱玩" };
+  }
+  if (wr >= 52 && kda < 2.8) return { emoji: "🛌", text: "躺赢型选手" };
+  if (wr >= 52 && kda >= 3.2) return { emoji: "🚗", text: "稳健老司机" };
+  if (validCount < 5 && role !== "FLEX") return { emoji: "🎲", text: "佛系摇号机" };
+  if (role === "FLEX") return { emoji: "🍂", text: "随缘在补位" };
+  if (wr >= 50 && kda >= 3.2) return { emoji: "🥇", text: "金牌打工人" };
+  if (wr >= 50) return { emoji: "🧋", text: "混分小天才" };
+  if (wr >= 48) return { emoji: "🥇", text: "金牌打工人" };
+  if (kda < 2.5) return { emoji: "🐟", text: "摸鱼小能手" };
+  if (kda >= 3.2) return { emoji: "😎", text: "低调实力派" };
+  return { emoji: "⚖️", text: "发挥很稳定" };
+}
+
+/** 五字概括模板里按当前队列有效场次重算的 KDA（展示保留 1 位小数） */
+function preciseKda(item: ComputedScoutSlot, queueId?: number | null): number {
+  const scoped = selectQueueMatches(item.slot.matches, queueId);
+  const valid = scoped.filter((m) => {
+    const minSec = m.mode === "arena" ? 180 : m.mode === "aram" || m.mode === "aram_hex" || m.mode === "urf" ? 240 : 300;
+    return m.durationSec >= minSec;
+  });
+  if (valid.length === 0) return item.agg.kdaRatio;
+  let kills = 0;
+  let deaths = 0;
+  let assists = 0;
+  for (const m of valid) {
+    kills += m.kills;
+    deaths += m.deaths;
+    assists += m.assists;
+  }
+  return ((kills + assists) / Math.max(1, deaths)) * 3;
+}
+
 export function buildTidyLobbyReport(
   items: ComputedScoutSlot[],
   options: {
@@ -298,11 +293,39 @@ export function buildTidyLobbyReport(
   // 固定精简首行品牌头（带方括号边框），不对外暴露后台统计场次数
   const header = "【RiftKit｜峡谷工具箱】";
 
+  // 五字概括模板：楼层 + 表情 + 5 字概括 + 胜率 + KD（保留 1 位小数，每行一位队友）
+  if (fmt.preset === "commentary") {
+    const lines = filtered.map((item) => {
+      const { emoji, text } = commentaryForPlayer(item);
+      const kda = preciseKda(item, options.queueId);
+      const kdaText = kda > 99.9 ? "99+" : kda.toFixed(1);
+      return `${item.slot.floorIndex}楼: ${emoji} ${text} | 胜率${item.agg.winRate.toFixed(1)}% | KD ${kdaText}`.replace(/[\r\n]/g, "");
+    });
+    return [header, ...lines];
+  }
+
+  // 胜负圈圈模板：楼层｜档位（什么马）｜胜率｜最近 5 场胜负圆圈（🟢胜 🔴负）
+  if (fmt.preset === "circles") {
+    const lines = filtered.map((item) => {
+      const tierText =
+        Array.from(item.agg.tier.label.replace(/[\s\p{C}]/gu, "")).slice(0, 3).join("") || "无档位";
+      const scoped = selectQueueMatches(item.slot.matches, options.queueId);
+      const valid = scoped.filter((m) => {
+        const minSec = m.mode === "arena" ? 180 : m.mode === "aram" || m.mode === "aram_hex" || m.mode === "urf" ? 240 : 300;
+        return m.durationSec >= minSec;
+      });
+      const dots = valid
+        .slice(0, 5)
+        .map((m) => (m.win ? "🟢" : "🔴"))
+        .join("");
+      return `${item.slot.floorIndex}楼｜${tierText}｜胜率${item.agg.winRate.toFixed(1)}%｜${dots}`.replace(/[\r\n]/g, "");
+    });
+    return [header, ...lines];
+  }
+
   const sep = fmt.separator === "·" ? "·" : fmt.separator === " " ? " " : "｜";
 
   const lines = filtered.map((item) => {
-    const floorPart = item.slot.floorIndex + "楼";
-    const rolePart = fmt.showRole ? ROLE_LABEL[item.slot.roleLabel] ?? "" : "";
     const tagIcon =
       item.agg.tier.id === "tongtian"
         ? "★"
@@ -313,7 +336,7 @@ export function buildTidyLobbyReport(
             : item.agg.tier.id === "zhong"
               ? "●"
               : "▽";
-    // 限制总宽度，清除控制字符/换行，不让自定义长标签进入聊天
+    // 限制总宽度，清除控制字符/换行，不让超长标签进入聊天
     const tierText = Array.from(item.agg.tier.label.replace(/[\s\p{C}]/gu, ""))
       .slice(0, 3)
       .join("");
@@ -329,60 +352,45 @@ export function buildTidyLobbyReport(
         : fmt.scoreMode === "full"
           ? "战力 " + item.agg.power
           : String(item.agg.power);
-    const wrPart =
-      fmt.winRateMode === "off"
-        ? ""
-        : fmt.winRateMode === "decimal"
-          ? item.agg.winRate.toFixed(1) + "%"
-          : Math.round(item.agg.winRate) + "%";
+    const wrValue =
+      fmt.winRateMode === "decimal"
+        ? item.agg.winRate.toFixed(1) + "%"
+        : Math.round(item.agg.winRate) + "%";
+    const wrPart = fmt.winRateMode === "off" ? "" : "胜率" + wrValue;
     const kdaRaw = item.agg.kdaRatio > 99.9 ? "99+" : item.agg.kdaRatio.toFixed(1);
     const kdaPart =
       fmt.kdaMode === "off" ? "" : fmt.kdaMode === "label" ? "KD " + kdaRaw : kdaRaw;
 
-    const textByBlock: Record<LobbyReportBlockId, string> = {
-      floor: floorPart,
-      role: rolePart,
-      score: scorePart,
-      tier: tierPart,
-      winRate: wrPart,
-      kda: kdaPart,
-    };
+    const allBlocks: Array<{ id: "floor" | "score" | "tier" | "winRate" | "kda"; text: string }> = [
+      { id: "floor", text: item.slot.floorIndex + "楼" },
+      { id: "score", text: scorePart },
+      { id: "tier", text: tierPart },
+      { id: "winRate", text: wrPart },
+      { id: "kda", text: kdaPart },
+    ];
+    const blocks = allBlocks.filter((entry) => Boolean(entry.text));
 
-    const order = fmt.blockOrder ?? [...DEFAULT_REPORT_BLOCK_ORDER];
-    const activeBlocks = order
-      .map((id) => ({ id, text: textByBlock[id] }))
-      .filter((entry) => Boolean(entry.text));
-
-    // 保底至少带战力数字，避免把所有信息块都移除后只剩干瘪楼层
-    const hasMetric = activeBlocks.some((b) => b.id !== "floor" && b.id !== "role");
-    if (!hasMetric) {
-      activeBlocks.push({ id: "score", text: String(item.agg.power) });
+    // 保底至少带战力数字，避免只剩干瘪楼层
+    if (!blocks.some((b) => b.id !== "floor")) {
+      blocks.push({ id: "score", text: String(item.agg.power) });
     }
 
     let line = "";
-    for (let i = 0; i < activeBlocks.length; i++) {
-      const cur = activeBlocks[i];
+    for (let i = 0; i < blocks.length; i++) {
+      const cur = blocks[i];
       if (i === 0) {
         line = cur.text;
         continue;
       }
-      const prev = activeBlocks[i - 1];
+      const prev = blocks[i - 1];
       let connector = sep;
-      if (prev.id === "floor" && cur.id === "role") {
-        connector = " ";
-      } else if (prev.id === "score" && cur.id === "tier") {
+      if (prev.id === "score" && cur.id === "tier") {
         connector = fmt.tierMode === "icon" ? "" : " ";
       }
       line += connector + cur.text;
     }
 
-    const overview = line.replace(/[\r\n]/g, "");
-    if (fmt.preset === "detail") {
-      const scoped = selectQueueMatches(item.slot.matches, options.queueId);
-      const recentLine = buildRecentMatchDetailLine(scoped, item.agg.streak);
-      return recentLine ? [overview, recentLine] : [overview];
-    }
-    return [overview];
+    return [line.replace(/[\r\n]/g, "")];
   });
 
   return [header, ...lines.flat()];

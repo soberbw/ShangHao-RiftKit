@@ -1,3 +1,4 @@
+import { isAramHexQueue } from "@/data/modeLabels";
 import { useEffect } from "react";
 import { emit, listen } from "@tauri-apps/api/event";
 import { isTauriRuntime } from "@/services/bridge";
@@ -34,7 +35,7 @@ export function useBuildSync() {
         p.generation !== generation ||
         state.matchSessionId !== session ||
         state.currentChampionId !== p.hero ||
-        state.currentQueueId !== 2400
+        !isAramHexQueue(state.currentQueueId)
       )
         return;
       const previous = rewardSets.get(p.hero) ?? [];

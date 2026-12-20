@@ -546,12 +546,23 @@ export const CHAMPIONS_DB: ChampionMeta[] =
 
 export type ItemTier = "基础" | "进阶" | "传说" | "鞋类" | "消耗品" | "打野" | "对线";
 
+/** 装备资料库分类：经典（召唤师峡谷）/ 大乱斗（含海克斯大乱斗）/ 斗魂（斗魂竞技场） */
+export type ItemMode = "classic" | "aram" | "arena";
+export const ITEM_MODE_ORDER: ItemMode[] = ["classic", "aram", "arena"];
+export const ITEM_MODE_LABELS: Record<ItemMode, string> = {
+  classic: "经典",
+  aram: "大乱斗",
+  arena: "斗魂",
+};
+
 export const ITEM_TIER_ORDER: ItemTier[] = ["传说", "进阶", "基础", "鞋类", "打野", "对线", "消耗品"];
 
 export interface ItemMeta {
   id: number;
   name: string;
   tier: ItemTier;
+  /** 这件装备属于哪些资料库分类；外部数据包缺省时按经典处理 */
+  modes?: ItemMode[];
   gold: number;
   sellGold: number;
   tags: string[];
@@ -578,6 +589,7 @@ const BUNDLED_ITEMS: ItemMeta[] = GENERATED_ITEMS_DB.map((item) => ({
   id: item.id,
   name: ITEM_DISPLAY_OVERRIDES[item.id] ?? item.name,
   tier: item.tier,
+  modes: item.modes,
   gold: item.gold,
   sellGold: item.sellGold,
   tags: item.tags,
@@ -593,9 +605,15 @@ export const ITEMS_DB: ItemMeta[] =
   (gameDataSeed()?.items as ItemMeta[] | undefined) ?? BUNDLED_ITEMS;
 
 const ITEM_BY_ID = new Map<number, ItemMeta>(ITEMS_DB.map((item) => [item.id, item]));
+const itemModesOf = (item: ItemMeta): ItemMode[] => item.modes ?? ["classic"];
 
 export function getItemMeta(itemId: number): ItemMeta | undefined {
   return ITEM_BY_ID.get(itemId);
+}
+
+/** 某件装备属于哪些资料库分类（供图鉴筛选；缺省按经典） */
+export function getItemModes(item: ItemMeta): ItemMode[] {
+  return item.modes ?? ["classic"];
 }
 
 /** 把合成配件 ID 列表渲染成名称列表（用于合成路径展示） */
@@ -603,8 +621,18 @@ export function resolveItemNames(itemIds: number[]): string[] {
   return itemIds.map((id) => ITEM_BY_ID.get(id)?.name ?? `装备 #${id}`);
 }
 
-/** 装备名 → id：数据里的推荐出装写的是中文名，写装备方案要 id */
-const ITEM_ID_BY_NAME = new Map<string, number>(ITEMS_DB.map((item) => [item.name, item.id]));
+/**
+ * 装备名 → id：数据里的推荐出装写的是中文名，写装备方案要 id。
+ * 同一件装备在三种资料库里可能有不同版本的 ID（如无尽之刃 3031 / 773031），
+ * 名称解析一律优先经典（峡谷）版本，避免影响原有出装/跟进逻辑。
+ */
+const ITEM_ID_BY_NAME = new Map<string, number>();
+for (const item of ITEMS_DB) {
+  if (!itemModesOf(item).includes("classic")) ITEM_ID_BY_NAME.set(item.name, item.id);
+}
+for (const item of ITEMS_DB) {
+  if (itemModesOf(item).includes("classic")) ITEM_ID_BY_NAME.set(item.name, item.id);
+}
 
 /** 按中文名解析装备 id；解析不到的返回 null，由调用方决定是否跳过 */
 export function resolveItemIdByName(name: string): number | null {

@@ -87,6 +87,9 @@ static HOOK_STARTED: AtomicBool = AtomicBool::new(false);
 /// F8：呼出/收起「出装跟随」浮窗（边沿触发，消费一次置回 false）
 static HOOK_BUILD_TOGGLE: AtomicBool = AtomicBool::new(false);
 static HOOK_F8_DOWN: AtomicBool = AtomicBool::new(false);
+/// F9：显示/隐藏局内顶部「技能计时」条（边沿触发，消费一次置回 false）
+static HOOK_CD_TOGGLE: AtomicBool = AtomicBool::new(false);
+static HOOK_CD_DOWN: AtomicBool = AtomicBool::new(false);
 /// 商店开关（evtOpenShop，默认 P）：按下沿触发，用来让出装面板跟着商店一起出现/收起
 static HOOK_SHOP_VK: AtomicI32 = AtomicI32::new(0x50);
 static HOOK_SHOP_TOGGLE: AtomicBool = AtomicBool::new(false);
@@ -103,6 +106,8 @@ static GAME_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsiz
 static TACTICS_VISIBLE: AtomicBool = AtomicBool::new(false);
 /// 出装跟随浮窗是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在「同步中」
 static BUILD_VISIBLE: AtomicBool = AtomicBool::new(false);
+/// 局内顶部技能计时条是否可见
+static CD_VISIBLE: AtomicBool = AtomicBool::new(false);
 /// 泉水提示是否该显示（复活/回城后在泉水待满 5 秒且未移动离开时置位）
 static BUILD_FOUNTAIN_HINT: AtomicBool = AtomicBool::new(false);
 /// 当前玩家是否阵亡（由主循环轮询 live client 数据写入；出装跟随在阵亡期间自动显示）
@@ -162,6 +167,8 @@ pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, build_vk: i32) {
     HOOK_BUILD_TOGGLE.store(false, Ordering::Relaxed);
     HOOK_SHOP_TOGGLE.store(false, Ordering::Relaxed);
     HOOK_BUILD_CLOSE.store(false, Ordering::Relaxed);
+    HOOK_CD_TOGGLE.store(false, Ordering::Relaxed);
+    HOOK_CD_DOWN.store(false, Ordering::Relaxed);
     crate::game_ui::diag(
         "keys",
         &format!(
@@ -176,6 +183,7 @@ pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, build_vk: i32) {
 pub fn hide_panels(app: &tauri::AppHandle) {
     TACTICS_VISIBLE.store(false, Ordering::Relaxed);
     BUILD_VISIBLE.store(false, Ordering::Relaxed);
+    CD_VISIBLE.store(false, Ordering::Relaxed);
     push_tab_state(app, &crate::game_ui::GameUiPrefs::default(), false, false);
     let app2 = app.clone();
     let _ = app.run_on_main_thread(move || {
@@ -198,6 +206,11 @@ pub fn hide_panels(app: &tauri::AppHandle) {
                 "riftkit://build-show",
                 serde_json::json!({ "show": false }),
             );
+        }
+        if let Some(win) = app2.get_webview_window("cooldown-overlay") {
+            if let Ok(hwnd) = win.hwnd() {
+                hide_hwnd(hwnd);
+            }
         }
     });
 }
@@ -244,6 +257,15 @@ unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARA
                 }
             } else if up {
                 HOOK_RECALL_DOWN.store(false, Ordering::Relaxed);
+            }
+        } else if vk == 0x78 {
+            // F9：显示/隐藏局内顶部技能计时条
+            if down {
+                if !HOOK_CD_DOWN.swap(true, Ordering::Relaxed) {
+                    HOOK_CD_TOGGLE.store(true, Ordering::Relaxed);
+                }
+            } else if up {
+                HOOK_CD_DOWN.store(false, Ordering::Relaxed);
             }
         } else if vk == 0x1B {
             // Esc 关闭商店时，出装面板跟着收起
@@ -292,6 +314,7 @@ fn ensure_key_hook() {
 
 static TACTICS_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
 static BUILD_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
+static CD_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
 
 /// 主线程内把已排好位置的战况面板显示出来（等前端把内容画好后再调用，避免先亮空窗）。
 fn reveal_tactics_now(app: &tauri::AppHandle) {
@@ -548,6 +571,54 @@ fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
     });
 }
 
+/// 局内顶部「技能计时」条的矩形：屏幕/对局窗口顶部居中、避开最上方计分条。
+fn cd_panel_rect(x: i32, y: i32, w: i32, h: i32, scale: f64) -> (i32, i32, i32, i32) {
+    let pw = ((660.0 * scale).round() as i32).min(w);
+    let ph = (92.0 * scale).round() as i32;
+    let px = x + (w - pw) / 2;
+    let py = y + (h as f64 * 0.075).round() as i32;
+    (px.max(x), py, pw, ph)
+}
+
+/// 定位并显示/隐藏顶部技能计时条；窗口本身可点击，但不抢游戏焦点（focusable=false）。
+fn place_cd_panel(app: &tauri::AppHandle, f: Option<&Frame>, visible: bool) {
+    let app2 = app.clone();
+    let rect = f.map(|fr| (fr.x, fr.y, fr.width, fr.height));
+    let _ = app.run_on_main_thread(move || {
+        let Some(win) = app2.get_webview_window("cooldown-overlay") else {
+            CD_VISIBLE.store(false, Ordering::Relaxed);
+            return;
+        };
+        let Ok(hwnd) = win.hwnd() else {
+            return;
+        };
+        if !visible {
+            CD_VISIBLE.store(false, Ordering::Relaxed);
+            *CD_RECT.lock().unwrap() = None;
+            hide_hwnd(hwnd);
+            return;
+        }
+        let Some((x, y, w, h)) = rect else {
+            return;
+        };
+        let scale = win.scale_factor().unwrap_or(1.0);
+        let (px, py, pw, ph) = cd_panel_rect(x, y, w, h, scale);
+        CD_VISIBLE.store(true, Ordering::Relaxed);
+        *CD_RECT.lock().unwrap() = Some([px, py, pw, ph]);
+        unsafe {
+            let _ = SetWindowPos(
+                hwnd,
+                Some(HWND_TOPMOST),
+                px,
+                py,
+                pw,
+                ph,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            );
+        }
+    });
+}
+
 /// 客户端是否真的停在房间页面：房间底部中央常驻「寻找对局 / 取消」按钮。
 ///
 /// 只看 gameflow 的 Lobby/Matchmaking 不够：人在房间里点开个人资料页、或在页面切换
@@ -710,6 +781,9 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
         let mut last_frame: Option<Frame> = None;
         let mut poll_logged: u64 = 0;
         let mut portrait_pressed = false;
+        let mut cd_on = true;
+        let mut cd_shown = false;
+        let mut cd_epoch: u64 = 0;
 
         while !service.is_stopped() {
             tokio::time::sleep(Duration::from_millis(16)).await;
@@ -758,6 +832,10 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                         place_build_panel(&app, lf, false);
                     }
                 }
+                if cd_shown || CD_VISIBLE.load(Ordering::Relaxed) {
+                    cd_shown = false;
+                    place_cd_panel(&app, None, false);
+                }
                 last_frame = None;
                 // 失焦/离开对局时清掉按住状态，避免切回来时卡在按下
                 HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
@@ -766,6 +844,8 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 HOOK_ESC_DOWN.store(false, Ordering::Relaxed);
                 HOOK_RECALL_PRESS.store(false, Ordering::Relaxed);
                 HOOK_RECALL_DOWN.store(false, Ordering::Relaxed);
+                HOOK_CD_TOGGLE.store(false, Ordering::Relaxed);
+                HOOK_CD_DOWN.store(false, Ordering::Relaxed);
                 prev_build_down = false;
                 prev_shop_down = false;
                 prev_esc_down = false;
@@ -795,6 +875,19 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
             HOOK_VK.store(vk, Ordering::Relaxed);
             HOOK_SHOP_VK.store(shop_vk, Ordering::Relaxed);
             HOOK_RECALL_VK.store(recall_vk, Ordering::Relaxed);
+
+            // F9 开关顶部技能计时条（默认显示；换局/重启后恢复显示）
+            if HOOK_CD_TOGGLE.swap(false, Ordering::Relaxed) {
+                cd_on = !cd_on;
+                crate::game_ui::diag("keys", &format!("cooldown panel toggled on={cd_on}"));
+            }
+            if cd_on != cd_shown || (cd_on && cd_epoch != f.epoch) {
+                cd_shown = cd_on;
+                if cd_on {
+                    cd_epoch = f.epoch;
+                }
+                place_cd_panel(&app, Some(&f), cd_on);
+            }
             if poll_logged != f.epoch {
                 poll_logged = f.epoch;
                 crate::game_ui::diag(
@@ -1127,6 +1220,7 @@ pub fn track(
                             LIVE_CAN_RECALL.store(game_allows_recall(&data), Ordering::Relaxed);
                             let _ = app.emit_to("tactics-overlay", "riftkit://live-game", &data);
                             let _ = app.emit_to("build-overlay", "riftkit://live-game", &data);
+                            let _ = app.emit_to("cooldown-overlay", "riftkit://live-game", &data);
                         }
                         Err(e) => crate::game_ui::diag("live", &format!("preload err: {e}")),
                     }

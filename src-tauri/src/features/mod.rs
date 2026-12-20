@@ -554,9 +554,26 @@ pub async fn grab_aram_bench_champion(
     champion_id: i64,
 ) -> Result<String, String> {
     let path = format!("/lol-champ-select/v1/session/bench/swap/{champion_id}");
-    lcu.lcu_request(cred, reqwest::Method::POST, &path, None)
-        .await?;
-    Ok(format!("已尝试从替补席换入英雄 #{champion_id}"))
+    match lcu
+        .lcu_request(cred, reqwest::Method::POST, &path, None)
+        .await
+    {
+        Ok(_) => Ok(format!("已从替补席换入英雄 #{champion_id}")),
+        Err(e) => {
+            crate::game_ui::diag("bench", &format!("swap #{champion_id} failed: {e}"));
+            let lower = e.to_lowercase();
+            let friendly = if e.contains("LCU 请求失败") {
+                "连接客户端失败，请确认客户端仍在选人阶段后重试".to_string()
+            } else if lower.contains("cooldown") || e.contains("冷却") {
+                "客户端接口提示换人冷却中，请稍后再试".to_string()
+            } else if lower.contains("bench") || lower.contains("not found") || e.contains("404") {
+                "这个英雄已经不在可用席位上（可能被别人换走了）".to_string()
+            } else {
+                format!("换人未成功（可能已锁定英雄或不在选人阶段）：{e}")
+            };
+            Err(friendly)
+        }
+    }
 }
 
 /// 选人阶段的自动化调度：自动播报、大乱斗替补席换人、自动选人/禁用。

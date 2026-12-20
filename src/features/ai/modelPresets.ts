@@ -14,6 +14,8 @@ interface AiModelPreset {
   needsKey: boolean;
   /** Key 在哪申请（一句话，够用就行） */
   keyHint?: string;
+  /** Key 申请网站（点击 keyHint 里的域名直接用系统浏览器打开） */
+  keyUrl?: string;
 }
 
 export const AI_MODEL_PRESETS: AiModelPreset[] = [
@@ -24,6 +26,7 @@ export const AI_MODEL_PRESETS: AiModelPreset[] = [
     model: "deepseek-chat",
     needsKey: true,
     keyHint: "在 platform.deepseek.com → API Keys 创建，形如 sk-…",
+    keyUrl: "https://platform.deepseek.com",
   },
   {
     id: "glm",
@@ -32,6 +35,7 @@ export const AI_MODEL_PRESETS: AiModelPreset[] = [
     model: "glm-4-flash",
     needsKey: true,
     keyHint: "免费推荐：open.bigmodel.cn 注册领取官方 API Key，模型 glm-4-flash 为免费版",
+    keyUrl: "https://open.bigmodel.cn",
   },
   {
     id: "ollama",

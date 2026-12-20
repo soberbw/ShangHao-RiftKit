@@ -80,6 +80,10 @@
   --sg-fill-1: rgba(22, 27, 38, 0.048);
   --sg-fill-2: rgba(22, 27, 38, 0.085);
 
+  /* 所有弹窗统一遮罩：轻降亮度 + 柔和模糊，全窗口覆盖（含侧栏与顶栏） */
+  --sg-modal-dim: rgba(15, 23, 42, 0.24);
+  --sg-modal-blur: 4px;
+
   --sg-btn-primary-bg: linear-gradient(180deg, #5daeff 0%, #3782e6 100%);
   --sg-btn-primary-border: #4794ee;
   --sg-btn-primary-shadow: 0 8px 20px rgba(47, 111, 204, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.48);
@@ -190,7 +194,10 @@ html[data-shell="tactics-overlay"] body,
 html[data-shell="tactics-overlay"] #root,
 html[data-shell="build-overlay"],
 html[data-shell="build-overlay"] body,
-html[data-shell="build-overlay"] #root {
+html[data-shell="build-overlay"] #root,
+html[data-shell="cooldown-overlay"],
+html[data-shell="cooldown-overlay"] body,
+html[data-shell="cooldown-overlay"] #root {
   background: var(--hud-base) !important;
   user-select: none;
   -webkit-user-select: none;
@@ -433,10 +440,13 @@ a,
   background: rgba(128, 145, 168, 0.35);
 }
 
-/* ---------- 滚动边缘渐隐 + 毛玻璃（对齐上号语音聊天框的上下翻页淡入模糊） ----------
+/* ---------- 滚动边缘渐隐（上下翻页自然过渡，无硬边） ----------
    由 ScrollEdgeFade 在外层容器上按滚动位置挂 data-content-above / data-content-below：
-   1) 滚动内容本身用多段 mask 在对应边缘渐隐；
-   2) 外层 ::before / ::after 叠一层带渐变 mask 的 backdrop blur，越靠边越模糊。 */
+   滚动内容本身用单层、多段缓动曲线 mask 在对应边缘平滑淡出到透明。
+   注意：这里刻意不在渐隐区叠 backdrop-filter。实测在 WebView2 里
+   backdrop-filter 与多层 mask-composite 同时使用会丢失纵向渐隐，
+   只剩一条边界生硬的模糊带（顶部/底部出现硬白线）。
+   单层 mask 在所有页面与深浅主题下都稳定，过渡完全连续。 */
 .sg-edge-viewport {
   position: relative;
   display: flex;
@@ -451,84 +461,53 @@ a,
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.sg-edge-viewport[data-content-above] { --sg-edge-top: 28px; }
-.sg-edge-viewport[data-content-below] { --sg-edge-bottom: 34px; }
+.sg-edge-viewport[data-content-above] { --sg-edge-top: min(40px, 22%); }
+.sg-edge-viewport[data-content-below] { --sg-edge-bottom: min(48px, 26%); }
 .sg-edge-viewport:is([data-content-above], [data-content-below]) > .sg-edge-list {
   --sg-edge-fade-top: var(--sg-edge-top, 0px);
   --sg-edge-fade-bottom: var(--sg-edge-bottom, 0px);
   -webkit-mask-image: linear-gradient(
     to bottom,
-    transparent,
-    rgb(0 0 0 / 18%) calc(var(--sg-edge-fade-top) * 0.28),
-    rgb(0 0 0 / 75%) calc(var(--sg-edge-fade-top) * 0.68),
+    rgb(0 0 0 / 0%) 0,
+    rgb(0 0 0 / 1%) calc(var(--sg-edge-fade-top) * 0.1),
+    rgb(0 0 0 / 5%) calc(var(--sg-edge-fade-top) * 0.24),
+    rgb(0 0 0 / 15%) calc(var(--sg-edge-fade-top) * 0.4),
+    rgb(0 0 0 / 33%) calc(var(--sg-edge-fade-top) * 0.56),
+    rgb(0 0 0 / 58%) calc(var(--sg-edge-fade-top) * 0.71),
+    rgb(0 0 0 / 82%) calc(var(--sg-edge-fade-top) * 0.85),
+    rgb(0 0 0 / 96%) calc(var(--sg-edge-fade-top) * 0.95),
     #000 var(--sg-edge-fade-top),
     #000 calc(100% - var(--sg-edge-fade-bottom)),
-    rgb(0 0 0 / 75%) calc(100% - var(--sg-edge-fade-bottom) * 0.68),
-    rgb(0 0 0 / 18%) calc(100% - var(--sg-edge-fade-bottom) * 0.28),
-    transparent
+    rgb(0 0 0 / 96%) calc(100% - var(--sg-edge-fade-bottom) * 0.95),
+    rgb(0 0 0 / 82%) calc(100% - var(--sg-edge-fade-bottom) * 0.85),
+    rgb(0 0 0 / 58%) calc(100% - var(--sg-edge-fade-bottom) * 0.71),
+    rgb(0 0 0 / 33%) calc(100% - var(--sg-edge-fade-bottom) * 0.56),
+    rgb(0 0 0 / 15%) calc(100% - var(--sg-edge-fade-bottom) * 0.4),
+    rgb(0 0 0 / 5%) calc(100% - var(--sg-edge-fade-bottom) * 0.24),
+    rgb(0 0 0 / 1%) calc(100% - var(--sg-edge-fade-bottom) * 0.1),
+    rgb(0 0 0 / 0%) 100%
   );
   mask-image: linear-gradient(
     to bottom,
-    transparent,
-    rgb(0 0 0 / 18%) calc(var(--sg-edge-fade-top) * 0.28),
-    rgb(0 0 0 / 75%) calc(var(--sg-edge-fade-top) * 0.68),
+    rgb(0 0 0 / 0%) 0,
+    rgb(0 0 0 / 1%) calc(var(--sg-edge-fade-top) * 0.1),
+    rgb(0 0 0 / 5%) calc(var(--sg-edge-fade-top) * 0.24),
+    rgb(0 0 0 / 15%) calc(var(--sg-edge-fade-top) * 0.4),
+    rgb(0 0 0 / 33%) calc(var(--sg-edge-fade-top) * 0.56),
+    rgb(0 0 0 / 58%) calc(var(--sg-edge-fade-top) * 0.71),
+    rgb(0 0 0 / 82%) calc(var(--sg-edge-fade-top) * 0.85),
+    rgb(0 0 0 / 96%) calc(var(--sg-edge-fade-top) * 0.95),
     #000 var(--sg-edge-fade-top),
     #000 calc(100% - var(--sg-edge-fade-bottom)),
-    rgb(0 0 0 / 75%) calc(100% - var(--sg-edge-fade-bottom) * 0.68),
-    rgb(0 0 0 / 18%) calc(100% - var(--sg-edge-fade-bottom) * 0.28),
-    transparent
+    rgb(0 0 0 / 96%) calc(100% - var(--sg-edge-fade-bottom) * 0.95),
+    rgb(0 0 0 / 82%) calc(100% - var(--sg-edge-fade-bottom) * 0.85),
+    rgb(0 0 0 / 58%) calc(100% - var(--sg-edge-fade-bottom) * 0.71),
+    rgb(0 0 0 / 33%) calc(100% - var(--sg-edge-fade-bottom) * 0.56),
+    rgb(0 0 0 / 15%) calc(100% - var(--sg-edge-fade-bottom) * 0.4),
+    rgb(0 0 0 / 5%) calc(100% - var(--sg-edge-fade-bottom) * 0.24),
+    rgb(0 0 0 / 1%) calc(100% - var(--sg-edge-fade-bottom) * 0.1),
+    rgb(0 0 0 / 0%) 100%
   );
-}
-.sg-edge-viewport[data-content-above]::before,
-.sg-edge-viewport[data-content-below]::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset-inline: 0 8px;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  -webkit-mask-image:
-    linear-gradient(
-      var(--sg-edge-direction, to top),
-      #000,
-      rgb(0 0 0 / 84%) 24%,
-      rgb(0 0 0 / 44%) 54%,
-      rgb(0 0 0 / 9%) 81%,
-      transparent
-    ),
-    linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
-  mask-image:
-    linear-gradient(
-      var(--sg-edge-direction, to top),
-      #000,
-      rgb(0 0 0 / 84%) 24%,
-      rgb(0 0 0 / 44%) 54%,
-      rgb(0 0 0 / 9%) 81%,
-      transparent
-    ),
-    linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-.sg-edge-viewport[data-content-above]::before {
-  --sg-edge-direction: to bottom;
-  top: 0;
-  height: min(44px, 45%);
-}
-.sg-edge-viewport[data-content-below]::after {
-  bottom: 0;
-  height: min(50px, 45%);
-}
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .sg-edge-viewport:is([data-content-above], [data-content-below]) > .sg-edge-list {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .sg-edge-viewport[data-content-above]::before,
-  .sg-edge-viewport[data-content-below]::after {
-    display: none;
-  }
 }
 
 .tabular-nums {
@@ -1175,6 +1154,19 @@ a,
   border:1px solid var(--sg-hairline); border-radius:16px; box-shadow:var(--sg-content-shadow);
 }
 .rk-profile::backdrop {background:rgb(3 10 18 / 60%);}
+/* 全站统一弹窗遮罩：Portal 弹窗用 .sg-modal-backdrop，原生 dialog 的 ::backdrop 同步同一套观感 */
+.sg-modal-backdrop {
+  background: var(--sg-modal-dim);
+  backdrop-filter: blur(var(--sg-modal-blur));
+}
+.power-dialog::backdrop,
+.archmage::backdrop,
+.rk-lab::backdrop,
+.sea-lab::backdrop,
+.rk-profile::backdrop {
+  background: var(--sg-modal-dim);
+  backdrop-filter: blur(var(--sg-modal-blur));
+}
 @keyframes rk-mark-in {
   from { opacity:0; transform:translate(-50%, -4px) scale(.97); }
   to { opacity:1; transform:translate(-50%, 0) scale(1); }
@@ -1230,3 +1222,13 @@ a,
   transition: filter 160ms var(--sg-ease-out);
 }
 .sg-ad-banner:hover .sg-ad-cta { filter: brightness(1.05); }
+/* 装备图鉴名称：能一行写下就一行；需要换行时均衡分成两行，避免出现单字孤行 */
+.rk-item-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: balance;
+  word-break: break-word;
+  text-align: center;
+}

@@ -36,6 +36,7 @@ import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engi
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
+import { isAramHexQueue, isArenaQueue } from "@/data/modeLabels";
 
 const SlotRow = ({
   slot,
@@ -157,7 +158,12 @@ export const OverlayWindow = () => {
   const [selectedChampId, setSelectedChampId] = useState<number>(103);
   const [inspectSlotId, setInspectSlotId] = useState<string | null>(null);
   const [enemy, setEnemy] = useState(false);
-  const [buildMode, setBuildMode] = useState<"海斗" | "峡谷">("峡谷");
+  // 队列信息还没到之前先沿用上次确认过的模式，避免海斗里先闪一下峡谷（符文）再切回来
+  const [buildMode, setBuildMode] = useState<"海斗" | "峡谷">(() =>
+    typeof window !== "undefined" && window.localStorage.getItem("riftkit-play-mode") === "sea"
+      ? "海斗"
+      : "峡谷",
+  );
   const panel = useRef<HTMLDivElement>(null);
   const manualTabRef = useRef(false);
   const autoStageRef = useRef<string>("");
@@ -256,8 +262,10 @@ export const OverlayWindow = () => {
       try {
         const saved = JSON.parse(localStorage.getItem("riftkit-panel-v3") ?? "null");
         if (saved && [saved.w, saved.x, saved.y].every(Number.isFinite) && !(await win.isVisible())) {
+          // 旧版默认宽度偏窄（414 逻辑像素），读取旧存档时直接把宽度抬到新的舒适宽度
+          const minW = Math.round(480 * (window.devicePixelRatio || 1));
           await win.setPosition(new PhysicalPosition(saved.x, saved.y));
-          await win.setSize(new PhysicalSize(saved.w, (await win.innerSize()).height));
+          await win.setSize(new PhysicalSize(Math.max(saved.w, minW), (await win.innerSize()).height));
         }
       } catch { /* 无旧位置时使用启动默认值 */ }
       if (closed) return;
@@ -316,14 +324,17 @@ export const OverlayWindow = () => {
       setSelectedChampId(clientStatus.currentChampionId);
     }
     const q = clientStatus.currentQueueId ?? 0;
-    if (q === 2400) {
+    if (isAramHexQueue(q)) {
       setBuildMode("海斗");
       setAugMode("海克斯大乱斗");
-    } else if (q === 1700) {
+      window.localStorage.setItem("riftkit-play-mode", "sea");
+    } else if (isArenaQueue(q)) {
       setBuildMode("峡谷");
       setAugMode("斗魂竞技场");
+      window.localStorage.setItem("riftkit-play-mode", "sea");
     } else if (q > 0) {
       setBuildMode("峡谷");
+      window.localStorage.setItem("riftkit-play-mode", "rift");
     }
   }, [clientStatus.currentChampionId, clientStatus.currentQueueId]);
 
@@ -342,10 +353,10 @@ export const OverlayWindow = () => {
     const lockedChamp =
       selfSlot?.championId && selfSlot.championId > 0
         ? selfSlot.championId
-        : (queue === 450 || queue === 2400) && (clientStatus.currentChampionId ?? 0) > 0
+        : (queue === 450 || isAramHexQueue(queue)) && (clientStatus.currentChampionId ?? 0) > 0
           ? clientStatus.currentChampionId!
           : 0;
-    const isHexMode = queue === 2400 || queue === 1700;
+    const isHexMode = isAramHexQueue(queue) || isArenaQueue(queue);
 
     let stageKey: string = phase;
     let targetTab: "team" | "build" | null = null;
@@ -475,7 +486,7 @@ export const OverlayWindow = () => {
 
   const queueId = clientStatus.currentQueueId ?? 0;
   const queueKnown = queueId > 0;
-  const isHexQueue = queueId === 2400 || queueId === 1700;
+  const isHexQueue = isAramHexQueue(queueId) || isArenaQueue(queueId);
   /**
    * 海克斯直接并进攻略页：海斗 / 斗魂一定显示；排位、匹配、极地大乱斗等不显示；
    * 待机时保留海斗/斗魂切换，方便没进对局时先查。
@@ -494,7 +505,6 @@ export const OverlayWindow = () => {
   const selected = clientStatus.phase === "champ-select" && clientStatus.currentChampionId === champMeta.id && clientStatus.currentQueueId !== 1700;
   const lane = self?.championId === champMeta.id ? self.roleLabel : undefined;
   const buildPage = useMemo(() => (<>
-            <BenchSwapStrip />
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1"><ChampionPicker ariaLabel="选择当前英雄查看攻略" value={selectedChampId}
                 onChange={setSelectedChampId} className="h-8 text-[12px]" /></div>
@@ -503,10 +513,13 @@ export const OverlayWindow = () => {
                   className="shrink-0 rounded-[8px] bg-[var(--sg-blue-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--sg-blue-deep)]"
                   title="已按当前对局模式自动切换"
                 >
-                  {queueId === 2400 ? "海斗" : queueId === 1700 ? "斗魂" : "峡谷"}
+                  {isAramHexQueue(queueId) ? "海斗" : isArenaQueue(queueId) ? "斗魂" : "峡谷"}
                 </span>
               ) : (
-                <SegmentedControl value={buildMode} onChange={setBuildMode}
+                <SegmentedControl value={buildMode} onChange={(v) => {
+                    setBuildMode(v);
+                    window.localStorage.setItem("riftkit-play-mode", v === "海斗" ? "sea" : "rift");
+                  }}
                   options={[{value:"峡谷",label:"峡谷"}, {value:"海斗",label:"海斗"}]} />
               )}
             </div>
@@ -607,6 +620,9 @@ export const OverlayWindow = () => {
               ]}
             />
           </div>
+
+          {/* 选人阶段的「可用」替补席：两个页签都显示，点头像直接秒换（不等客户端冷却） */}
+          <BenchSwapStrip />
 
           {tab === "team" ? (
             inspectedSlot ? (

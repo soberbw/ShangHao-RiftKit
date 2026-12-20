@@ -1,0 +1,1967 @@
+{
+ "source": "掌上英雄联盟（掌盟）「玩法流派」投稿列表 录屏 OCR + 图标模板匹配",
+ "recordedAt": "2026-12-20 14:00（视频 ScreenRecording_12-20-2026 14-00-01_1.MP4，约 91 秒）",
+ "modeScope": "海克斯大乱斗",
+ "selection": {
+  "visiblePosts": 38,
+  "rule": "评分 ≥7.3 且有一定互动，或评分 ≥7.2 且点赞 ≥80；高赞但数据冲突的单列存档不推荐",
+  "curated": 9,
+  "validation": "用 ARAMHex 16.24（截至 12-18，国服 7 区 3843 万有效局）的英雄×海克斯胜率对比该英雄基础胜率，低样本不采信",
+  "decisions": {
+   "lucian": "adopt_trimmed",
+   "missfortune": "caution_entertainment",
+   "tf": "adopt_core",
+   "graves": "adopt_trimmed",
+   "fiora": "adopt_trimmed",
+   "ashe": "adopt_trimmed",
+   "kayn": "adopt_trimmed",
+   "tahm": "adopt_trimmed",
+   "varus": "reject_data_conflict"
+  }
+ },
+ "keyFindings": [
+  "少数“核心搭配”与统计高度吻合：卡牌-回响施放 +10.13pp、男枪-亮出你的剑 +11.95pp、剑姬-秘术冲拳 +10.09pp、女枪/寒冰-无限循环往复 +2.8~+3.3pp、塔姆-歌利亚巨人 +5.46pp。",
+  "网友投稿的“推荐清单”普遍偏长，其中常混入对本人英雄是负收益的符文（如红凯的杀戮时间到了 -4.47、女枪的大法师 -2.02、塔姆的珠光护手 -7.27）；采用时必须按英雄×海克斯条件胜率二次筛选。",
+  "高赞/高评分 ≠ 高胜率：女枪大法师流 633 赞、维鲁斯穿甲转AP 416 赞，但核心符文对该英雄是负收益，只适合作为娱乐/绝活玩法，不适合进默认推荐。",
+  "装备推荐（图标）与统计流派出装总体一致（大乱斗法系：遗失的章节→卢登/黯炎火炬/兰德里→帽子/虚空杖/中娅；AD：守护者之刃→收集者/无尽/多米尼克/饮血/死舞），可以作为“流派观点”与 ARAMHex 三件套/命运之武器统计互相印证。"
+ ],
+ "count": 9,
+ "items": [
+  {
+   "id": "lucian",
+   "title": "海斗4.0大招流卢锡安",
+   "author": "乱斗君b",
+   "champion": {
+    "title": "圣枪游侠",
+    "id": 236,
+    "name": "卢锡安",
+    "baseline": 52.48
+   },
+   "rating": 7.7,
+   "ratingCount": 1552,
+   "likes": 178,
+   "commentSample": "这样吗",
+   "postedAugments": {
+    "must": [
+     "珠光护手",
+     "大腕",
+     "易损",
+     "珠光手镯"
+    ],
+    "reco": [
+     "大力",
+     "终极不可阻挡",
+     "魔法转物理",
+     "升级：收集者",
+     "命运之武器",
+     "牙仙子",
+     "有始有终",
+     "灵魂虹吸",
+     "质变：棱彩阶",
+     "亮出你的剑",
+     "科学狂人",
+     "男爵之手"
+    ]
+   },
+   "validatedAugments": [
+    {
+     "group": "must",
+     "name": "珠光护手",
+     "games": 772919,
+     "winRate": 59.11,
+     "delta": 6.64,
+     "low": false
+    },
+    {
+     "group": "must",
+     "name": "大腕",
+     "games": 793760,
+     "winRate": 57.34,
+     "delta": 4.86,
+     "low": false
+    },
+    {
+     "group": "must",
+     "name": "易损",
+     "games": 1266632,
+     "winRate": 58.27,
+     "delta": 5.79,
+     "low": false
+    },
+    {
+     "group": "must",
+     "name": "珠光手镯",
+     "games": 1443091,
+     "winRate": 57.93,
+     "delta": 5.45,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "大力",
+     "games": 585861,
+     "winRate": 53.6,
+     "delta": 1.12,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "终极不可阻挡",
+     "games": 165587,
+     "winRate": 50.47,
+     "delta": -2.0,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "魔法转物理",
+     "games": 298696,
+     "winRate": 52.83,
+     "delta": 0.35,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "升级：收集者",
+     "games": 469695,
+     "winRate": 51.33,
+     "delta": -1.15,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "命运之武器",
+     "games": 342988,
+     "winRate": 56.71,
+     "delta": 4.23,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "牙仙子",
+     "games": 427559,
+     "winRate": 55.9,
+     "delta": 3.42,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "有始有终",
+     "games": 205357,
+     "winRate": 54.6,
+     "delta": 2.12,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "灵魂虹吸",
+     "games": 516504,
+     "winRate": 52.51,
+     "delta": 0.04,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "质变：棱彩阶",
+     "games": 396723,
+     "winRate": 51.18,
+     "delta": -1.3,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "亮出你的剑",
+     "games": 404804,
+     "winRate": 57.06,
+     "delta": 4.59,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "科学狂人",
+     "games": 134446,
+     "winRate": 56.7,
+     "delta": 4.22,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "男爵之手",
+     "games": 16761,
+     "winRate": 56.44,
+     "delta": 3.96,
+     "low": false
+    }
+   ],
+   "curation": {
+    "decision": "adopt_trimmed",
+    "note": "与统计高度一致：必选 4 个全部显著正收益（+4.9~+6.6pp），13/16 推荐为正；剔除 3 个弱负收益符文。",
+    "keepAugments": [
+     "珠光护手",
+     "大腕",
+     "易损",
+     "珠光手镯",
+     "亮出你的剑",
+     "命运之武器",
+     "科学狂人",
+     "男爵之手",
+     "牙仙子",
+     "有始有终",
+     "大力",
+     "魔法转物理",
+     "灵魂虹吸"
+    ],
+    "dropAugments": [
+     "升级：收集者",
+     "质变：棱彩阶",
+     "终极不可阻挡"
+    ]
+   },
+   "recommendedItems": [
+    {
+     "name": "守护者之刃",
+     "iconId": "3177",
+     "conf": 0.89
+    },
+    {
+     "name": "长剑",
+     "iconId": "1036",
+     "conf": 0.9
+    },
+    {
+     "name": "收集者",
+     "iconId": "6676",
+     "conf": 0.71
+    },
+    {
+     "name": "公理圆弧",
+     "iconId": "226696",
+     "conf": 0.74
+    },
+    {
+     "name": "无尽之刃",
+     "iconId": "223031",
+     "conf": 0.7
+    },
+    {
+     "name": "暴食胫甲",
+     "iconId": "3008",
+     "conf": 0.87
+    },
+    {
+     "name": "多米尼克领主的致意",
+     "iconId": "3036",
+     "conf": 0.69
+    },
+    {
+     "name": "凡性的提醒",
+     "iconId": "223033",
+     "conf": 0.78
+    },
+    {
+     "name": "猎魔人弩箭",
+     "iconId": "222512",
+     "conf": 0.67
+    },
+    {
+     "name": "饮血剑",
+     "iconId": "223072",
+     "conf": 0.8
+    },
+    {
+     "name": "无穷饥渴",
+     "iconId": "222517",
+     "conf": 0.8
+    }
+   ],
+   "itemLabels": [
+    "出门装",
+    "核心装",
+    "可选装备"
+   ],
+   "sourceFrame": "f_0002.jpg"
+  },
+  {
+   "id": "missfortune",
+   "title": "大法师无限E枪林弹雨女枪",
+   "author": "乱斗松鼠",
+   "champion": {
+    "title": "赏金猎人",
+    "id": 21,
+    "name": "厄运小姐",
+    "baseline": 50.53
+   },
+   "rating": 7.5,
+   "ratingCount": 2261,
+   "likes": 633,
+   "commentSample": "无限e定制爽局",
+   "postedAugments": {
+    "must": [
+     "大法师",
+     "无限循环往复",
+     "尤里卡",
+     "纯粹主义者 - 术师"
+    ],
+    "reco": [
+     "冰寒",
+     "别停止引导",
+     "终极不可阻挡",
+     "面包和果酱",
+     "有始有终",
+     "狙神飞星",
+     "超负荷",
+     "炼狱导管",
+     "珠光护手",
+     "沃格勒特的巫师帽"
+    ]
+   },
+   "validatedAugments": [
+    {
+     "group": "must",
+     "name": "大法师",
+     "games": 671217,
+     "winRate": 48.51,
+     "delta": -2.02,
+     "low": false
+    },
+    {
+     "group": "must",
+     "name": "无限循环往复",
+     "games": 340104,
+     "winRate": 53.36,
+     "delta": 2.83,
+     "low": false
+    },
+    {
+     "group": "must",
+     "name": "尤里卡",
+     "games": 326690,
+     "winRate": 51.78,
+     "delta": 1.24,
+     "low": false
+    },
+    {
+     "group": "must",
+     "name": "纯粹主义者 - 术师",
+     "games": 535511,
+     "winRate": 50.8,
+     "delta": 0.27,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "冰寒",
+     "games": 231518,
+     "winRate": 48.46,
+     "delta": -2.07,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "别停止引导",
+     "games": 26563,
+     "winRate": 46.54,
+     "delta": -3.99,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "终极不可阻挡",
+     "games": 106145,
+     "winRate": 46.08,
+     "delta": -4.46,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "面包和果酱",
+     "games": 32860,
+     "winRate": 45.9,
+     "delta": -4.63,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "有始有终",
+     "games": 204981,
+     "winRate": 51.92,
+     "delta": 1.39,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "狙神飞星",
+     "games": 349383,
+     "winRate": 52.55,
+     "delta": 2.02,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "超负荷",
+     "games": 40186,
+     "winRate": 42.76,
+     "delta": -7.78,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "炼狱导管",
+     "games": 241733,
+     "winRate": 50.26,
+     "delta": -0.27,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "珠光护手",
+     "games": 482626,
+     "winRate": 48.26,
+     "delta": -2.28,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "沃格勒特的巫师帽",
+     "games": 83147,
+     "winRate": 51.66,
+     "delta": 1.13,
+     "low": false
+    }
+   ],
+   "curation": {
+    "decision": "caution_entertainment",
+    "note": "人气很高但核心“大法师流”与统计不符：大法师 -2.02、超负荷 -7.78、面包和果酱 -4.63、终极不可阻挡 -4.46、冰寒 -2.07；仅无限循环往复 +2.83、狙神飞星 +2.02、有始有终 +1.39、尤里卡 +1.24、巫师帽 +1.13 为正。不进默认推荐，可当娱乐/绝活玩法，只保留正收益海克斯。",
+    "keepAugments": [
+     "无限循环往复",
+     "狙神飞星",
+     "有始有终",
+     "尤里卡",
+     "沃格勒特的巫师帽",
+     "纯粹主义者 - 术师"
+    ],
+    "dropAugments": [
+     "大法师",
+     "冰寒",
+     "珠光护手",
+     "别停止引导",
+     "终极不可阻挡",
+     "面包和果酱",
+     "超负荷",
+     "炼狱导管"
+    ]
+   },
+   "recommendedItems": [
+    {
+     "name": "遗失的章节",
+     "iconId": "3802",
+     "conf": 0.76
+    },
+    {
+     "name": "黯炎火炬",
+     "iconId": "222503",
+     "conf": 0.68
+    },
+    {
+     "name": "兰德里的苦楚",
+     "iconId": "226653",
+     "conf": 0.61
+    },
+    {
+     "name": "莫雷洛秘典",
+     "iconId": "223165",
+     "conf": 0.51
+    },
+    {
+     "name": "明朗之靴",
+     "iconId": "223158",
+     "conf": 0.67
+    },
+    {
+     "name": "虚空之杖",
+     "iconId": "3135",
+     "conf": 0.88
+    },
+    {
+     "name": "灭世者的死亡之帽",
+     "iconId": "223089",
+     "conf": 0.78
+    },
+    {
+     "name": "纳什之牙",
+     "iconId": "3115",
+     "conf": 0.9
+    },
+    {
+     "name": "巫妖之祸",
+     "iconId": "223100",
+     "conf": 0.94
+    }
+   ],
+   "itemLabels": [
+    "出门装",
+    "核心装",
+    "伤害流"
+   ],
+   "sourceFrame": "f_0006.jpg"
+  },
+  {
+   "id": "tf",
+   "title": "回响施放影分身双卢登卡牌",
+   "author": "安逸天晴",
+   "champion": {
+    "title": "卡牌大师",
+    "id": 4,
+    "name": "崔斯特",
+    "baseline": 56.64
+   },
+   "rating": 7.5,
+   "ratingCount": 586,
+   "likes": 103,
+   "commentSample": "狙神飞星+老练狙神+尤里卡+大法师，…",
+   "postedAugments": {
+    "must": [
+     "回响施放"
+    ],
+    "reco": [
+     "巫师式思考",
+     "家园卫士",
+     "叠角龙",
+     "大师铸就",
+     "循环往复",
+     "超凡邪恶",
+     "狙神飞星",
+     "术士果汁盒",
+     "尤里卡",
+     "无限循环往复",
+     "大法师"
+    ]
+   },
+   "validatedAugments": [
+    {
+     "group": "must",
+     "name": "回响施放",
+     "games": 733596,
+     "winRate": 66.78,
+     "delta": 10.13,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "巫师式思考",
+     "games": 292808,
+     "winRate": 55.56,
+     "delta": -1.09,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "家园卫士",
+     "games": 413246,
+     "winRate": 59.09,
+     "delta": 2.45,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "叠角龙",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    },
+    {
+     "group": "reco",
+     "name": "大师铸就",
+     "games": 147648,
+     "winRate": 55.79,
+     "delta": -0.86,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "循环往复",
+     "games": 386426,
+     "winRate": 55.29,
+     "delta": -1.36,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "超凡邪恶",
+     "games": 321182,
+     "winRate": 56.38,
+     "delta": -0.26,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "狙神飞星",
+     "games": 289874,
+     "winRate": 55.59,
+     "delta": -1.06,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "术士果汁盒",
+     "games": 317244,
+     "winRate": 57.7,
+     "delta": 1.05,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "尤里卡",
+     "games": 529036,
+     "winRate": 56.79,
+     "delta": 0.15,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "无限循环往复",
+     "games": 250074,
+     "winRate": 57.29,
+     "delta": 0.64,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "大法师",
+     "games": 193405,
+     "winRate": 50.21,
+     "delta": -6.43,
+     "low": false
+    }
+   ],
+   "curation": {
+    "decision": "adopt_core",
+    "note": "核心“回响施放”对卡牌是断档级加成（+10.13pp，66.78% 胜率）；家园卫士 +2.45、术士果汁盒 +1.05、无限循环往复 +0.64、尤里卡 +0.15 为正；剔除大法师（-6.43）等负收益及无样本项。",
+    "keepAugments": [
+     "回响施放",
+     "家园卫士",
+     "术士果汁盒",
+     "无限循环往复",
+     "尤里卡"
+    ],
+    "dropAugments": [
+     "大法师",
+     "循环往复",
+     "巫师式思考",
+     "狙神飞星",
+     "大师铸就",
+     "超凡邪恶",
+     "叠角龙"
+    ]
+   },
+   "recommendedItems": [
+    {
+     "name": "遗失的章节",
+     "iconId": "3802",
+     "conf": 0.76
+    },
+    {
+     "name": "卢登的回声",
+     "iconId": "226655",
+     "conf": 0.78
+    },
+    {
+     "name": "影焰",
+     "iconId": "224645",
+     "conf": 0.71
+    },
+    {
+     "name": "灭世者的死亡之帽",
+     "iconId": "3089",
+     "conf": 0.76
+    },
+    {
+     "name": "明朗之靴",
+     "iconId": "223158",
+     "conf": 0.67
+    },
+    {
+     "name": "虚空之杖",
+     "iconId": "223135",
+     "conf": 0.87
+    },
+    {
+     "name": "风暴狂涌",
+     "iconId": "224646",
+     "conf": 0.77
+    },
+    {
+     "name": "兰德里的折磨",
+     "iconId": "6653",
+     "conf": 0.66
+    },
+    {
+     "name": "莫雷洛秘典",
+     "iconId": "3165",
+     "conf": 0.61
+    }
+   ],
+   "itemLabels": [
+    "出门装",
+    "核心装",
+    "输出最大化",
+    "打坦克"
+   ],
+   "sourceFrame": "f_0014.jpg"
+  },
+  {
+   "id": "graves",
+   "title": "SSS级亮剑一枪秒杀流男枪",
+   "author": "安逸天晴",
+   "champion": {
+    "title": "法外狂徒",
+    "id": 104,
+    "name": "格雷福斯",
+    "baseline": 51.12
+   },
+   "rating": 7.5,
+   "ratingCount": 480,
+   "likes": 122,
+   "commentSample": "穿上草鞋，飞一般的感觉",
+   "postedAugments": {
+    "must": [],
+    "reco": [
+     "升级：收集者",
+     "会心防御",
+     "大力",
+     "万用瞄准镜",
+     "升级：无尽之刃",
+     "双发快射",
+     "灵魂虹吸",
+     "亮出你的剑",
+     "回归基本功"
+    ]
+   },
+   "validatedAugments": [
+    {
+     "group": "reco",
+     "name": "升级：收集者",
+     "games": 515849,
+     "winRate": 50.23,
+     "delta": -0.9,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "会心防御",
+     "games": 389949,
+     "winRate": 52.47,
+     "delta": 1.35,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "大力",
+     "games": 682294,
+     "winRate": 53.34,
+     "delta": 2.22,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "万用瞄准镜",
+     "games": 149177,
+     "winRate": 50.7,
+     "delta": -0.42,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "升级：无尽之刃",
+     "games": 855080,
+     "winRate": 49.03,
+     "delta": -2.09,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "双发快射",
+     "games": 115749,
+     "winRate": 45.32,
+     "delta": -5.8,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "灵魂虹吸",
+     "games": 768401,
+     "winRate": 51.88,
+     "delta": 0.76,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "亮出你的剑",
+     "games": 813218,
+     "winRate": 63.07,
+     "delta": 11.95,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "回归基本功",
+     "games": 117564,
+     "winRate": 57.17,
+     "delta": 6.04,
+     "low": false
+    }
+   ],
+   "curation": {
+    "decision": "adopt_trimmed",
+    "note": "亮出你的剑 +11.95pp、回归基本功 +6.04pp、大力 +2.22、会心防御 +1.35、灵魂虹吸 +0.76 均正；双发快射 -5.8、升级无尽 -2.09 偏高估，剔除。",
+    "keepAugments": [
+     "亮出你的剑",
+     "回归基本功",
+     "大力",
+     "会心防御",
+     "灵魂虹吸"
+    ],
+    "dropAugments": [
+     "双发快射",
+     "升级：无尽之刃",
+     "升级：收集者",
+     "万用瞄准镜"
+    ]
+   },
+   "recommendedItems": [
+    {
+     "name": "锯齿短匕",
+     "iconId": "3134",
+     "conf": 0.88
+    },
+    {
+     "name": "收集者",
+     "iconId": "226676",
+     "conf": 0.81
+    },
+    {
+     "name": "无尽之刃",
+     "iconId": "223031",
+     "conf": 0.67
+    },
+    {
+     "name": "多米尼克领主的致意",
+     "iconId": "3036",
+     "conf": 0.56
+    },
+    {
+     "name": "水银之靴",
+     "iconId": "3111",
+     "conf": 0.65
+    },
+    {
+     "name": "饮血剑",
+     "iconId": "223072",
+     "conf": 0.82
+    },
+    {
+     "name": "死亡之舞",
+     "iconId": "6333",
+     "conf": 0.84
+    },
+    {
+     "name": "不朽盾弓",
+     "iconId": "226673",
+     "conf": 0.79
+    },
+    {
+     "name": "狂妄",
+     "iconId": "126697",
+     "conf": 0.79
+    }
+   ],
+   "itemLabels": [
+    "出门装",
+    "核心装",
+    "攻守兼备",
+    "叠叠乐"
+   ],
+   "sourceFrame": "f_0016.jpg"
+  },
+  {
+   "id": "fiora",
+   "title": "放弃三项，QQ剑姬才是最适合海斗的玩法",
+   "author": "炭烧鱼",
+   "champion": {
+    "title": "无双剑姬",
+    "id": 114,
+    "name": "菲奥娜",
+    "baseline": 56.18
+   },
+   "rating": 7.3,
+   "ratingCount": 1129,
+   "likes": 199,
+   "commentSample": "不出九头蛇吗",
+   "postedAugments": {
+    "must": [],
+    "reco": [
+     "大力",
+     "暗影疾奔",
+     "逃跑计划",
+     "纯粹主义者 - 术师",
+     "罪恶快感",
+     "循环往复",
+     "急速之追求",
+     "全凭身法",
+     "秘术冲拳",
+     "无限循环往复"
+    ]
+   },
+   "validatedAugments": [
+    {
+     "group": "reco",
+     "name": "大力",
+     "games": 233498,
+     "winRate": 60.34,
+     "delta": 4.16,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "暗影疾奔",
+     "games": 267655,
+     "winRate": 58.55,
+     "delta": 2.37,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "逃跑计划",
+     "games": 120990,
+     "winRate": 59.18,
+     "delta": 3.01,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "纯粹主义者 - 术师",
+     "games": 71779,
+     "winRate": 52.58,
+     "delta": -3.6,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "罪恶快感",
+     "games": 62505,
+     "winRate": 54.14,
+     "delta": -2.04,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "循环往复",
+     "games": 219819,
+     "winRate": 54.93,
+     "delta": -1.24,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "急速之追求",
+     "games": 227620,
+     "winRate": 54.64,
+     "delta": -1.54,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "全凭身法",
+     "games": 293292,
+     "winRate": 54.15,
+     "delta": -2.03,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "秘术冲拳",
+     "games": 445168,
+     "winRate": 66.27,
+     "delta": 10.09,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "无限循环往复",
+     "games": 91033,
+     "winRate": 55.68,
+     "delta": -0.49,
+     "low": false
+    }
+   ],
+   "curation": {
+    "decision": "adopt_trimmed",
+    "note": "秘术冲拳 +10.09pp、大力 +4.16、逃跑计划 +3.01、暗影疾奔 +2.37 正收益明显；后 6 个推荐（全凭身法/急速之追求/罪恶快感/纯粹主义者-术师等）在剑姬身上为负，剔除。",
+    "keepAugments": [
+     "秘术冲拳",
+     "大力",
+     "逃跑计划",
+     "暗影疾奔"
+    ],
+    "dropAugments": [
+     "纯粹主义者 - 术师",
+     "罪恶快感",
+     "全凭身法",
+     "急速之追求",
+     "循环往复",
+     "无限循环往复"
+    ]
+   },
+   "recommendedItems": [
+    {
+     "name": "长剑",
+     "iconId": "1036",
+     "conf": 0.89
+    },
+    {
+     "name": "守护者之刃",
+     "iconId": "3177",
+     "conf": 0.87
+    },
+    {
+     "name": "无穷饥渴",
+     "iconId": "222517",
+     "conf": 0.73
+    },
+    {
+     "name": "死亡之舞",
+     "iconId": "6333",
+     "conf": 0.88
+    },
+    {
+     "name": "朔极之矛",
+     "iconId": "223161",
+     "conf": 0.87
+    },
+    {
+     "name": "水银之靴",
+     "iconId": "3111",
+     "conf": 0.65
+    },
+    {
+     "name": "玛莫提乌斯之噬",
+     "iconId": "3156",
+     "conf": 0.73
+    },
+    {
+     "name": "兰顿之兆",
+     "iconId": "3143",
+     "conf": 0.61
+    }
+   ],
+   "itemLabels": [
+    "出门装",
+    "核心装",
+    "防装看情况"
+   ],
+   "sourceFrame": "f_0028.jpg"
+  },
+  {
+   "id": "ashe",
+   "title": "大招流寒冰！大招点名点谁谁死",
+   "author": "炭烧鱼",
+   "champion": {
+    "title": "寒冰射手",
+    "id": 22,
+    "name": "艾希",
+    "baseline": 43.98
+   },
+   "rating": 7.2,
+   "ratingCount": 2781,
+   "likes": 1281,
+   "commentSample": "人才",
+   "postedAugments": {
+    "must": [],
+    "reco": [
+     "纯粹主义者 - 术师",
+     "物理转魔法",
+     "循环往复",
+     "缩小引擎",
+     "狙神飞星",
+     "无限循环往复",
+     "尤里卡",
+     "多重射击",
+     "终极刷新"
+    ]
+   },
+   "validatedAugments": [
+    {
+     "group": "reco",
+     "name": "纯粹主义者 - 术师",
+     "games": 433195,
+     "winRate": 48.5,
+     "delta": 4.52,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "物理转魔法",
+     "games": 201584,
+     "winRate": 41.31,
+     "delta": -2.68,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "循环往复",
+     "games": 850550,
+     "winRate": 43.68,
+     "delta": -0.3,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "缩小引擎",
+     "games": 1009353,
+     "winRate": 44.69,
+     "delta": 0.7,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "狙神飞星",
+     "games": 225234,
+     "winRate": 48.27,
+     "delta": 4.29,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "无限循环往复",
+     "games": 220103,
+     "winRate": 47.25,
+     "delta": 3.26,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "尤里卡",
+     "games": 430071,
+     "winRate": 45.88,
+     "delta": 1.9,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "多重射击",
+     "games": 167181,
+     "winRate": 40.7,
+     "delta": -3.28,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "终极刷新",
+     "games": 340689,
+     "winRate": 41.77,
+     "delta": -2.22,
+     "low": false
+    }
+   ],
+   "curation": {
+    "decision": "adopt_trimmed",
+    "note": "寒冰基础胜率仅 43.98%，但纯粹主义者-术师 +4.52、狙神飞星 +4.29、无限循环往复 +3.26、尤里卡 +1.9、缩小引擎 +0.7 确实正收益；物理转魔法 -2.68、多重射击 -3.28、终极刷新 -2.22 与统计冲突，剔除。",
+    "keepAugments": [
+     "纯粹主义者 - 术师",
+     "狙神飞星",
+     "无限循环往复",
+     "尤里卡",
+     "缩小引擎"
+    ],
+    "dropAugments": [
+     "多重射击",
+     "物理转魔法",
+     "终极刷新",
+     "循环往复"
+    ]
+   },
+   "recommendedItems": [
+    {
+     "name": "守护者之刃",
+     "iconId": "3177",
+     "conf": 0.88
+    },
+    {
+     "name": "荧尘",
+     "iconId": "2022",
+     "conf": 0.8
+    },
+    {
+     "name": "帝国指令",
+     "iconId": "224005",
+     "conf": 0.71
+    },
+    {
+     "name": "残疫",
+     "iconId": "223118",
+     "conf": 0.76
+    },
+    {
+     "name": "公理圆弧",
+     "iconId": "6696",
+     "conf": 0.7
+    },
+    {
+     "name": "暴食胫甲",
+     "iconId": "3008",
+     "conf": 0.85
+    },
+    {
+     "name": "蜕生",
+     "iconId": "223137",
+     "conf": 0.85
+    },
+    {
+     "name": "影焰",
+     "iconId": "224645",
+     "conf": 0.72
+    },
+    {
+     "name": "灭世者的死亡之帽",
+     "iconId": "223089",
+     "conf": 0.77
+    },
+    {
+     "name": "视界专注",
+     "iconId": "4628",
+     "conf": 0.68
+    },
+    {
+     "name": "海克斯注力刚壁",
+     "iconId": "3073",
+     "conf": 0.71
+    },
+    {
+     "name": "巫妖之祸",
+     "iconId": "223100",
+     "conf": 0.93
+    },
+    {
+     "name": "纳什之牙",
+     "iconId": "223115",
+     "conf": 0.89
+    }
+   ],
+   "itemLabels": [
+    "出门装",
+    "核心装",
+    "大招魔法伤害很高",
+    "纯CD出这套",
+    "有纯粹主义者出这套"
+   ],
+   "sourceFrame": "f_0036.jpg"
+  },
+  {
+   "id": "kayn",
+   "title": "S级珠光无尽大穿红凯",
+   "author": "安逸天晴",
+   "champion": {
+    "title": "影流之镰",
+    "id": 141,
+    "name": "凯隐",
+    "baseline": 52.64
+   },
+   "rating": 7.2,
+   "ratingCount": 402,
+   "likes": 140,
+   "commentSample": "红凯出门做小反甲成型快",
+   "postedAugments": {
+    "must": [
+     "杀戮时间到了",
+     "终极不可阻挡"
+    ],
+    "reco": [
+     "渴血",
+     "暗影疾奔",
+     "大力",
+     "炼狱龙魂",
+     "魔法转物理",
+     "牙仙子",
+     "急速之追求",
+     "全凭身法",
+     "珠光护手",
+     "巨人杀手",
+     "飞升仪式",
+     "升级：中娅",
+     "超凡邪恶",
+     "闪现向前",
+     "沃格勒特的巫师帽"
+    ]
+   },
+   "validatedAugments": [
+    {
+     "group": "must",
+     "name": "杀戮时间到了",
+     "games": 48411,
+     "winRate": 48.17,
+     "delta": -4.47,
+     "low": false
+    },
+    {
+     "group": "must",
+     "name": "终极不可阻挡",
+     "games": 12937,
+     "winRate": 47.99,
+     "delta": -4.66,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "渴血",
+     "games": 250131,
+     "winRate": 52.05,
+     "delta": -0.6,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "暗影疾奔",
+     "games": 192144,
+     "winRate": 56.04,
+     "delta": 3.4,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "大力",
+     "games": 320260,
+     "winRate": 56.46,
+     "delta": 3.81,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "炼狱龙魂",
+     "games": 20574,
+     "winRate": 50.72,
+     "delta": -1.92,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "魔法转物理",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    },
+    {
+     "group": "reco",
+     "name": "牙仙子",
+     "games": 389591,
+     "winRate": 57.67,
+     "delta": 5.03,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "急速之追求",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    },
+    {
+     "group": "reco",
+     "name": "全凭身法",
+     "games": 414110,
+     "winRate": 54.97,
+     "delta": 2.33,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "珠光护手",
+     "games": 329986,
+     "winRate": 53.56,
+     "delta": 0.91,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "巨人杀手",
+     "games": 70808,
+     "winRate": 57.7,
+     "delta": 5.06,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "飞升仪式",
+     "games": 88429,
+     "winRate": 49.66,
+     "delta": -2.98,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "升级：中娅",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    },
+    {
+     "group": "reco",
+     "name": "超凡邪恶",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    },
+    {
+     "group": "reco",
+     "name": "闪现向前",
+     "games": 89957,
+     "winRate": 51.34,
+     "delta": -1.31,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "沃格勒特的巫师帽",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    }
+   ],
+   "curation": {
+    "decision": "adopt_trimmed",
+    "note": "作者标为必选的杀戮时间到了 -4.47、终极不可阻挡 -4.66 与统计相反；真正正收益是巨人杀手 +5.06、牙仙子 +5.03、大力 +3.81、暗影疾奔 +3.4、全凭身法 +2.33、珠光护手 +0.91；按统计重排推荐。",
+    "keepAugments": [
+     "巨人杀手",
+     "牙仙子",
+     "大力",
+     "暗影疾奔",
+     "全凭身法",
+     "珠光护手"
+    ],
+    "dropAugments": [
+     "杀戮时间到了",
+     "终极不可阻挡",
+     "飞升仪式",
+     "炼狱龙魂",
+     "闪现向前",
+     "渴血",
+     "魔法转物理",
+     "急速之追求",
+     "升级：中娅",
+     "超凡邪恶",
+     "沃格勒特的巫师帽"
+    ]
+   },
+   "recommendedItems": [
+    {
+     "name": "锯齿短匕",
+     "iconId": "3134",
+     "conf": 0.87
+    },
+    {
+     "name": "狂妄",
+     "iconId": "126697",
+     "conf": 0.78
+    },
+    {
+     "name": "收集者",
+     "iconId": "6676",
+     "conf": 0.78
+    },
+    {
+     "name": "公理圆弧",
+     "iconId": "226696",
+     "conf": 0.64
+    },
+    {
+     "name": "明朗之靴",
+     "iconId": "223158",
+     "conf": 0.67
+    },
+    {
+     "name": "无尽之刃",
+     "iconId": "223031",
+     "conf": 0.72
+    },
+    {
+     "name": "多米尼克领主的致意",
+     "iconId": "3036",
+     "conf": 0.63
+    },
+    {
+     "name": "无穷饥渴",
+     "iconId": "2517",
+     "conf": 0.75
+    },
+    {
+     "name": "朔极之矛",
+     "iconId": "223161",
+     "conf": 0.86
+    }
+   ],
+   "itemLabels": [
+    "出门装",
+    "核心装",
+    "输出"
+   ],
+   "sourceFrame": "f_0054.jpg"
+  },
+  {
+   "id": "tahm",
+   "title": "歌莉娅巨人巨舌鞭打塔姆",
+   "author": "海斗教主张无忌",
+   "champion": {
+    "title": "河流之王",
+    "id": 223,
+    "name": "塔姆",
+    "baseline": 55.27
+   },
+   "rating": 7.2,
+   "ratingCount": 601,
+   "likes": 86,
+   "commentSample": "",
+   "postedAugments": {
+    "must": [
+     "歌利亚巨人",
+     "虚幻武器"
+    ],
+    "reco": [
+     "物理转魔法",
+     "海洋龙魂",
+     "巫师式思考",
+     "大师铸就",
+     "纯粹主义者 - 术师",
+     "面包和黄油",
+     "有始有终",
+     "魔法飞弹",
+     "钢化你心",
+     "老练狙神",
+     "回归基本功",
+     "尤里卡",
+     "珠光护手",
+     "科学狂人",
+     "沃格勒特的巫师帽"
+    ]
+   },
+   "validatedAugments": [
+    {
+     "group": "must",
+     "name": "歌利亚巨人",
+     "games": 1043886,
+     "winRate": 60.73,
+     "delta": 5.46,
+     "low": false
+    },
+    {
+     "group": "must",
+     "name": "虚幻武器",
+     "games": 849277,
+     "winRate": 59.65,
+     "delta": 4.38,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "物理转魔法",
+     "games": 322603,
+     "winRate": 55.59,
+     "delta": 0.31,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "海洋龙魂",
+     "games": 82147,
+     "winRate": 54.59,
+     "delta": -0.68,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "巫师式思考",
+     "games": 121249,
+     "winRate": 54.22,
+     "delta": -1.05,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "大师铸就",
+     "games": 137041,
+     "winRate": 53.53,
+     "delta": -1.74,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "纯粹主义者 - 术师",
+     "games": 114423,
+     "winRate": 49.35,
+     "delta": -5.92,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "面包和黄油",
+     "games": 268481,
+     "winRate": 53.94,
+     "delta": -1.33,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "有始有终",
+     "games": 57125,
+     "winRate": 52.98,
+     "delta": -2.29,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "魔法飞弹",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    },
+    {
+     "group": "reco",
+     "name": "钢化你心",
+     "games": 631984,
+     "winRate": 60.98,
+     "delta": 5.71,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "老练狙神",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    },
+    {
+     "group": "reco",
+     "name": "回归基本功",
+     "games": 470455,
+     "winRate": 59.63,
+     "delta": 4.36,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "尤里卡",
+     "games": 146064,
+     "winRate": 51.16,
+     "delta": -4.11,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "珠光护手",
+     "games": 164624,
+     "winRate": 48.0,
+     "delta": -7.27,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "科学狂人",
+     "games": 571001,
+     "winRate": 55.89,
+     "delta": 0.61,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "沃格勒特的巫师帽",
+     "games": 72247,
+     "winRate": 46.99,
+     "delta": -8.28,
+     "low": false
+    }
+   ],
+   "curation": {
+    "decision": "adopt_trimmed",
+    "note": "必选歌利亚巨人 +5.46、虚幻武器 +4.38 成立；钢化你心 +5.71、回归基本功 +4.36、科学狂人 +0.61、物理转魔法 +0.31 也正；作者多推的巫师帽 -8.28、珠光护手 -7.27、纯粹主义者-术师 -5.92 等与塔姆相性差，剔除。",
+    "keepAugments": [
+     "歌利亚巨人",
+     "虚幻武器",
+     "钢化你心",
+     "回归基本功",
+     "科学狂人",
+     "物理转魔法"
+    ],
+    "dropAugments": [
+     "沃格勒特的巫师帽",
+     "珠光护手",
+     "纯粹主义者 - 术师",
+     "尤里卡",
+     "有始有终",
+     "大师铸就",
+     "面包和黄油",
+     "巫师式思考",
+     "海洋龙魂",
+     "魔法飞弹",
+     "老练狙神"
+    ]
+   },
+   "recommendedItems": [
+    {
+     "name": "爆裂魔杖",
+     "iconId": "221026",
+     "conf": 0.9
+    },
+    {
+     "name": "红水晶",
+     "iconId": "1028",
+     "conf": 0.78
+    },
+    {
+     "name": "黄昏与黎明",
+     "iconId": "2510",
+     "conf": 0.85
+    },
+    {
+     "name": "心之钢",
+     "iconId": "223084",
+     "conf": 0.85
+    },
+    {
+     "name": "影焰",
+     "iconId": "224645",
+     "conf": 0.7
+    },
+    {
+     "name": "法师之靴",
+     "iconId": "3020",
+     "conf": 0.77
+    },
+    {
+     "name": "虚空之杖",
+     "iconId": "3135",
+     "conf": 0.87
+    },
+    {
+     "name": "灭世者的死亡之帽",
+     "iconId": "223089",
+     "conf": 0.81
+    },
+    {
+     "name": "视界专注",
+     "iconId": "224628",
+     "conf": 0.61
+    },
+    {
+     "name": "裂隙制造者",
+     "iconId": "4633",
+     "conf": 0.82
+    }
+   ],
+   "itemLabels": [
+    "出门装",
+    "核心装",
+    "看情况选择"
+   ],
+   "sourceFrame": "f_0043.jpg"
+  },
+  {
+   "id": "varus",
+   "title": "【炭烧鱼】穿甲转AP，可能是维鲁斯最好的",
+   "author": "炭烧鱼",
+   "champion": {
+    "title": "惩戒之箭",
+    "id": 110,
+    "name": "韦鲁斯",
+    "baseline": 47.78
+   },
+   "rating": 7.1,
+   "ratingCount": 1202,
+   "likes": 416,
+   "commentSample": "拉完了",
+   "postedAugments": {
+    "must": [],
+    "reco": [
+     "物理转魔法",
+     "大师铸就",
+     "升级：中娅",
+     "有始有终",
+     "循环往复",
+     "牙仙子",
+     "虚幻武器",
+     "尤里卡",
+     "物法皆修",
+     "沃格勒特的巫师帽",
+     "回响施放"
+    ]
+   },
+   "validatedAugments": [
+    {
+     "group": "reco",
+     "name": "物理转魔法",
+     "games": 148110,
+     "winRate": 44.45,
+     "delta": -3.33,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "大师铸就",
+     "games": 111372,
+     "winRate": 47.01,
+     "delta": -0.77,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "升级：中娅",
+     "games": 42074,
+     "winRate": 46.35,
+     "delta": -1.43,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "有始有终",
+     "games": 206188,
+     "winRate": 48.95,
+     "delta": 1.17,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "循环往复",
+     "games": 309931,
+     "winRate": 45.7,
+     "delta": -2.08,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "牙仙子",
+     "games": 343101,
+     "winRate": 48.83,
+     "delta": 1.06,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "虚幻武器",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    },
+    {
+     "group": "reco",
+     "name": "尤里卡",
+     "games": 166352,
+     "winRate": 44.21,
+     "delta": -3.57,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "物法皆修",
+     "games": 176794,
+     "winRate": 45.85,
+     "delta": -1.93,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "沃格勒特的巫师帽",
+     "games": 82278,
+     "winRate": 46.79,
+     "delta": -0.98,
+     "low": false
+    },
+    {
+     "group": "reco",
+     "name": "回响施放",
+     "games": 0,
+     "winRate": null,
+     "delta": null,
+     "low": true
+    }
+   ],
+   "curation": {
+    "decision": "reject_data_conflict",
+    "note": "高赞但评分只有 7.1，且核心“穿甲转AP”在维鲁斯身上统计不支持：物理转魔法 -3.33、尤里卡 -3.57、循环往复 -2.08、物法皆修 -1.93、升级：中娅 -1.43；仅牙仙子 +1.06、有始有终 +1.17 微正。不纳入推荐，仅留档为娱乐思路。",
+    "keepAugments": [
+     "有始有终",
+     "牙仙子"
+    ],
+    "dropAugments": [
+     "物理转魔法",
+     "尤里卡",
+     "循环往复",
+     "物法皆修",
+     "升级：中娅",
+     "大师铸就",
+     "沃格勒特的巫师帽",
+     "回响施放",
+     "虚幻武器"
+    ]
+   },
+   "recommendedItems": [
+    {
+     "name": "守护者之刃",
+     "iconId": "3177",
+     "conf": 0.88
+    },
+    {
+     "name": "长剑",
+     "iconId": "1036",
+     "conf": 0.9
+    },
+    {
+     "name": "电震涡流剑",
+     "iconId": "226699",
+     "conf": 0.84
+    },
+    {
+     "name": "斯塔缇克电刃",
+     "iconId": "3087",
+     "conf": 0.89
+    },
+    {
+     "name": "影焰",
+     "iconId": "224645",
+     "conf": 0.72
+    },
+    {
+     "name": "暴食胫甲",
+     "iconId": "3008",
+     "conf": 0.87
+    },
+    {
+     "name": "虚空之杖",
+     "iconId": "3135",
+     "conf": 0.88
+    },
+    {
+     "name": "灭世者的死亡之帽",
+     "iconId": "223089",
+     "conf": 0.83
+    },
+    {
+     "name": "中娅沙漏",
+     "iconId": "3157",
+     "conf": 0.73
+    }
+   ],
+   "itemLabels": [
+    "出门装",
+    "核心装",
+    "缺CD可以出蜕生"
+   ],
+   "sourceFrame": "f_0074.jpg"
+  }
+ ]
+}

@@ -24,6 +24,7 @@ const SHELL_MODES = new Set([
   "augment-overlay",
   "tactics-overlay",
   "build-overlay",
+  "cooldown-overlay",
 ]);
 if (modeParam && SHELL_MODES.has(modeParam)) {
   window.addEventListener(
@@ -62,6 +63,8 @@ if (isOverlayMode) {
   document.documentElement.setAttribute("data-shell", "tactics-overlay");
 } else if (modeParam === "build-overlay") {
   document.documentElement.setAttribute("data-shell", "build-overlay");
+} else if (modeParam === "cooldown-overlay") {
+  document.documentElement.setAttribute("data-shell", "cooldown-overlay");
 }
 
 // 仅开发环境：?demoLobby=1 注入一局假数据（主界面与悬浮窗共用）
@@ -151,6 +154,14 @@ async function bootstrap() {
     const { BuildFollowOverlay } = await import("@/pages/BuildFollowOverlay");
     clearBootSplash();
     ReactDOM.createRoot(document.getElementById("root")!).render(<BuildFollowOverlay demo={panelDemo} />);
+    return;
+  }
+
+  // 局内顶部敌方召唤师技能计时条：点击图标开始倒计时（F9 开关）
+  if (modeParam === "cooldown-overlay") {
+    const { CooldownOverlay } = await import("@/pages/CooldownOverlay");
+    clearBootSplash();
+    ReactDOM.createRoot(document.getElementById("root")!).render(<CooldownOverlay demo={panelDemo} />);
     return;
   }
 

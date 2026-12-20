@@ -109,5 +109,8 @@ describe("单局战绩标注与 KDA 高亮", () => {
     expect(kdaTone(base({ kills: 5, deaths: 2, assists: 7 }))).toBe("good");
     expect(kdaToneClass(base({ kills: 25, deaths: 5, assists: 5 }))).toBe("");
     expect(kdaToneClass(base({ kills: 1, deaths: 0, assists: 2 }))).toBe("");
+    // 击杀多但阵亡也多：不变色，但悬停能看到字色规则，知道为什么没标
+    expect(kdaTone(base({ kills: 18, deaths: 9, assists: 19 }))).toBe("normal");
+    expect(kdaToneHint(base({ kills: 18, deaths: 9, assists: 19 }))).toContain("KDA 字色");
   });
 });

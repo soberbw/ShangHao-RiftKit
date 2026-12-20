@@ -194,7 +194,7 @@ export const ItemIcon = ({
   className,
 }: {
   itemRef: number | string;
-  size?: "2xs" | "xs" | "sm" | "md" | "lg";
+  size?: "2xs" | "xs" | "sm" | "md" | "lg" | "xl";
   className?: string;
 }) => {
   const dimMap = {
@@ -203,6 +203,7 @@ export const ItemIcon = ({
     sm: "h-6 w-6 rounded-[6px]",
     md: "h-8 w-8 rounded-[8px]",
     lg: "h-10 w-10 rounded-[10px]",
+    xl: "h-12 w-12 rounded-[12px]",
   };
   const label = getItemDisplayName(itemRef);
   const src = getItemIconUrl(itemRef);

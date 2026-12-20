@@ -9,7 +9,7 @@ import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { ChampionMeta } from "@/types/domain";
 import { buildRunePresets, matchRunePlanForBuild, spellPair } from "./loadout";
 import { buildPresets, ITEM_SET_TITLE, shopBlocks, suggestComplementaryBuild } from "./shop";
-import { BuildStyleList } from "./BuildStyleList";
+import { BuildStyleList, BuildStyleNote } from "./BuildStyleList";
 
 /** 下拉预览固定 6 个 20px 槽位：不管这套方案有几件，所有选项一样大、一样齐 */
 function previewSlots(nodes: ReactNode[]) {
@@ -193,6 +193,7 @@ export function LoadoutPanel({
           <div title="选中的流派会排在第一栏导入商店，其他流派放在空行下方作为备选">
             <b>出装流派</b>
             <div className="min-w-0 space-y-1.5">
+              <BuildStyleNote preset={activeBuild} />
               <BuildStyleList presets={buildList} activeId={activeBuild.id} onSelect={handleBuildChange} dense />
               {compSuggestion ? (
                 <button
@@ -211,11 +212,11 @@ export function LoadoutPanel({
 
         <div title="按分路与英雄定位推荐，保留你的 D / F 设置">
           <b>技能</b>
-          <div className="flex h-9 min-w-0 items-center gap-1.5 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 text-[11px] text-[var(--sg-ink-0)]">
+          <div className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1.5 text-[11px] text-[var(--sg-ink-0)]">
             <span className="shrink-0 rounded bg-[var(--sg-blue-soft)] px-1 py-0.5 text-[10px] font-semibold leading-none text-[var(--sg-blue-deep)]">
               加点
             </span>
-            <span className="min-w-0 flex-1 truncate font-medium">{skillOrder}</span>
+            <span className="min-w-0 flex-1 whitespace-nowrap font-medium leading-[1.35]">{skillOrder}</span>
             <span className="flex shrink-0 items-center gap-1.5">
               {spells.map((id) => (
                 <span key={id} className="flex shrink-0 items-center gap-1">

@@ -10,6 +10,8 @@ import { lobbyCard, lobbySlotAssignments, type LobbyCardScout } from "./lobbyCar
 import { cardInsight, haidouAugmentGrade, haidouHeroTier, mayhem } from "@/data/haidouData";
 import { getRuneIconUrl } from "@/data/lolAssets";
 import { AUGMENTS_DB, CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { championAdviceFor } from "@/data/championAdvice";
+import { isAramHexQueue, isArenaQueue } from "@/data/modeLabels";
 import { buildPresets } from "./shop";
 import { buildRunePresets } from "./loadout";
 import { recommendAugmentsForChampion } from "./championAugmentRecommender";
@@ -148,7 +150,10 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
     if (!frame.draft || !frame.team || !bench.lockedChamp || cards.length) return null;
     const champ = CHAMPIONS_DB.find((c) => c.id === bench.lockedChamp);
     if (!champ) return null;
-    const preferSea = queueId === 2400 || queueId === 1700;
+    // 海斗 / 斗魂都不选符文；队列未知时（选人刚开始/活动队列）用攻略页最近选择的模式兜底
+    const storedMode = typeof window !== "undefined" ? window.localStorage.getItem("riftkit-play-mode") : null;
+    const preferSea = isAramHexQueue(queueId) || isArenaQueue(queueId) || (!queueId && storedMode === "sea");
+    // 海克斯大乱斗里没有符文：海斗/斗魂只显示海克斯推荐，不出现「主推符文」
     const builds = buildPresets(champ, preferSea).filter((b) => b.isSea === preferSea);
     const savedId = account.championLoadouts?.[champ.id]?.buildId;
     const style = builds.find((b) => b.id === savedId) ?? builds[0];
@@ -179,19 +184,14 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
         ? plan.runes.slice(0, 3).map((r) => ({ name: r.name, iconUrl: getRuneIconUrl(r.id) }))
         : [];
     }
-    // 攻略信息保持简短有效：一句话只给「先做什么/先出什么」
-    const core3 = (style?.coreItems?.length ? style.coreItems : style?.items ?? []).slice(0, 3);
-    const shortSummary = core3.length
-      ? `核心装：${core3.join(" → ")}`
-      : (style?.summary ?? "").split("。")[0];
+    // 只给这个英雄的通用对局建议：出装每局都在变，「玩法：XX出装 / 核心装」没有参考价值
     return champSkinInfoLabel({
       ...skinInfoBox(frame),
-      title: style?.title ?? champ.name,
       tier,
       winRate,
       picksLabel,
       picks,
-      summary: shortSummary,
+      advice: championAdviceFor(champ, preferSea),
       onIconReady: () => setSkinIconTick((tick) => tick + 1),
     });
   }, [frame, bench.lockedChamp, cards.length, queueId, account.championLoadouts, skinIconTick]);

@@ -9,6 +9,7 @@
     "overlay-toast",
     "tactics-overlay",
     "build-overlay",
+    "cooldown-overlay",
     "notify-toast"
   ],
   "permissions": [

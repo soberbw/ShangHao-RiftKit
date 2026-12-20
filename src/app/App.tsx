@@ -25,6 +25,7 @@ import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
+import { isAramHexQueue } from "@/data/modeLabels";
 
 export const App = () => {
   const activePrimaryNav = useAppStore((s) => s.activePrimaryNav);
@@ -127,7 +128,7 @@ export const App = () => {
     const key = `${lobbyId}:${currentChampionId}`;
     if (lastAutoLoadoutRef.current === key) return;
     lastAutoLoadoutRef.current = key;
-    const preferSea = currentQueueId === 2400;
+    const preferSea = isAramHexQueue(currentQueueId);
     const saved = activeAccount.championLoadouts?.[currentChampionId];
     // 配装/符文/海斗数据体积较大，只在真正进入选人并开启自动导入时才按需加载，不拖慢首屏
     void Promise.all([

@@ -1,0 +1,5329 @@
+{
+ "updatedLabel": "12-19",
+ "patch": "16.24",
+ "scope": "海克斯大乱斗",
+ "count": 173,
+ "items": [
+  {
+   "rank": 1,
+   "championId": 4,
+   "key": "TwistedFate",
+   "title": "卡牌大师",
+   "name": "崔斯特",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 0,
+   "winRate": 56.41,
+   "score": 6.7,
+   "topAugments": [
+    {
+     "name": "回响施放",
+     "rarity": "prismatic",
+     "id": "2062"
+    },
+    {
+     "name": "反冲",
+     "rarity": "gold",
+     "id": "3075"
+    },
+    {
+     "name": "回归基本功",
+     "rarity": "prismatic",
+     "id": "1004"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "championId": 223,
+   "key": "TahmKench",
+   "title": "河流之王",
+   "name": "塔姆",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 0,
+   "winRate": 55.2,
+   "score": 6.9,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "championId": 157,
+   "key": "Yasuo",
+   "title": "疾风剑豪",
+   "name": "亚索",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 0,
+   "winRate": 58.92,
+   "score": 7.2,
+   "topAugments": [
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "championId": 17,
+   "key": "Teemo",
+   "title": "迅捷斥候",
+   "name": "提莫",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 0,
+   "winRate": 53.78,
+   "score": 3.7,
+   "topAugments": [
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    },
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "championId": 236,
+   "key": "Lucian",
+   "title": "圣枪游侠",
+   "name": "卢锡安",
+   "roles": [
+    "射手",
+    "刺客"
+   ],
+   "tier": 0,
+   "winRate": 52.54,
+   "score": 7.0,
+   "topAugments": [
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "易损",
+     "rarity": "gold",
+     "id": "1092"
+    },
+    {
+     "name": "大腕",
+     "rarity": "prismatic",
+     "id": "3018"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "championId": 5,
+   "key": "XinZhao",
+   "title": "德邦总管",
+   "name": "赵信",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 0,
+   "winRate": 54.74,
+   "score": 7.5,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "championId": 11,
+   "key": "MasterYi",
+   "title": "无极剑圣",
+   "name": "易",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 0,
+   "winRate": 53.48,
+   "score": 7.0,
+   "topAugments": [
+    {
+     "name": "秘术冲拳",
+     "rarity": "prismatic",
+     "id": "1058"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "急速之追求",
+     "rarity": "gold",
+     "id": "2100"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "championId": 13,
+   "key": "Ryze",
+   "title": "符文法师",
+   "name": "瑞兹",
+   "roles": [
+    "法师"
+   ],
+   "tier": 1,
+   "winRate": 54.22,
+   "score": 7.0,
+   "topAugments": [
+    {
+     "name": "溢流",
+     "rarity": "gold",
+     "id": "1311"
+    },
+    {
+     "name": "由心及物",
+     "rarity": "silver",
+     "id": "1056"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "championId": 25,
+   "key": "Morgana",
+   "title": "堕落天使",
+   "name": "莫甘娜",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 1,
+   "winRate": 53.9,
+   "score": 5.7,
+   "topAugments": [
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "老练狙神",
+     "rarity": "gold",
+     "id": "1113"
+    },
+    {
+     "name": "炼狱导管",
+     "rarity": "prismatic",
+     "id": "1045"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "championId": 777,
+   "key": "Yone",
+   "title": "封魔剑魂",
+   "name": "永恩",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 1,
+   "winRate": 53.61,
+   "score": 7.7,
+   "topAugments": [
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "championId": 21,
+   "key": "MissFortune",
+   "title": "赏金猎人",
+   "name": "厄运小姐",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 1,
+   "winRate": 50.68,
+   "score": 4.8,
+   "topAugments": [
+    {
+     "name": "老练狙神",
+     "rarity": "gold",
+     "id": "1113"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "易损",
+     "rarity": "gold",
+     "id": "1092"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "championId": 104,
+   "key": "Graves",
+   "title": "法外狂徒",
+   "name": "格雷福斯",
+   "roles": [
+    "射手"
+   ],
+   "tier": 1,
+   "winRate": 51.14,
+   "score": 6.4,
+   "topAugments": [
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "亮出你的剑",
+     "rarity": "prismatic",
+     "id": "1134"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "championId": 875,
+   "key": "Sett",
+   "title": "腕豪",
+   "name": "瑟提",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 1,
+   "winRate": 51.43,
+   "score": 7.7,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "重量级打击手",
+     "rarity": "silver",
+     "id": "1181"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "championId": 119,
+   "key": "Draven",
+   "title": "荣耀行刑官",
+   "name": "德莱文",
+   "roles": [
+    "射手"
+   ],
+   "tier": 1,
+   "winRate": 51.39,
+   "score": 6.7,
+   "topAugments": [
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "大腕",
+     "rarity": "prismatic",
+     "id": "3018"
+    },
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "championId": 245,
+   "key": "Ekko",
+   "title": "时间刺客",
+   "name": "艾克",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 1,
+   "winRate": 53.35,
+   "score": 7.5,
+   "topAugments": [
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "神射法师",
+     "rarity": "gold",
+     "id": "1129"
+    }
+   ]
+  },
+  {
+   "rank": 16,
+   "championId": 114,
+   "key": "Fiora",
+   "title": "无双剑姬",
+   "name": "菲奥娜",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 1,
+   "winRate": 55.87,
+   "score": 5.9,
+   "topAugments": [
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "秘术冲拳",
+     "rarity": "prismatic",
+     "id": "1058"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    }
+   ]
+  },
+  {
+   "rank": 17,
+   "championId": 42,
+   "key": "Corki",
+   "title": "英勇投弹手",
+   "name": "库奇",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 1,
+   "winRate": 52.5,
+   "score": 7.7,
+   "topAugments": [
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "亮出你的剑",
+     "rarity": "prismatic",
+     "id": "1134"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    }
+   ]
+  },
+  {
+   "rank": 18,
+   "championId": 876,
+   "key": "Lillia",
+   "title": "含羞蓓蕾",
+   "name": "莉莉娅",
+   "roles": [
+    "法师",
+    "战士"
+   ],
+   "tier": 1,
+   "winRate": 53.47,
+   "score": 7.8,
+   "topAugments": [
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "炼狱导管",
+     "rarity": "prismatic",
+     "id": "1045"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    }
+   ]
+  },
+  {
+   "rank": 19,
+   "championId": 67,
+   "key": "Vayne",
+   "title": "暗夜猎手",
+   "name": "薇恩",
+   "roles": [
+    "射手",
+    "刺客"
+   ],
+   "tier": 1,
+   "winRate": 51.41,
+   "score": 6.1,
+   "topAugments": [
+    {
+     "name": "邦！",
+     "rarity": "gold",
+     "id": "2111"
+    },
+    {
+     "name": "双刀流",
+     "rarity": "prismatic",
+     "id": "1225"
+    },
+    {
+     "name": "更万用的瞄准镜",
+     "rarity": "gold",
+     "id": "1071"
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "championId": 48,
+   "key": "Trundle",
+   "title": "巨魔之王",
+   "name": "特朗德尔",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 1,
+   "winRate": 50.71,
+   "score": 4.4,
+   "topAugments": [
+    {
+     "name": "地形专家",
+     "rarity": "gold",
+     "id": "2129"
+    },
+    {
+     "name": "贪欲束缚",
+     "rarity": "gold",
+     "id": "2077"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    }
+   ]
+  },
+  {
+   "rank": 21,
+   "championId": 136,
+   "key": "AurelionSol",
+   "title": "铸星龙王",
+   "name": "奥瑞利安索尔",
+   "roles": [
+    "法师"
+   ],
+   "tier": 1,
+   "winRate": 51.42,
+   "score": 6.4,
+   "topAugments": [
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "别停止引导",
+     "rarity": "silver",
+     "id": "2131"
+    },
+    {
+     "name": "冰寒",
+     "rarity": "silver",
+     "id": "1044"
+    }
+   ]
+  },
+  {
+   "rank": 22,
+   "championId": 51,
+   "key": "Caitlyn",
+   "title": "皮城女警",
+   "name": "凯特琳",
+   "roles": [
+    "射手"
+   ],
+   "tier": 1,
+   "winRate": 49.94,
+   "score": 6.8,
+   "topAugments": [
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "大腕",
+     "rarity": "prismatic",
+     "id": "3018"
+    }
+   ]
+  },
+  {
+   "rank": 23,
+   "championId": 36,
+   "key": "DrMundo",
+   "title": "祖安狂人",
+   "name": "蒙多医生",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 1,
+   "winRate": 51.49,
+   "score": 6.9,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "重量级打击手",
+     "rarity": "silver",
+     "id": "1181"
+    }
+   ]
+  },
+  {
+   "rank": 24,
+   "championId": 10,
+   "key": "Kayle",
+   "title": "正义天使",
+   "name": "凯尔",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 1,
+   "winRate": 55.25,
+   "score": 4.8,
+   "topAugments": [
+    {
+     "name": "神射法师",
+     "rarity": "gold",
+     "id": "1129"
+    },
+    {
+     "name": "更万用的瞄准镜",
+     "rarity": "gold",
+     "id": "1071"
+    },
+    {
+     "name": "狂热者",
+     "rarity": "silver",
+     "id": "2009"
+    }
+   ]
+  },
+  {
+   "rank": 25,
+   "championId": 901,
+   "key": "Smolder",
+   "title": "炽炎雏龙",
+   "name": "斯莫德",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 1,
+   "winRate": 50.29,
+   "score": 3.4,
+   "topAugments": [
+    {
+     "name": "易损",
+     "rarity": "gold",
+     "id": "1092"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    },
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    }
+   ]
+  },
+  {
+   "rank": 26,
+   "championId": 63,
+   "key": "Brand",
+   "title": "复仇焰魂",
+   "name": "布兰德",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 1,
+   "winRate": 50.11,
+   "score": 6.4,
+   "topAugments": [
+    {
+     "name": "炼狱导管",
+     "rarity": "prismatic",
+     "id": "1045"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    }
+   ]
+  },
+  {
+   "rank": 27,
+   "championId": 141,
+   "key": "Kayn",
+   "title": "影流之镰",
+   "name": "凯隐",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 2,
+   "winRate": 52.62,
+   "score": 7.8,
+   "topAugments": [
+    {
+     "name": "旋转至胜",
+     "rarity": "silver",
+     "id": "1214"
+    },
+    {
+     "name": "全凭身法",
+     "rarity": "prismatic",
+     "id": "1019"
+    },
+    {
+     "name": "牙仙子",
+     "rarity": "gold",
+     "id": "2083"
+    }
+   ]
+  },
+  {
+   "rank": 28,
+   "championId": 106,
+   "key": "Volibear",
+   "title": "不灭狂雷",
+   "name": "沃利贝尔",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 2,
+   "winRate": 51.62,
+   "score": 5.9,
+   "topAugments": [
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "秘术冲拳",
+     "rarity": "prismatic",
+     "id": "1058"
+    }
+   ]
+  },
+  {
+   "rank": 29,
+   "championId": 412,
+   "key": "Thresh",
+   "title": "魂锁典狱长",
+   "name": "锤石",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 2,
+   "winRate": 51.53,
+   "score": 5.5,
+   "topAugments": [
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  },
+  {
+   "rank": 30,
+   "championId": 202,
+   "key": "Jhin",
+   "title": "戏命师",
+   "name": "烬",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 2,
+   "winRate": 49.4,
+   "score": 4.5,
+   "topAugments": [
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "大腕",
+     "rarity": "prismatic",
+     "id": "3018"
+    }
+   ]
+  },
+  {
+   "rank": 31,
+   "championId": 37,
+   "key": "Sona",
+   "title": "琴瑟仙女",
+   "name": "娑娜",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 2,
+   "winRate": 53.84,
+   "score": 6.5,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "急救用具",
+     "rarity": "silver",
+     "id": "1037"
+    },
+    {
+     "name": "灵魄炸弹",
+     "rarity": "prismatic",
+     "id": "2104"
+    }
+   ]
+  },
+  {
+   "rank": 32,
+   "championId": 147,
+   "key": "Seraphine",
+   "title": "星籁歌姬",
+   "name": "萨勒芬妮",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 2,
+   "winRate": 51.35,
+   "score": 7.8,
+   "topAugments": [
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "老练狙神",
+     "rarity": "gold",
+     "id": "1113"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    }
+   ]
+  },
+  {
+   "rank": 33,
+   "championId": 799,
+   "key": "Ambessa",
+   "title": "铁血狼母",
+   "name": "安蓓萨",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 2,
+   "winRate": 53.54,
+   "score": 8.2,
+   "topAugments": [
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "回归基本功",
+     "rarity": "prismatic",
+     "id": "1004"
+    },
+    {
+     "name": "牙仙子",
+     "rarity": "gold",
+     "id": "2083"
+    }
+   ]
+  },
+  {
+   "rank": 34,
+   "championId": 887,
+   "key": "Gwen",
+   "title": "灵罗娃娃",
+   "name": "格温",
+   "roles": [
+    "战士"
+   ],
+   "tier": 2,
+   "winRate": 54.22,
+   "score": 8.5,
+   "topAugments": [
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "神射法师",
+     "rarity": "gold",
+     "id": "1129"
+    },
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    }
+   ]
+  },
+  {
+   "rank": 35,
+   "championId": 103,
+   "key": "Ahri",
+   "title": "九尾妖狐",
+   "name": "阿狸",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 2,
+   "winRate": 51.66,
+   "score": 7.9,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    }
+   ]
+  },
+  {
+   "rank": 36,
+   "championId": 3,
+   "key": "Galio",
+   "title": "正义巨像",
+   "name": "加里奥",
+   "roles": [
+    "法师",
+    "坦克"
+   ],
+   "tier": 2,
+   "winRate": 52.41,
+   "score": 8.0,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    }
+   ]
+  },
+  {
+   "rank": 37,
+   "championId": 200,
+   "key": "Belveth",
+   "title": "虚空女皇",
+   "name": "卑尔维斯",
+   "roles": [
+    "战士"
+   ],
+   "tier": 2,
+   "winRate": 55.44,
+   "score": 6.2,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "将他们放倒倒倒",
+     "rarity": "gold",
+     "id": "3116"
+    },
+    {
+     "name": "双刀流",
+     "rarity": "prismatic",
+     "id": "1225"
+    }
+   ]
+  },
+  {
+   "rank": 38,
+   "championId": 23,
+   "key": "Tryndamere",
+   "title": "蛮族之王",
+   "name": "泰达米尔",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 2,
+   "winRate": 50.89,
+   "score": 6.6,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "更万用的瞄准镜",
+     "rarity": "gold",
+     "id": "1071"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    }
+   ]
+  },
+  {
+   "rank": 39,
+   "championId": 12,
+   "key": "Alistar",
+   "title": "牛头酋长",
+   "name": "阿利斯塔",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 2,
+   "winRate": 51.76,
+   "score": 7.2,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "钢化你心",
+     "rarity": "gold",
+     "id": "1152"
+    }
+   ]
+  },
+  {
+   "rank": 40,
+   "championId": 234,
+   "key": "Viego",
+   "title": "破败之王",
+   "name": "佛耶戈",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 2,
+   "winRate": 52.7,
+   "score": 7.2,
+   "topAugments": [
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    }
+   ]
+  },
+  {
+   "rank": 41,
+   "championId": 145,
+   "key": "Kaisa",
+   "title": "虚空之女",
+   "name": "卡莎",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 2,
+   "winRate": 48.35,
+   "score": 5.5,
+   "topAugments": [
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    },
+    {
+     "name": "小蜜蜂！！！",
+     "rarity": "gold",
+     "id": "3086"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    }
+   ]
+  },
+  {
+   "rank": 42,
+   "championId": 80,
+   "key": "Pantheon",
+   "title": "不屈之枪",
+   "name": "潘森",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 2,
+   "winRate": 50.71,
+   "score": 7.7,
+   "topAugments": [
+    {
+     "name": "回归基本功",
+     "rarity": "prismatic",
+     "id": "1004"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    },
+    {
+     "name": "单曲红人",
+     "rarity": "gold",
+     "id": "3060"
+    }
+   ]
+  },
+  {
+   "rank": 43,
+   "championId": 112,
+   "key": "Viktor",
+   "title": "奥术先驱",
+   "name": "维克托",
+   "roles": [
+    "法师"
+   ],
+   "tier": 2,
+   "winRate": 52.1,
+   "score": 6.8,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    }
+   ]
+  },
+  {
+   "rank": 44,
+   "championId": 105,
+   "key": "Fizz",
+   "title": "潮汐海灵",
+   "name": "菲兹",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 2,
+   "winRate": 49.67,
+   "score": 6.2,
+   "topAugments": [
+    {
+     "name": "全凭身法",
+     "rarity": "prismatic",
+     "id": "1019"
+    },
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    }
+   ]
+  },
+  {
+   "rank": 45,
+   "championId": 50,
+   "key": "Swain",
+   "title": "诺克萨斯统领",
+   "name": "斯维因",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 2,
+   "winRate": 49.48,
+   "score": 5.8,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "死亡之环",
+     "rarity": "prismatic",
+     "id": "1015"
+    },
+    {
+     "name": "钢化你心",
+     "rarity": "gold",
+     "id": "1152"
+    }
+   ]
+  },
+  {
+   "rank": 46,
+   "championId": 55,
+   "key": "Katarina",
+   "title": "不祥之刃",
+   "name": "卡特琳娜",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 2,
+   "winRate": 49.4,
+   "score": 6.8,
+   "topAugments": [
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    },
+    {
+     "name": "终极不可阻挡",
+     "rarity": "silver",
+     "id": "1112"
+    },
+    {
+     "name": "旋转至胜",
+     "rarity": "silver",
+     "id": "1214"
+    }
+   ]
+  },
+  {
+   "rank": 47,
+   "championId": 45,
+   "key": "Veigar",
+   "title": "邪恶小法师",
+   "name": "维迦",
+   "roles": [
+    "法师"
+   ],
+   "tier": 2,
+   "winRate": 49.86,
+   "score": 5.5,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    }
+   ]
+  },
+  {
+   "rank": 48,
+   "championId": 90,
+   "key": "Malzahar",
+   "title": "虚空先知",
+   "name": "玛尔扎哈",
+   "roles": [
+    "法师"
+   ],
+   "tier": 2,
+   "winRate": 51.0,
+   "score": 6.5,
+   "topAugments": [
+    {
+     "name": "炼狱导管",
+     "rarity": "prismatic",
+     "id": "1045"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "小蜜蜂！！！",
+     "rarity": "gold",
+     "id": "3086"
+    }
+   ]
+  },
+  {
+   "rank": 49,
+   "championId": 78,
+   "key": "Poppy",
+   "title": "圣锤之毅",
+   "name": "波比",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 2,
+   "winRate": 53.72,
+   "score": 8.2,
+   "topAugments": [
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  },
+  {
+   "rank": 50,
+   "championId": 122,
+   "key": "Darius",
+   "title": "诺克萨斯之手",
+   "name": "德莱厄斯",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 2,
+   "winRate": 49.73,
+   "score": 4.9,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "无尽大杀四方",
+     "rarity": "gold",
+     "id": "2091"
+    }
+   ]
+  },
+  {
+   "rank": 51,
+   "championId": 26,
+   "key": "Zilean",
+   "title": "时光守护者",
+   "name": "基兰",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 2,
+   "winRate": 52.38,
+   "score": 5.4,
+   "topAugments": [
+    {
+     "name": "大法师",
+     "rarity": "prismatic",
+     "id": "2087"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    }
+   ]
+  },
+  {
+   "rank": 52,
+   "championId": 910,
+   "key": "Hwei",
+   "title": "异画师",
+   "name": "彗",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 2,
+   "winRate": 52.45,
+   "score": 7.9,
+   "topAugments": [
+    {
+     "name": "炼狱导管",
+     "rarity": "prismatic",
+     "id": "1045"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    }
+   ]
+  },
+  {
+   "rank": 53,
+   "championId": 57,
+   "key": "Maokai",
+   "title": "扭曲树精",
+   "name": "茂凯",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 3,
+   "winRate": 49.37,
+   "score": 7.4,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    }
+   ]
+  },
+  {
+   "rank": 54,
+   "championId": 238,
+   "key": "Zed",
+   "title": "影流之主",
+   "name": "劫",
+   "roles": [
+    "刺客"
+   ],
+   "tier": 3,
+   "winRate": 49.06,
+   "score": 7.0,
+   "topAugments": [
+    {
+     "name": "牙仙子",
+     "rarity": "gold",
+     "id": "2083"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    }
+   ]
+  },
+  {
+   "rank": 55,
+   "championId": 54,
+   "key": "Malphite",
+   "title": "熔岩巨兽",
+   "name": "墨菲特",
+   "roles": [
+    "法师",
+    "坦克"
+   ],
+   "tier": 3,
+   "winRate": 48.17,
+   "score": 7.2,
+   "topAugments": [
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "终极刷新",
+     "rarity": "prismatic",
+     "id": "1088"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    }
+   ]
+  },
+  {
+   "rank": 56,
+   "championId": 115,
+   "key": "Ziggs",
+   "title": "爆破鬼才",
+   "name": "吉格斯",
+   "roles": [
+    "法师"
+   ],
+   "tier": 3,
+   "winRate": 49.75,
+   "score": 4.6,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "小蜜蜂！！！",
+     "rarity": "gold",
+     "id": "3086"
+    }
+   ]
+  },
+  {
+   "rank": 57,
+   "championId": 126,
+   "key": "Jayce",
+   "title": "未来守护者",
+   "name": "杰斯",
+   "roles": [
+    "射手",
+    "战士"
+   ],
+   "tier": 3,
+   "winRate": 48.38,
+   "score": 7.1,
+   "topAugments": [
+    {
+     "name": "单曲红人",
+     "rarity": "gold",
+     "id": "3060"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    },
+    {
+     "name": "纯粹主义者 - 术师",
+     "rarity": "silver",
+     "id": "2018"
+    }
+   ]
+  },
+  {
+   "rank": 58,
+   "championId": 526,
+   "key": "Rell",
+   "title": "镕铁少女",
+   "name": "芮尔",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 3,
+   "winRate": 53.94,
+   "score": 8.0,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "钢化你心",
+     "rarity": "gold",
+     "id": "1152"
+    }
+   ]
+  },
+  {
+   "rank": 59,
+   "championId": 517,
+   "key": "Sylas",
+   "title": "解脱者",
+   "name": "塞拉斯",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 3,
+   "winRate": 49.26,
+   "score": 7.0,
+   "topAugments": [
+    {
+     "name": "神射法师",
+     "rarity": "gold",
+     "id": "1129"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    }
+   ]
+  },
+  {
+   "rank": 60,
+   "championId": 68,
+   "key": "Rumble",
+   "title": "机械公敌",
+   "name": "兰博",
+   "roles": [
+    "法师",
+    "战士"
+   ],
+   "tier": 3,
+   "winRate": 49.81,
+   "score": 8.3,
+   "topAugments": [
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "单曲红人",
+     "rarity": "gold",
+     "id": "3060"
+    },
+    {
+     "name": "炼狱导管",
+     "rarity": "prismatic",
+     "id": "1045"
+    }
+   ]
+  },
+  {
+   "rank": 61,
+   "championId": 107,
+   "key": "Rengar",
+   "title": "傲之追猎者",
+   "name": "雷恩加尔",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 3,
+   "winRate": 49.92,
+   "score": 7.1,
+   "topAugments": [
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "大腕",
+     "rarity": "prismatic",
+     "id": "3018"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    }
+   ]
+  },
+  {
+   "rank": 62,
+   "championId": 350,
+   "key": "Yuumi",
+   "title": "魔法猫咪",
+   "name": "悠米",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 3,
+   "winRate": 53.38,
+   "score": 4.2,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "咏叹奏鸣",
+     "rarity": "gold",
+     "id": "1420"
+    },
+    {
+     "name": "全心为你",
+     "rarity": "gold",
+     "id": "1141"
+    }
+   ]
+  },
+  {
+   "rank": 63,
+   "championId": 35,
+   "key": "Shaco",
+   "title": "恶魔小丑",
+   "name": "萨科",
+   "roles": [
+    "刺客"
+   ],
+   "tier": 3,
+   "winRate": 47.97,
+   "score": 5.3,
+   "topAugments": [
+    {
+     "name": "暗影疾奔",
+     "rarity": "silver",
+     "id": "1073"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "小丑学院",
+     "rarity": "prismatic",
+     "id": "1310"
+    }
+   ]
+  },
+  {
+   "rank": 64,
+   "championId": 101,
+   "key": "Xerath",
+   "title": "远古巫灵",
+   "name": "泽拉斯",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 3,
+   "winRate": 49.59,
+   "score": 5.9,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    }
+   ]
+  },
+  {
+   "rank": 65,
+   "championId": 134,
+   "key": "Syndra",
+   "title": "暗黑元首",
+   "name": "辛德拉",
+   "roles": [
+    "法师"
+   ],
+   "tier": 3,
+   "winRate": 50.68,
+   "score": 7.2,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    }
+   ]
+  },
+  {
+   "rank": 66,
+   "championId": 98,
+   "key": "Shen",
+   "title": "暮光之眼",
+   "name": "慎",
+   "roles": [
+    "坦克"
+   ],
+   "tier": 3,
+   "winRate": 51.51,
+   "score": 6.5,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "重量级打击手",
+     "rarity": "silver",
+     "id": "1181"
+    }
+   ]
+  },
+  {
+   "rank": 67,
+   "championId": 110,
+   "key": "Varus",
+   "title": "惩戒之箭",
+   "name": "韦鲁斯",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 3,
+   "winRate": 47.93,
+   "score": 6.4,
+   "topAugments": [
+    {
+     "name": "小蜜蜂！！！",
+     "rarity": "gold",
+     "id": "3086"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    },
+    {
+     "name": "牙仙子",
+     "rarity": "gold",
+     "id": "2083"
+    }
+   ]
+  },
+  {
+   "rank": 68,
+   "championId": 41,
+   "key": "Gangplank",
+   "title": "海洋之灾",
+   "name": "普朗克",
+   "roles": [
+    "战士"
+   ],
+   "tier": 3,
+   "winRate": 47.97,
+   "score": 6.6,
+   "topAugments": [
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "易损",
+     "rarity": "gold",
+     "id": "1092"
+    },
+    {
+     "name": "大腕",
+     "rarity": "prismatic",
+     "id": "3018"
+    }
+   ]
+  },
+  {
+   "rank": 69,
+   "championId": 893,
+   "key": "Aurora",
+   "title": "双界灵兔",
+   "name": "阿萝拉",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 3,
+   "winRate": 50.69,
+   "score": 7.8,
+   "topAugments": [
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    },
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    }
+   ]
+  },
+  {
+   "rank": 70,
+   "championId": 120,
+   "key": "Hecarim",
+   "title": "战争之影",
+   "name": "赫卡里姆",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 3,
+   "winRate": 48.22,
+   "score": 7.3,
+   "topAugments": [
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    },
+    {
+     "name": "秘术冲拳",
+     "rarity": "prismatic",
+     "id": "1058"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    }
+   ]
+  },
+  {
+   "rank": 71,
+   "championId": 102,
+   "key": "Shyvana",
+   "title": "龙血武姬",
+   "name": "希瓦娜",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 52.52,
+   "score": 5.7,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    }
+   ]
+  },
+  {
+   "rank": 72,
+   "championId": 111,
+   "key": "Nautilus",
+   "title": "深海泰坦",
+   "name": "诺提勒斯",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 49.75,
+   "score": 7.3,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  },
+  {
+   "rank": 73,
+   "championId": 27,
+   "key": "Singed",
+   "title": "炼金术士",
+   "name": "辛吉德",
+   "roles": [
+    "法师",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 49.82,
+   "score": 7.0,
+   "topAugments": [
+    {
+     "name": "炼狱导管",
+     "rarity": "prismatic",
+     "id": "1045"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "冰寒",
+     "rarity": "silver",
+     "id": "1044"
+    }
+   ]
+  },
+  {
+   "rank": 74,
+   "championId": 161,
+   "key": "Velkoz",
+   "title": "虚空之眼",
+   "name": "维克兹",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 50.43,
+   "score": 6.6,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "老练狙神",
+     "rarity": "gold",
+     "id": "1113"
+    }
+   ]
+  },
+  {
+   "rank": 75,
+   "championId": 89,
+   "key": "Leona",
+   "title": "曙光女神",
+   "name": "蕾欧娜",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 50.1,
+   "score": 7.1,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  },
+  {
+   "rank": 76,
+   "championId": 81,
+   "key": "Ezreal",
+   "title": "探险家",
+   "name": "伊泽瑞尔",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 46.9,
+   "score": 4.3,
+   "topAugments": [
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "纯粹主义者 - 术师",
+     "rarity": "silver",
+     "id": "2018"
+    }
+   ]
+  },
+  {
+   "rank": 77,
+   "championId": 904,
+   "key": "Zaahen",
+   "title": "不落魔锋",
+   "name": "亚恒",
+   "roles": [
+    "战士"
+   ],
+   "tier": 4,
+   "winRate": 52.54,
+   "score": 7.2,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "升级：死亡之舞",
+     "rarity": "silver",
+     "id": "2157"
+    }
+   ]
+  },
+  {
+   "rank": 78,
+   "championId": 800,
+   "key": "Mel",
+   "title": "流光镜影",
+   "name": "梅尔",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 49.67,
+   "score": 4.6,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "老练狙神",
+     "rarity": "gold",
+     "id": "1113"
+    }
+   ]
+  },
+  {
+   "rank": 79,
+   "championId": 8,
+   "key": "Vladimir",
+   "title": "猩红收割者",
+   "name": "弗拉基米尔",
+   "roles": [
+    "法师",
+    "战士"
+   ],
+   "tier": 4,
+   "winRate": 48.11,
+   "score": 4.7,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "物理转魔法",
+     "rarity": "silver",
+     "id": "1205"
+    }
+   ]
+  },
+  {
+   "rank": 80,
+   "championId": 16,
+   "key": "Soraka",
+   "title": "众星之子",
+   "name": "索拉卡",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 50.98,
+   "score": 8.2,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "急救用具",
+     "rarity": "silver",
+     "id": "1037"
+    },
+    {
+     "name": "活力焕发",
+     "rarity": "gold",
+     "id": "1067"
+    }
+   ]
+  },
+  {
+   "rank": 81,
+   "championId": 99,
+   "key": "Lux",
+   "title": "光辉女郎",
+   "name": "拉克丝",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 49.07,
+   "score": 4.9,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    }
+   ]
+  },
+  {
+   "rank": 82,
+   "championId": 24,
+   "key": "Jax",
+   "title": "武器大师",
+   "name": "贾克斯",
+   "roles": [
+    "战士"
+   ],
+   "tier": 4,
+   "winRate": 49.62,
+   "score": 6.3,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "邦！",
+     "rarity": "gold",
+     "id": "2111"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    }
+   ]
+  },
+  {
+   "rank": 83,
+   "championId": 75,
+   "key": "Nasus",
+   "title": "沙漠死神",
+   "name": "内瑟斯",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 49.71,
+   "score": 4.2,
+   "topAugments": [
+    {
+     "name": "邦！",
+     "rarity": "gold",
+     "id": "2111"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    }
+   ]
+  },
+  {
+   "rank": 84,
+   "championId": 30,
+   "key": "Karthus",
+   "title": "死亡颂唱者",
+   "name": "卡尔萨斯",
+   "roles": [
+    "法师"
+   ],
+   "tier": 4,
+   "winRate": 45.9,
+   "score": 7.5,
+   "topAugments": [
+    {
+     "name": "奥术公理",
+     "rarity": "gold",
+     "id": "3118"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "纯粹主义者 - 术师",
+     "rarity": "silver",
+     "id": "2018"
+    }
+   ]
+  },
+  {
+   "rank": 85,
+   "championId": 143,
+   "key": "Zyra",
+   "title": "荆棘之兴",
+   "name": "婕拉",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 50.25,
+   "score": 5.6,
+   "topAugments": [
+    {
+     "name": "仆从大师",
+     "rarity": "gold",
+     "id": "1104"
+    },
+    {
+     "name": "炼狱导管",
+     "rarity": "prismatic",
+     "id": "1045"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    }
+   ]
+  },
+  {
+   "rank": 86,
+   "championId": 56,
+   "key": "Nocturne",
+   "title": "永恒梦魇",
+   "name": "魔腾",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 49.96,
+   "score": 7.4,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    },
+    {
+     "name": "小丑学院",
+     "rarity": "prismatic",
+     "id": "1310"
+    }
+   ]
+  },
+  {
+   "rank": 87,
+   "championId": 40,
+   "key": "Janna",
+   "title": "风暴之怒",
+   "name": "迦娜",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 52.61,
+   "score": 6.1,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "灵魄炸弹",
+     "rarity": "prismatic",
+     "id": "2104"
+    }
+   ]
+  },
+  {
+   "rank": 88,
+   "championId": 62,
+   "key": "MonkeyKing",
+   "title": "齐天大圣",
+   "name": "孙悟空",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 49.2,
+   "score": 5.5,
+   "topAugments": [
+    {
+     "name": "邦！",
+     "rarity": "gold",
+     "id": "2111"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    }
+   ]
+  },
+  {
+   "rank": 89,
+   "championId": 14,
+   "key": "Sion",
+   "title": "亡灵战神",
+   "name": "赛恩",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 49.75,
+   "score": 7.4,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "钢化你心",
+     "rarity": "gold",
+     "id": "1152"
+    }
+   ]
+  },
+  {
+   "rank": 90,
+   "championId": 22,
+   "key": "Ashe",
+   "title": "寒冰射手",
+   "name": "艾希",
+   "roles": [
+    "射手",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 44.36,
+   "score": 4.0,
+   "topAugments": [
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    },
+    {
+     "name": "终极循环往复",
+     "rarity": "silver",
+     "id": "3055"
+    }
+   ]
+  },
+  {
+   "rank": 91,
+   "championId": 29,
+   "key": "Twitch",
+   "title": "瘟疫之源",
+   "name": "图奇",
+   "roles": [
+    "射手",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.61,
+   "score": 6.8,
+   "topAugments": [
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "双刀流",
+     "rarity": "prismatic",
+     "id": "1225"
+    },
+    {
+     "name": "小小的额外帮助",
+     "rarity": "gold",
+     "id": "2096"
+    }
+   ]
+  },
+  {
+   "rank": 92,
+   "championId": 121,
+   "key": "Khazix",
+   "title": "虚空掠夺者",
+   "name": "卡兹克",
+   "roles": [
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 48.59,
+   "score": 6.1,
+   "topAugments": [
+    {
+     "name": "牙仙子",
+     "rarity": "gold",
+     "id": "2083"
+    },
+    {
+     "name": "命运之武器",
+     "rarity": "gold",
+     "id": "3081"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    }
+   ]
+  },
+  {
+   "rank": 93,
+   "championId": 235,
+   "key": "Senna",
+   "title": "涤魂圣枪",
+   "name": "赛娜",
+   "roles": [
+    "射手",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 47.7,
+   "score": 4.2,
+   "topAugments": [
+    {
+     "name": "更万用的瞄准镜",
+     "rarity": "gold",
+     "id": "1071"
+    },
+    {
+     "name": "双刀流",
+     "rarity": "prismatic",
+     "id": "1225"
+    },
+    {
+     "name": "命运之武器",
+     "rarity": "gold",
+     "id": "3081"
+    }
+   ]
+  },
+  {
+   "rank": 94,
+   "championId": 31,
+   "key": "Chogath",
+   "title": "虚空恐惧",
+   "name": "科加斯",
+   "roles": [
+    "法师",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 47.63,
+   "score": 6.0,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "钢化你心",
+     "rarity": "gold",
+     "id": "1152"
+    }
+   ]
+  },
+  {
+   "rank": 95,
+   "championId": 222,
+   "key": "Jinx",
+   "title": "暴走萝莉",
+   "name": "金克丝",
+   "roles": [
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 47.12,
+   "score": 5.7,
+   "topAugments": [
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "更万用的瞄准镜",
+     "rarity": "gold",
+     "id": "1071"
+    }
+   ]
+  },
+  {
+   "rank": 96,
+   "championId": 804,
+   "key": "Yunara",
+   "title": "不破之誓",
+   "name": "芸阿娜",
+   "roles": [
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 49.48,
+   "score": 7.6,
+   "topAugments": [
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    }
+   ]
+  },
+  {
+   "rank": 97,
+   "championId": 39,
+   "key": "Irelia",
+   "title": "刀锋舞者",
+   "name": "艾瑞莉娅",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 50.04,
+   "score": 5.7,
+   "topAugments": [
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "秘术冲拳",
+     "rarity": "prismatic",
+     "id": "1058"
+    }
+   ]
+  },
+  {
+   "rank": 98,
+   "championId": 74,
+   "key": "Heimerdinger",
+   "title": "大发明家",
+   "name": "黑默丁格",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 50.41,
+   "score": 5.6,
+   "topAugments": [
+    {
+     "name": "仆从大师",
+     "rarity": "gold",
+     "id": "1104"
+    },
+    {
+     "name": "炼狱导管",
+     "rarity": "prismatic",
+     "id": "1045"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    }
+   ]
+  },
+  {
+   "rank": 99,
+   "championId": 38,
+   "key": "Kassadin",
+   "title": "虚空行者",
+   "name": "卡萨丁",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 50.12,
+   "score": 6.6,
+   "topAugments": [
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "由心及物",
+     "rarity": "silver",
+     "id": "1056"
+    },
+    {
+     "name": "最终形态",
+     "rarity": "prismatic",
+     "id": "1344"
+    }
+   ]
+  },
+  {
+   "rank": 100,
+   "championId": 91,
+   "key": "Talon",
+   "title": "刀锋之影",
+   "name": "泰隆",
+   "roles": [
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 48.95,
+   "score": 7.2,
+   "topAugments": [
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    }
+   ]
+  },
+  {
+   "rank": 101,
+   "championId": 76,
+   "key": "Nidalee",
+   "title": "狂野女猎手",
+   "name": "奈德丽",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.32,
+   "score": 2.9,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "小蜜蜂！！！",
+     "rarity": "gold",
+     "id": "3086"
+    }
+   ]
+  },
+  {
+   "rank": 102,
+   "championId": 266,
+   "key": "Aatrox",
+   "title": "暗裔剑魔",
+   "name": "亚托克斯",
+   "roles": [
+    "战士"
+   ],
+   "tier": 4,
+   "winRate": 47.72,
+   "score": 5.0,
+   "topAugments": [
+    {
+     "name": "贪欲束缚",
+     "rarity": "gold",
+     "id": "2077"
+    },
+    {
+     "name": "升级：死亡之舞",
+     "rarity": "silver",
+     "id": "2157"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    }
+   ]
+  },
+  {
+   "rank": 103,
+   "championId": 15,
+   "key": "Sivir",
+   "title": "战争女神",
+   "name": "希维尔",
+   "roles": [
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 48.09,
+   "score": 3.8,
+   "topAugments": [
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    },
+    {
+     "name": "双刀流",
+     "rarity": "prismatic",
+     "id": "1225"
+    }
+   ]
+  },
+  {
+   "rank": 104,
+   "championId": 79,
+   "key": "Gragas",
+   "title": "酒桶",
+   "name": "古拉加斯",
+   "roles": [
+    "法师",
+    "战士"
+   ],
+   "tier": 4,
+   "winRate": 48.89,
+   "score": 6.0,
+   "topAugments": [
+    {
+     "name": "连锁反应",
+     "rarity": "gold",
+     "id": "2078"
+    },
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    }
+   ]
+  },
+  {
+   "rank": 105,
+   "championId": 18,
+   "key": "Tristana",
+   "title": "麦林炮手",
+   "name": "崔丝塔娜",
+   "roles": [
+    "射手",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.4,
+   "score": 5.8,
+   "topAugments": [
+    {
+     "name": "小小的额外帮助",
+     "rarity": "gold",
+     "id": "2096"
+    },
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "双刀流",
+     "rarity": "prismatic",
+     "id": "1225"
+    }
+   ]
+  },
+  {
+   "rank": 106,
+   "championId": 59,
+   "key": "JarvanIV",
+   "title": "德玛西亚皇子",
+   "name": "嘉文四世",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 45.88,
+   "score": 7.2,
+   "topAugments": [
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    },
+    {
+     "name": "小丑学院",
+     "rarity": "prismatic",
+     "id": "1310"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    }
+   ]
+  },
+  {
+   "rank": 107,
+   "championId": 427,
+   "key": "Ivern",
+   "title": "翠神",
+   "name": "艾翁",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 51.87,
+   "score": 4.4,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "急救用具",
+     "rarity": "silver",
+     "id": "1037"
+    }
+   ]
+  },
+  {
+   "rank": 108,
+   "championId": 53,
+   "key": "Blitzcrank",
+   "title": "蒸汽机器人",
+   "name": "布里茨",
+   "roles": [
+    "战士",
+    "坦克",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 46.68,
+   "score": 4.2,
+   "topAugments": [
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "咒语裂变",
+     "rarity": "prismatic",
+     "id": "2072"
+    }
+   ]
+  },
+  {
+   "rank": 109,
+   "championId": 163,
+   "key": "Taliyah",
+   "title": "岩雀",
+   "name": "塔莉垭",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 49.91,
+   "score": 6.0,
+   "topAugments": [
+    {
+     "name": "回归基本功",
+     "rarity": "prismatic",
+     "id": "1004"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    }
+   ]
+  },
+  {
+   "rank": 110,
+   "championId": 44,
+   "key": "Taric",
+   "title": "瓦洛兰之盾",
+   "name": "塔里克",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 51.5,
+   "score": 6.0,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    }
+   ]
+  },
+  {
+   "rank": 111,
+   "championId": 895,
+   "key": "Nilah",
+   "title": "不羁之悦",
+   "name": "尼菈",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 51.93,
+   "score": 5.6,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    },
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    }
+   ]
+  },
+  {
+   "rank": 112,
+   "championId": 64,
+   "key": "LeeSin",
+   "title": "盲僧",
+   "name": "李青",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 45.96,
+   "score": 4.6,
+   "topAugments": [
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    },
+    {
+     "name": "升级：死亡之舞",
+     "rarity": "silver",
+     "id": "2157"
+    }
+   ]
+  },
+  {
+   "rank": 113,
+   "championId": 523,
+   "key": "Aphelios",
+   "title": "残月之肃",
+   "name": "厄斐琉斯",
+   "roles": [
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 49.14,
+   "score": 8.6,
+   "topAugments": [
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    }
+   ]
+  },
+  {
+   "rank": 114,
+   "championId": 888,
+   "key": "Renata",
+   "title": "炼金男爵",
+   "name": "烈娜塔 · 戈拉斯克",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 50.61,
+   "score": 7.6,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    }
+   ]
+  },
+  {
+   "rank": 115,
+   "championId": 555,
+   "key": "Pyke",
+   "title": "血港鬼影",
+   "name": "派克",
+   "roles": [
+    "刺客",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 47.38,
+   "score": 4.0,
+   "topAugments": [
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "命运之武器",
+     "rarity": "gold",
+     "id": "3081"
+    },
+    {
+     "name": "暗影疾奔",
+     "rarity": "silver",
+     "id": "1073"
+    }
+   ]
+  },
+  {
+   "rank": 116,
+   "championId": 43,
+   "key": "Karma",
+   "title": "天启者",
+   "name": "卡尔玛",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 48.92,
+   "score": 7.0,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    }
+   ]
+  },
+  {
+   "rank": 117,
+   "championId": 77,
+   "key": "Udyr",
+   "title": "兽灵行者",
+   "name": "乌迪尔",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 48.07,
+   "score": 7.4,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    },
+    {
+     "name": "杀戮时间到了",
+     "rarity": "gold",
+     "id": "1211"
+    }
+   ]
+  },
+  {
+   "rank": 118,
+   "championId": 96,
+   "key": "KogMaw",
+   "title": "深渊巨口",
+   "name": "克格莫",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 48.07,
+   "score": 5.4,
+   "topAugments": [
+    {
+     "name": "小小的额外帮助",
+     "rarity": "gold",
+     "id": "2096"
+    },
+    {
+     "name": "小蜜蜂！！！",
+     "rarity": "gold",
+     "id": "3086"
+    },
+    {
+     "name": "双刀流",
+     "rarity": "prismatic",
+     "id": "1225"
+    }
+   ]
+  },
+  {
+   "rank": 119,
+   "championId": 267,
+   "key": "Nami",
+   "title": "唤潮鲛姬",
+   "name": "娜美",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 49.93,
+   "score": 6.0,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "急救用具",
+     "rarity": "silver",
+     "id": "1037"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    }
+   ]
+  },
+  {
+   "rank": 120,
+   "championId": 32,
+   "key": "Amumu",
+   "title": "殇之木乃伊",
+   "name": "阿木木",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 48.12,
+   "score": 5.8,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "超坚定风采",
+     "rarity": "gold",
+     "id": "3263"
+    }
+   ]
+  },
+  {
+   "rank": 121,
+   "championId": 82,
+   "key": "Mordekaiser",
+   "title": "铁铠冥魂",
+   "name": "莫德凯撒",
+   "roles": [
+    "法师",
+    "战士"
+   ],
+   "tier": 4,
+   "winRate": 46.07,
+   "score": 6.5,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    }
+   ]
+  },
+  {
+   "rank": 122,
+   "championId": 360,
+   "key": "Samira",
+   "title": "沙漠玫瑰",
+   "name": "莎弥拉",
+   "roles": [
+    "射手",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.89,
+   "score": 5.5,
+   "topAugments": [
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    },
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "亮出你的剑",
+     "rarity": "prismatic",
+     "id": "1134"
+    }
+   ]
+  },
+  {
+   "rank": 123,
+   "championId": 902,
+   "key": "Milio",
+   "title": "明烛",
+   "name": "米利欧",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 49.8,
+   "score": 4.8,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "缩小引擎",
+     "rarity": "gold",
+     "id": "1373"
+    },
+    {
+     "name": "灵魄炸弹",
+     "rarity": "prismatic",
+     "id": "2104"
+    }
+   ]
+  },
+  {
+   "rank": 124,
+   "championId": 86,
+   "key": "Garen",
+   "title": "德玛西亚之力",
+   "name": "盖伦",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 45.79,
+   "score": 6.4,
+   "topAugments": [
+    {
+     "name": "旋转至胜",
+     "rarity": "silver",
+     "id": "1214"
+    },
+    {
+     "name": "邦！",
+     "rarity": "gold",
+     "id": "2111"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  },
+  {
+   "rank": 125,
+   "championId": 61,
+   "key": "Orianna",
+   "title": "发条魔灵",
+   "name": "奥莉安娜",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 48.89,
+   "score": 6.6,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    }
+   ]
+  },
+  {
+   "rank": 126,
+   "championId": 1,
+   "key": "Annie",
+   "title": "黑暗之女",
+   "name": "安妮",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 49.67,
+   "score": 4.6,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "终极循环往复",
+     "rarity": "silver",
+     "id": "3055"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    }
+   ]
+  },
+  {
+   "rank": 127,
+   "championId": 92,
+   "key": "Riven",
+   "title": "放逐之刃",
+   "name": "锐雯",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 48.09,
+   "score": 4.9,
+   "topAugments": [
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "全凭身法",
+     "rarity": "prismatic",
+     "id": "1019"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    }
+   ]
+  },
+  {
+   "rank": 128,
+   "championId": 516,
+   "key": "Ornn",
+   "title": "山隐之焰",
+   "name": "奥恩",
+   "roles": [
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 47.64,
+   "score": 8.3,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "钢化你心",
+     "rarity": "gold",
+     "id": "1152"
+    }
+   ]
+  },
+  {
+   "rank": 129,
+   "championId": 498,
+   "key": "Xayah",
+   "title": "逆羽",
+   "name": "霞",
+   "roles": [
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 47.81,
+   "score": 8.0,
+   "topAugments": [
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "小小的额外帮助",
+     "rarity": "gold",
+     "id": "2096"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    }
+   ]
+  },
+  {
+   "rank": 130,
+   "championId": 711,
+   "key": "Vex",
+   "title": "愁云使者",
+   "name": "薇古丝",
+   "roles": [
+    "法师"
+   ],
+   "tier": 4,
+   "winRate": 49.15,
+   "score": 7.6,
+   "topAugments": [
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    },
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    }
+   ]
+  },
+  {
+   "rank": 131,
+   "championId": 113,
+   "key": "Sejuani",
+   "title": "北地之怒",
+   "name": "瑟庄妮",
+   "roles": [
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 48.26,
+   "score": 7.4,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  },
+  {
+   "rank": 132,
+   "championId": 233,
+   "key": "Briar",
+   "title": "狂厄蔷薇",
+   "name": "贝蕾亚",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 48.96,
+   "score": 8.5,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "秘术冲拳",
+     "rarity": "prismatic",
+     "id": "1058"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    }
+   ]
+  },
+  {
+   "rank": 133,
+   "championId": 19,
+   "key": "Warwick",
+   "title": "祖安怒兽",
+   "name": "沃里克",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 48.33,
+   "score": 5.7,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "死亡之环",
+     "rarity": "prismatic",
+     "id": "1015"
+    }
+   ]
+  },
+  {
+   "rank": 134,
+   "championId": 429,
+   "key": "Kalista",
+   "title": "复仇之矛",
+   "name": "卡莉丝塔",
+   "roles": [
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 49.06,
+   "score": 6.2,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "双刀流",
+     "rarity": "prismatic",
+     "id": "1225"
+    },
+    {
+     "name": "更万用的瞄准镜",
+     "rarity": "gold",
+     "id": "1071"
+    }
+   ]
+  },
+  {
+   "rank": 135,
+   "championId": 127,
+   "key": "Lissandra",
+   "title": "冰霜女巫",
+   "name": "丽桑卓",
+   "roles": [
+    "法师"
+   ],
+   "tier": 4,
+   "winRate": 47.74,
+   "score": 6.1,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    }
+   ]
+  },
+  {
+   "rank": 136,
+   "championId": 240,
+   "key": "Kled",
+   "title": "暴怒骑士",
+   "name": "克烈",
+   "roles": [
+    "战士"
+   ],
+   "tier": 4,
+   "winRate": 49.5,
+   "score": 5.9,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "重量级打击手",
+     "rarity": "silver",
+     "id": "1181"
+    }
+   ]
+  },
+  {
+   "rank": 137,
+   "championId": 117,
+   "key": "Lulu",
+   "title": "仙灵女巫",
+   "name": "璐璐",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 49.23,
+   "score": 6.0,
+   "topAugments": [
+    {
+     "name": "迷人蝴蝶",
+     "rarity": "gold",
+     "id": "3163"
+    },
+    {
+     "name": "急救用具",
+     "rarity": "silver",
+     "id": "1037"
+    },
+    {
+     "name": "咏叹奏鸣",
+     "rarity": "gold",
+     "id": "1420"
+    }
+   ]
+  },
+  {
+   "rank": 138,
+   "championId": 420,
+   "key": "Illaoi",
+   "title": "海兽祭司",
+   "name": "俄洛伊",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 47.69,
+   "score": 6.2,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "钢化你心",
+     "rarity": "gold",
+     "id": "1152"
+    }
+   ]
+  },
+  {
+   "rank": 139,
+   "championId": 246,
+   "key": "Qiyana",
+   "title": "元素女皇",
+   "name": "奇亚娜",
+   "roles": [
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.86,
+   "score": 7.0,
+   "topAugments": [
+    {
+     "name": "单曲红人",
+     "rarity": "gold",
+     "id": "3060"
+    },
+    {
+     "name": "超负荷",
+     "rarity": "prismatic",
+     "id": "2123"
+    },
+    {
+     "name": "牙仙子",
+     "rarity": "gold",
+     "id": "2083"
+    }
+   ]
+  },
+  {
+   "rank": 140,
+   "championId": 9,
+   "key": "Fiddlesticks",
+   "title": "远古恐惧",
+   "name": "费德提克",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 47.05,
+   "score": 5.4,
+   "topAugments": [
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "杀戮时间到了",
+     "rarity": "gold",
+     "id": "1211"
+    },
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    }
+   ]
+  },
+  {
+   "rank": 141,
+   "championId": 164,
+   "key": "Camille",
+   "title": "青钢影",
+   "name": "卡蜜尔",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.95,
+   "score": 4.2,
+   "topAugments": [
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "升级：耀光",
+     "rarity": "gold",
+     "id": "1996"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    }
+   ]
+  },
+  {
+   "rank": 142,
+   "championId": 268,
+   "key": "Azir",
+   "title": "沙漠皇帝",
+   "name": "阿兹尔",
+   "roles": [
+    "法师",
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 47.96,
+   "score": 6.6,
+   "topAugments": [
+    {
+     "name": "神射法师",
+     "rarity": "gold",
+     "id": "1129"
+    },
+    {
+     "name": "仆从大师",
+     "rarity": "gold",
+     "id": "1104"
+    },
+    {
+     "name": "狂热者",
+     "rarity": "silver",
+     "id": "2009"
+    }
+   ]
+  },
+  {
+   "rank": 143,
+   "championId": 58,
+   "key": "Renekton",
+   "title": "荒漠屠夫",
+   "name": "雷克顿",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 45.76,
+   "score": 5.3,
+   "topAugments": [
+    {
+     "name": "深红钴蓝闪光",
+     "rarity": "gold",
+     "id": "3088"
+    },
+    {
+     "name": "旋转至胜",
+     "rarity": "silver",
+     "id": "1214"
+    },
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    }
+   ]
+  },
+  {
+   "rank": 144,
+   "championId": 805,
+   "key": "Locke",
+   "title": "灰烬驱魔人",
+   "name": "洛克",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 46.14,
+   "score": 4.0,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    }
+   ]
+  },
+  {
+   "rank": 145,
+   "championId": 142,
+   "key": "Zoe",
+   "title": "暮光星灵",
+   "name": "佐伊",
+   "roles": [
+    "法师"
+   ],
+   "tier": 4,
+   "winRate": 47.94,
+   "score": 6.6,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "史上最大雪球",
+     "rarity": "prismatic",
+     "id": "1329"
+    },
+    {
+     "name": "单曲红人",
+     "rarity": "gold",
+     "id": "3060"
+    }
+   ]
+  },
+  {
+   "rank": 146,
+   "championId": 254,
+   "key": "Vi",
+   "title": "皮城执法官",
+   "name": "蔚",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.32,
+   "score": 5.9,
+   "topAugments": [
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    },
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    }
+   ]
+  },
+  {
+   "rank": 147,
+   "championId": 201,
+   "key": "Braum",
+   "title": "弗雷尔卓德之心",
+   "name": "布隆",
+   "roles": [
+    "坦克",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 48.18,
+   "score": 6.9,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "超坚定风采",
+     "rarity": "gold",
+     "id": "3263"
+    }
+   ]
+  },
+  {
+   "rank": 148,
+   "championId": 166,
+   "key": "Akshan",
+   "title": "影哨",
+   "name": "阿克尚",
+   "roles": [
+    "射手",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 45.46,
+   "score": 6.7,
+   "topAugments": [
+    {
+     "name": "珠光手镯",
+     "rarity": "gold",
+     "id": "3123"
+    },
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "大腕",
+     "rarity": "prismatic",
+     "id": "3018"
+    }
+   ]
+  },
+  {
+   "rank": 149,
+   "championId": 131,
+   "key": "Diana",
+   "title": "皎月女神",
+   "name": "黛安娜",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.11,
+   "score": 6.0,
+   "topAugments": [
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "神射法师",
+     "rarity": "gold",
+     "id": "1129"
+    },
+    {
+     "name": "虚幻武器",
+     "rarity": "gold",
+     "id": "1029"
+    }
+   ]
+  },
+  {
+   "rank": 150,
+   "championId": 421,
+   "key": "RekSai",
+   "title": "虚空遁地兽",
+   "name": "雷克塞",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 48.78,
+   "score": 6.5,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "钢化你心",
+     "rarity": "gold",
+     "id": "1152"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  },
+  {
+   "rank": 151,
+   "championId": 6,
+   "key": "Urgot",
+   "title": "无畏战车",
+   "name": "厄加特",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 45.58,
+   "score": 6.0,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "重量级打击手",
+     "rarity": "silver",
+     "id": "1181"
+    },
+    {
+     "name": "钢化你心",
+     "rarity": "gold",
+     "id": "1152"
+    }
+   ]
+  },
+  {
+   "rank": 152,
+   "championId": 203,
+   "key": "Kindred",
+   "title": "永猎双子",
+   "name": "千珏",
+   "roles": [
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 46.98,
+   "score": 6.1,
+   "topAugments": [
+    {
+     "name": "更万用的瞄准镜",
+     "rarity": "gold",
+     "id": "1071"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "双刀流",
+     "rarity": "prismatic",
+     "id": "1225"
+    }
+   ]
+  },
+  {
+   "rank": 153,
+   "championId": 150,
+   "key": "Gnar",
+   "title": "迷失之牙",
+   "name": "纳尔",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 46.39,
+   "score": 6.8,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    },
+    {
+     "name": "重量级打击手",
+     "rarity": "silver",
+     "id": "1181"
+    }
+   ]
+  },
+  {
+   "rank": 154,
+   "championId": 950,
+   "key": "Naafiri",
+   "title": "百裂冥犬",
+   "name": "纳亚菲利",
+   "roles": [
+    "战士",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 45.26,
+   "score": 6.8,
+   "topAugments": [
+    {
+     "name": "大力",
+     "rarity": "silver",
+     "id": "1007"
+    },
+    {
+     "name": "珠光护手",
+     "rarity": "prismatic",
+     "id": "1048"
+    },
+    {
+     "name": "牙仙子",
+     "rarity": "gold",
+     "id": "2083"
+    }
+   ]
+  },
+  {
+   "rank": 155,
+   "championId": 133,
+   "key": "Quinn",
+   "title": "德玛西亚之翼",
+   "name": "奎因",
+   "roles": [
+    "射手",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 46.5,
+   "score": 5.2,
+   "topAugments": [
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    },
+    {
+     "name": "暴击律动",
+     "rarity": "gold",
+     "id": "1328"
+    }
+   ]
+  },
+  {
+   "rank": 156,
+   "championId": 497,
+   "key": "Rakan",
+   "title": "幻翎",
+   "name": "洛",
+   "roles": [
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 47.82,
+   "score": 5.3,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "贪欲束缚",
+     "rarity": "gold",
+     "id": "2077"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    }
+   ]
+  },
+  {
+   "rank": 157,
+   "championId": 60,
+   "key": "Elise",
+   "title": "蜘蛛女皇",
+   "name": "伊莉丝",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.78,
+   "score": 5.3,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "物理转魔法",
+     "rarity": "silver",
+     "id": "1205"
+    }
+   ]
+  },
+  {
+   "rank": 158,
+   "championId": 72,
+   "key": "Skarner",
+   "title": "上古领主",
+   "name": "斯卡纳",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 47.23,
+   "score": 5.6,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  },
+  {
+   "rank": 159,
+   "championId": 2,
+   "key": "Olaf",
+   "title": "狂战士",
+   "name": "奥拉夫",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 47.34,
+   "score": 6.0,
+   "topAugments": [
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    },
+    {
+     "name": "小小的额外帮助",
+     "rarity": "gold",
+     "id": "2096"
+    },
+    {
+     "name": "最终形态",
+     "rarity": "prismatic",
+     "id": "1344"
+    }
+   ]
+  },
+  {
+   "rank": 160,
+   "championId": 432,
+   "key": "Bard",
+   "title": "星界游神",
+   "name": "巴德",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 47.61,
+   "score": 4.1,
+   "topAugments": [
+    {
+     "name": "神射法师",
+     "rarity": "gold",
+     "id": "1129"
+    },
+    {
+     "name": "狂热者",
+     "rarity": "silver",
+     "id": "2009"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    }
+   ]
+  },
+  {
+   "rank": 161,
+   "championId": 7,
+   "key": "Leblanc",
+   "title": "诡术妖姬",
+   "name": "乐芙兰",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 44.05,
+   "score": 4.9,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "尤里卡",
+     "rarity": "prismatic",
+     "id": "1030"
+    }
+   ]
+  },
+  {
+   "rank": 162,
+   "championId": 84,
+   "key": "Akali",
+   "title": "离群之刺",
+   "name": "阿卡丽",
+   "roles": [
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 44.12,
+   "score": 5.6,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "鼓声暴起 低音轰鸣",
+     "rarity": "gold",
+     "id": "3078"
+    }
+   ]
+  },
+  {
+   "rank": 163,
+   "championId": 518,
+   "key": "Neeko",
+   "title": "万花通灵",
+   "name": "妮蔻",
+   "roles": [
+    "法师",
+    "辅助"
+   ],
+   "tier": 4,
+   "winRate": 46.38,
+   "score": 6.5,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "循环往复",
+     "rarity": "gold",
+     "id": "1068"
+    },
+    {
+     "name": "小蜜蜂！！！",
+     "rarity": "gold",
+     "id": "3086"
+    }
+   ]
+  },
+  {
+   "rank": 164,
+   "championId": 20,
+   "key": "Nunu",
+   "title": "雪原双子",
+   "name": "努努和威朗普",
+   "roles": [
+    "法师",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 45.66,
+   "score": 5.2,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "质变：棱彩阶",
+     "rarity": "gold",
+     "id": "1238"
+    }
+   ]
+  },
+  {
+   "rank": 165,
+   "championId": 34,
+   "key": "Anivia",
+   "title": "冰晶凤凰",
+   "name": "艾尼维亚",
+   "roles": [
+    "法师"
+   ],
+   "tier": 4,
+   "winRate": 44.51,
+   "score": 6.1,
+   "topAugments": [
+    {
+     "name": "地形专家",
+     "rarity": "gold",
+     "id": "2129"
+    },
+    {
+     "name": "冰寒",
+     "rarity": "silver",
+     "id": "1044"
+    },
+    {
+     "name": "精怪魔法",
+     "rarity": "prismatic",
+     "id": "1194"
+    }
+   ]
+  },
+  {
+   "rank": 166,
+   "championId": 28,
+   "key": "Evelynn",
+   "title": "痛苦之拥",
+   "name": "伊芙琳",
+   "roles": [
+    "法师",
+    "刺客"
+   ],
+   "tier": 4,
+   "winRate": 47.36,
+   "score": 6.8,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "牙仙子",
+     "rarity": "gold",
+     "id": "2083"
+    },
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    }
+   ]
+  },
+  {
+   "rank": 167,
+   "championId": 85,
+   "key": "Kennen",
+   "title": "狂暴之心",
+   "name": "凯南",
+   "roles": [
+    "法师"
+   ],
+   "tier": 4,
+   "winRate": 44.82,
+   "score": 5.9,
+   "topAugments": [
+    {
+     "name": "升级：风暴狂涌",
+     "rarity": "gold",
+     "id": "3150"
+    },
+    {
+     "name": "奥术公理",
+     "rarity": "gold",
+     "id": "3118"
+    },
+    {
+     "name": "终极循环往复",
+     "rarity": "silver",
+     "id": "3055"
+    }
+   ]
+  },
+  {
+   "rank": 168,
+   "championId": 221,
+   "key": "Zeri",
+   "title": "祖安花火",
+   "name": "泽丽",
+   "roles": [
+    "射手"
+   ],
+   "tier": 4,
+   "winRate": 46.84,
+   "score": 5.0,
+   "topAugments": [
+    {
+     "name": "升级：无尽之刃",
+     "rarity": "gold",
+     "id": "1336"
+    },
+    {
+     "name": "灵魂虹吸",
+     "rarity": "gold",
+     "id": "1077"
+    },
+    {
+     "name": "屹立不倒",
+     "rarity": "gold",
+     "id": "3131"
+    }
+   ]
+  },
+  {
+   "rank": 169,
+   "championId": 69,
+   "key": "Cassiopeia",
+   "title": "魔蛇之拥",
+   "name": "卡西奥佩娅",
+   "roles": [
+    "法师"
+   ],
+   "tier": 4,
+   "winRate": 45.79,
+   "score": 5.3,
+   "topAugments": [
+    {
+     "name": "术士果汁盒",
+     "rarity": "gold",
+     "id": "2132"
+    },
+    {
+     "name": "三重射击",
+     "rarity": "prismatic",
+     "id": "2054"
+    },
+    {
+     "name": "魔法飞弹",
+     "rarity": "gold",
+     "id": "1133"
+    }
+   ]
+  },
+  {
+   "rank": 170,
+   "championId": 154,
+   "key": "Zac",
+   "title": "生化魔人",
+   "name": "扎克",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 45.88,
+   "score": 5.3,
+   "topAugments": [
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "死亡之环",
+     "rarity": "prismatic",
+     "id": "1015"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  },
+  {
+   "rank": 171,
+   "championId": 33,
+   "key": "Rammus",
+   "title": "披甲龙龟",
+   "name": "拉莫斯",
+   "roles": [
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 45.54,
+   "score": 5.2,
+   "topAugments": [
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "超坚定风采",
+     "rarity": "gold",
+     "id": "3263"
+    }
+   ]
+  },
+  {
+   "rank": 172,
+   "championId": 897,
+   "key": "KSante",
+   "title": "纳祖芒荣耀",
+   "name": "奎桑提",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 44.92,
+   "score": 5.2,
+   "topAugments": [
+    {
+     "name": "装甲冲击",
+     "rarity": "gold",
+     "id": "3049"
+    },
+    {
+     "name": "超坚定风采",
+     "rarity": "gold",
+     "id": "3263"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    }
+   ]
+  },
+  {
+   "rank": 173,
+   "championId": 83,
+   "key": "Yorick",
+   "title": "牧魂人",
+   "name": "约里克",
+   "roles": [
+    "战士",
+    "坦克"
+   ],
+   "tier": 4,
+   "winRate": 45.4,
+   "score": 4.6,
+   "topAugments": [
+    {
+     "name": "仆从大师",
+     "rarity": "gold",
+     "id": "1104"
+    },
+    {
+     "name": "坦克引擎",
+     "rarity": "gold",
+     "id": "1353"
+    },
+    {
+     "name": "歌利亚巨人",
+     "rarity": "prismatic",
+     "id": "1041"
+    }
+   ]
+  }
+ ]
+}

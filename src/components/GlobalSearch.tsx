@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
 import { CHAMPIONS_DB, ITEMS_DB, RUNES_DB, AUGMENTS_DB } from "@/data/knowledgeBase";
 import { useAppStore } from "@/stores/appStore";
@@ -33,7 +34,7 @@ const PAGE_TARGETS: Array<{ title: string; keywords: string; page: NavPageId }> 
 /** 直达具体设置分类（避免只落到「通用」） */
 const SETTING_TARGETS: Array<{ title: string; keywords: string; tab: string }> = [
   { title: "通用与客户端连接", keywords: "连接 客户端 路径 区域 lcu 窗口 关闭 托盘", tab: "general" },
-  { title: "数据与 AI 模型", keywords: "数据 ai 模型 密钥 endpoint 游戏资料", tab: "data" },
+  { title: "数据与 AI 模型", keywords: "数据 ai 模型 密钥 endpoint 游戏资料 数据来源 权重 研究 掌盟 aramhex 海克斯榜 网友玩法 md 总表 文案", tab: "data" },
   { title: "上号联动", keywords: "上号 宿主 联动 语音房 授权", tab: "host" },
   { title: "关于与更新", keywords: "关于 更新 版本", tab: "about" },
 ];
@@ -205,9 +206,9 @@ export const GlobalSearch = () => {
 
   const flat = Object.values(grouped).flat();
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/45 pt-[12vh] backdrop-blur-[3px]"
+      className="sg-modal-backdrop fixed inset-0 z-[220] flex items-start justify-center pt-[12vh]"
       onClick={() => setOpen(false)}
     >
       <div
@@ -279,6 +280,7 @@ export const GlobalSearch = () => {
           ))}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

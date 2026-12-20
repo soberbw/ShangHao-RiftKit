@@ -286,7 +286,7 @@ async fn get_live_lobby_scout(
 ) -> Result<Vec<Value>, String> {
     Ok(state
         .lcu
-        .fetch_live_lobby_scout(None, rank_lookup.unwrap_or(false))
+        .fetch_live_lobby_scout(None, rank_lookup.unwrap_or(false), None)
         .await)
 }
 
@@ -363,22 +363,42 @@ async fn lookup_summoner_matches(
 }
 
 /// 实机拉取本人近期对局并写入本地 SQLite 缓存（此前 match_cache 没有任何写入路径）
+/// 战绩缓存结构版本：v2 起每场带完整 10 人统计（MVP/SVP、最高输出、KDA 三项队内第一）。
+/// 旧版缓存只有本人数据，这些标注永远算不出来；版本不一致时自动强制整批重建一次。
+const MATCH_CACHE_SCHEMA: &str = "2";
+
 #[tauri::command]
 async fn sync_self_matches(
     state: State<'_, AppRuntime>,
     limit: Option<usize>,
     force: Option<bool>,
 ) -> Result<usize, String> {
-    if force.unwrap_or(false) {
+    let requested = limit.unwrap_or(30).clamp(1, 200);
+    let schema_stale = state
+        .db
+        .get_app_setting("match_cache_schema")
+        .ok()
+        .flatten()
+        .as_deref()
+        != Some(MATCH_CACHE_SCHEMA);
+    // 旧缓存整批重拉：本地旧库最多 100 条，拉满 100 场才能全部覆盖成带队友数据的版本
+    let effective_limit = if schema_stale {
+        requested.max(100)
+    } else {
+        requested
+    };
+    if force.unwrap_or(false) || schema_stale {
         // 刚结算那一场会被 120 秒 TTL 缓存挡住，强制同步时必须先失效
         state.lcu.invalidate_match_cache().await;
     }
     let records = state
         .lcu
-        .fetch_self_matches_for_cache(None, limit.unwrap_or(30).clamp(1, 200))
+        .fetch_self_matches_for_cache(None, effective_limit)
         .await
         .map_err(|e| format!("同步战绩失败：{e}"))?;
     let mut written = 0usize;
+    let mut enriched = 0usize;
+    let mut mvp_svp = 0usize;
     let mut last_puuid: Option<String> = None;
     for (match_id, queue_id, played_at, mut payload) in records {
         // 把 matchId 一起写进快照：前端之前只有「下标」可用来定位某一场，
@@ -398,8 +418,34 @@ async fn sync_self_matches(
             .is_ok()
         {
             written += 1;
+            if payload
+                .get("teamDamage")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0)
+                > 0
+            {
+                enriched += 1;
+            }
+            if payload.get("mvp").and_then(|v| v.as_bool()) == Some(true)
+                || payload.get("svp").and_then(|v| v.as_bool()) == Some(true)
+            {
+                mvp_svp += 1;
+            }
             last_puuid = Some(puuid.to_string());
         }
+    }
+    if written > 0 {
+        crate::game_ui::diag(
+            "matches",
+            &format!(
+                "sync requested={requested} effective={effective_limit} stale={schema_stale} written={written} enriched={enriched} mvp_svp={mvp_svp}"
+            ),
+        );
+    }
+    if written > 0 && schema_stale {
+        let _ = state
+            .db
+            .set_app_setting("match_cache_schema", MATCH_CACHE_SCHEMA);
     }
     // 记录「上次使用的账号」，离线时据此回放该账号的战绩而不是混在一起
     if let Some(puuid) = last_puuid {
@@ -1197,6 +1243,40 @@ async fn apply_item_set(
     champion_id: Option<i64>,
     blocks: Vec<serde_json::Value>,
 ) -> Result<serde_json::Value, String> {
+    static SHOP_WRITE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _guard = SHOP_WRITE.lock().await;
+    let mut last_error = String::new();
+    for attempt in 0..3u8 {
+        match apply_item_set_once(state.inner(), &title, champion_id, &blocks).await {
+            Ok(result) => return Ok(result),
+            Err(error) => {
+                let transport = error.contains("LCU 请求失败");
+                last_error = error;
+                if !transport || attempt == 2 {
+                    break;
+                }
+                // 客户端重启/切号后旧端口会失效：清掉凭证缓存、重新读 lockfile 再试一次
+                state.lcu.clear_cached_cred().await;
+                tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+            }
+        }
+    }
+    if last_error.contains("LCU 请求失败") {
+        crate::game_ui::diag(
+            "itemset",
+            &format!("apply failed after retry: {last_error}"),
+        );
+        return Err("连接游戏客户端失败（客户端可能刚重启、切号或正忙）。请确认客户端仍在登录状态，再点一次「导入商店配装」".into());
+    }
+    Err(last_error)
+}
+
+async fn apply_item_set_once(
+    state: &AppRuntime,
+    title: &str,
+    champion_id: Option<i64>,
+    blocks: &[serde_json::Value],
+) -> Result<serde_json::Value, String> {
     let (cred_opt, _, _) = state
         .lcu
         .discover_credentials_with_diag(state.state.custom_path().as_deref())
@@ -1220,8 +1300,6 @@ async fn apply_item_set(
         .ok_or("客户端还没登录，拿不到 summonerId")?;
 
     let path = format!("/lol-item-sets/v1/item-sets/{summoner_id}/sets");
-    static SHOP_WRITE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-    let _guard = SHOP_WRITE.lock().await;
     let mut current = state
         .lcu
         .lcu_request(&cred, reqwest::Method::GET, &path, None)
@@ -1269,7 +1347,7 @@ async fn apply_item_set(
                 read.len() == blocks.len()
                     && read
                         .iter()
-                        .zip(&blocks)
+                        .zip(blocks)
                         .all(|(a, b)| a["type"] == b["type"] && a["items"] == b["items"])
             })
     }) {
@@ -1411,6 +1489,77 @@ fn validate_external_url(url: &str) -> Result<(), String> {
         Ok(())
     } else {
         Err(format!("不允许打开该链接: {url}"))
+    }
+}
+
+/// 把内置的《数据来源、攻略与提示文案总表》写到数据目录并用系统默认程序打开。
+/// 内嵌 include_str! 保证用户本机看到的永远和当前 exe 的攻略/提示文案一致。
+#[tauri::command]
+fn open_audit_doc() -> ActionResult {
+    const AUDIT_DOC: &str = include_str!("../../research/DATA_AND_COPY_AUDIT.md");
+    let dir = crate::core::resolve_app_paths().data_dir.join("docs");
+    if let Err(e) = std::fs::create_dir_all(&dir) {
+        return ActionResult {
+            ok: false,
+            message: format!("创建文档目录失败: {e}"),
+        };
+    }
+    let path = dir.join("DATA_AND_COPY_AUDIT.md");
+    if let Err(e) = std::fs::write(&path, AUDIT_DOC) {
+        return ActionResult {
+            ok: false,
+            message: format!("写入总表失败: {e}"),
+        };
+    }
+    let display_path = path.to_string_lossy().to_string();
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        #[link(name = "shell32")]
+        extern "system" {
+            fn ShellExecuteW(
+                hwnd: isize,
+                lp_operation: *const u16,
+                lp_file: *const u16,
+                lp_parameters: *const u16,
+                lp_directory: *const u16,
+                n_show_cmd: i32,
+            ) -> isize;
+        }
+        let to_wide = |s: &std::ffi::OsStr| -> Vec<u16> {
+            s.encode_wide().chain(std::iter::once(0)).collect()
+        };
+        let op = to_wide(std::ffi::OsStr::new("open"));
+        let file = to_wide(path.as_os_str());
+        let rc = unsafe {
+            ShellExecuteW(
+                0,
+                op.as_ptr(),
+                file.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                1,
+            )
+        };
+        if rc > 32 {
+            return ActionResult {
+                ok: true,
+                message: display_path,
+            };
+        }
+        return ActionResult {
+            ok: false,
+            message: format!(
+                "已写入 {display_path}，但系统默认程序打开失败（文件仍在数据目录 docs 下）"
+            ),
+        };
+    }
+    #[cfg(not(windows))]
+    {
+        ActionResult {
+            ok: true,
+            message: display_path,
+        }
     }
 }
 
@@ -1713,8 +1862,8 @@ fn ensure_overlay_window(
         tauri::WebviewUrl::App("index.html?mode=overlay".into()),
     )
     .title("上号 · 对局悬浮窗")
-    // 首帧按待机内容估算，后续由面板实际高度驱动。
-    .inner_size(414.0, 208.0)
+    // 首帧按待机内容估算，后续由面板实际高度驱动；宽度比旧版稍宽，避免攻略页挤成长条。
+    .inner_size(480.0, 208.0)
     .min_inner_size(300.0, 44.0)
     .position(18.0, 110.0)
     .transparent(false)
@@ -1819,7 +1968,7 @@ fn ensure_overlay_toast_window(app: &tauri::AppHandle) -> tauri::Result<tauri::W
         tauri::WebviewUrl::App("index.html?mode=overlay-toast".into()),
     )
     .title("悬浮窗通知")
-    .inner_size(414.0, 64.0)
+    .inner_size(480.0, 64.0)
     .transparent(false)
     .background_color(tauri::window::Color(230, 235, 242, 255))
     .shadow(false)
@@ -2002,6 +2151,29 @@ static NOTICE_REVEALED: std::sync::atomic::AtomicU64 = std::sync::atomic::Atomic
 /// 避免只显示上一次/默认文案（例如误弹「已接受对局」）。
 static LAST_NOTICE: std::sync::OnceLock<std::sync::Mutex<Option<(u64, DesktopNoticePayload)>>> =
     std::sync::OnceLock::new();
+/// 允许提醒窗可见的截止时刻：只有经过「内容确认」或「屏外唤醒」才登记；
+/// 其它任何原因把窗口露出来（WebView2 初始化闪显、系统恢复窗口状态等）都会被巡检收回。
+static NOTICE_ALLOW_VISIBLE_UNTIL: std::sync::OnceLock<
+    std::sync::Mutex<Option<std::time::Instant>>,
+> = std::sync::OnceLock::new();
+
+fn allow_notice_visible_for(ms: u64) {
+    if let Ok(mut guard) = NOTICE_ALLOW_VISIBLE_UNTIL
+        .get_or_init(|| std::sync::Mutex::new(None))
+        .lock()
+    {
+        *guard = Some(std::time::Instant::now() + std::time::Duration::from_millis(ms));
+    }
+}
+
+fn notice_visible_allowed() -> bool {
+    NOTICE_ALLOW_VISIBLE_UNTIL
+        .get()
+        .and_then(|cell| cell.lock().ok())
+        .and_then(|guard| *guard)
+        .map(|until| std::time::Instant::now() < until)
+        .unwrap_or(false)
+}
 
 #[cfg(windows)]
 fn show_toast_no_activate(win: &tauri::WebviewWindow) {
@@ -2096,6 +2268,7 @@ fn reveal_notice_window(app: &tauri::AppHandle) {
     if let Some(win) = app.get_webview_window("notify-toast") {
         apply_rounded_corners(&win);
         anchor_toast_bottom_right(&win);
+        allow_notice_visible_for(5000);
         show_toast_no_activate(&win);
     }
 }
@@ -2194,6 +2367,7 @@ fn wake_toast_offscreen(app: &tauri::AppHandle) {
     let Some(win) = app.get_webview_window("notify-toast") else {
         return;
     };
+    allow_notice_visible_for(1500);
     #[cfg(windows)]
     {
         if let Ok(hwnd) = win.hwnd() {
@@ -2278,6 +2452,28 @@ fn dismiss_desktop_notice(app: tauri::AppHandle) {
             hide_toast_window(&win);
         }
     });
+}
+
+/// 局内顶部「技能计时」浮窗：默认隐藏，进入对局后由 hud 定位显示（F9 可开关）。
+fn ensure_cd_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
+    tauri::WebviewWindowBuilder::new(
+        app,
+        "cooldown-overlay",
+        tauri::WebviewUrl::App("index.html?mode=cooldown-overlay".into()),
+    )
+    .title("技能计时")
+    .inner_size(660.0, 92.0)
+    .transparent(false)
+    .background_color(tauri::window::Color(8, 21, 33, 255))
+    .shadow(false)
+    .decorations(false)
+    .resizable(false)
+    .visible(false)
+    .skip_taskbar(true)
+    .focused(false)
+    .focusable(false)
+    .always_on_top(true)
+    .build()
 }
 
 /// 局内「出装跟随」浮窗：默认隐藏，按 F8 呼出/收起（由 hud 的按键循环负责显示/隐藏）。
@@ -2790,6 +2986,7 @@ pub fn run() {
             set_auto_broadcast,
             relaunch_as_admin,
             open_external_url,
+            open_audit_doc,
             set_hud_hotkeys,
             toggle_overlay_window,
             sync_overlay_toasts,
@@ -2832,6 +3029,29 @@ pub fn run() {
                 }
             }
             host::spawn_named_pipe_server(app.handle().clone());
+
+            // 提醒窗巡检：只允许在「已确认内容」或「屏外唤醒」的时间窗内可见，
+            // 其它任何原因让窗口露出来都会立刻收回，杜绝右下角卡一个没有内容的白色空窗。
+            {
+                let watchdog = app.handle().clone();
+                std::thread::spawn(move || loop {
+                    std::thread::sleep(std::time::Duration::from_millis(600));
+                    if notice_visible_allowed() {
+                        continue;
+                    }
+                    if let Some(win) = watchdog.get_webview_window("notify-toast") {
+                        if win.is_visible().unwrap_or(false) {
+                            crate::game_ui::diag("toast", "watchdog hide unexpected visible");
+                            let inner = watchdog.clone();
+                            let _ = watchdog.run_on_main_thread(move || {
+                                if let Some(win) = inner.get_webview_window("notify-toast") {
+                                    hide_toast_window(&win);
+                                }
+                            });
+                        }
+                    }
+                });
+            }
 
             // 预创建悬浮窗（隐藏）：运行时创建 WebView2 会卡住主线程，所以提前建好。
             // 但绝不能和主窗口同时建 —— 同一个 WebView2 用户数据目录上并发初始化两个 webview，
@@ -2888,6 +3108,16 @@ pub fn run() {
                         if inner_b.get_webview_window("build-overlay").is_none() {
                             if let Err(e) = ensure_build_window(&inner_b) {
                                 eprintln!("[overlay] 出装跟随面板预创建失败: {e}");
+                            }
+                        }
+                    });
+                    // 局内顶部技能计时条同样预建隐藏
+                    std::thread::sleep(std::time::Duration::from_millis(900));
+                    let inner_cd = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if inner_cd.get_webview_window("cooldown-overlay").is_none() {
+                            if let Err(e) = ensure_cd_window(&inner_cd) {
+                                eprintln!("[overlay] 技能计时浮窗预创建失败: {e}");
                             }
                         }
                     });

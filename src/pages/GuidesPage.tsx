@@ -1,7 +1,8 @@
 import { BuildLab } from "@/features/augments/BuildLab";
 import { GameText } from "@/features/augments/GameText";
 import { useEffect, useMemo, useState } from "react";
-import { Download, Search, Star, WandSparkles } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Download, Search, Star, WandSparkles, X } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
 import { buildRunePresets, importLoadout, importRunes, matchRunePlanForBuild } from "@/features/augments/loadout";
 import { importShop } from "@/features/augments/shop";
@@ -33,12 +34,15 @@ import {
 import {
   CHAMPIONS_DB,
   getItemMeta,
+  getItemModes,
   groupItemIds,
   ITEMS_DB,
+  ITEM_MODE_LABELS,
+  ITEM_MODE_ORDER,
   ITEM_TIER_ORDER,
   RUNES_DB,
   STATIC_KNOWLEDGE_META,
-  type ItemTier,
+  type ItemMode,
 } from "@/data/knowledgeBase";
 import { insightText, getHaidouHeroStat, haidouHeroTier } from "@/data/haidouData";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
@@ -109,7 +113,13 @@ export const GuidesPage = ({
   } | null>(null);
   const [buildPresetId, setBuildPresetId] = useState<string>("");
   const [runePresetId, setRunePresetId] = useState<string>("");
-  const [itemTierFilter, setItemTierFilter] = useState<"全部" | ItemTier>("全部");
+  const [itemMode, setItemMode] = useState<ItemMode>("classic");
+  const [itemDetailId, setItemDetailId] = useState<number | null>(null);
+  const [itemHover, setItemHover] = useState<{
+    id: number;
+    rect: { left: number; top: number; bottom: number };
+    pointer: PointerPoint;
+  } | null>(null);
   /** 档位来源：默认用本机真实统计，无样本的英雄自动回退到内置参考档位 */
   const [search, setSearch] = useState("");
   const selectedChampId = useAppStore((s) => s.guideChampionId);
@@ -135,7 +145,11 @@ export const GuidesPage = ({
     if (!focusTarget) return;
     if (focusTarget.kind === "item") {
       setTab("items");
-      setItemTierFilter("全部");
+      const hit = ITEMS_DB.find((i) => String(i.id) === focusTarget.id);
+      if (hit) {
+        const modes = getItemModes(hit);
+        setItemMode(modes.includes("classic") ? "classic" : modes[0] ?? "classic");
+      }
       setSearch(findItemName(focusTarget.id));
       setFocusTarget(null);
     } else if (focusTarget.kind === "rune") {
@@ -145,6 +159,16 @@ export const GuidesPage = ({
       setFocusTarget(null);
     }
   }, [focusTarget, setFocusTarget]);
+
+  // 装备详情弹层：按 Esc 关闭
+  useEffect(() => {
+    if (itemDetailId === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setItemDetailId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [itemDetailId]);
 
   const account = useAppStore(getActiveAccount);
   const cachedMatches = useAppStore((s) => s.cachedMatches);
@@ -302,10 +326,14 @@ export const GuidesPage = ({
             ? "bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
             : "bg-[var(--sg-fill-2)] text-[var(--sg-ink-1)]";
 
+  const modeItems = useMemo(
+    () => ITEMS_DB.filter((item) => getItemModes(item).includes(itemMode)),
+    [itemMode],
+  );
+
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return ITEMS_DB.filter((item) => {
-      if (itemTierFilter !== "全部" && item.tier !== itemTierFilter) return false;
+    return modeItems.filter((item) => {
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
@@ -315,7 +343,9 @@ export const GuidesPage = ({
         item.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [itemTierFilter, search]);
+  }, [modeItems, search]);
+
+  const itemDetail = itemDetailId !== null ? getItemMeta(itemDetailId) : undefined;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
@@ -928,97 +958,87 @@ export const GuidesPage = ({
       {tab === "items" ? (
         <SectionCard
           className="flex min-h-0 flex-1 flex-col"
-          title={`装备百科 · ${ITEMS_DB.length} 件`}
-          description="覆盖召唤师峡谷商店在售全部装备，属性、售价与合成路径取自 Data Dragon 官方元数据（当前快照见右上角补丁号）。"
-          headerAction={
-            <SegmentedControl
-              value={itemTierFilter}
-              onChange={setItemTierFilter}
-              options={[
-                { value: "全部" as const, label: "全部", badge: ITEMS_DB.length },
-                ...ITEM_TIER_ORDER.map((tier) => ({
-                  value: tier,
-                  label: tier,
-                  badge: ITEMS_DB.filter((i) => i.tier === tier).length,
-                })),
-              ]}
-            />
-          }
+          title={`装备百科 · ${filteredItems.length} 件`}
+          description="经典 = 召唤师峡谷；大乱斗 = 极地大乱斗 / 海克斯大乱斗；斗魂 = 斗魂竞技场。图标 + 名称直接浏览，鼠标悬停即可查看完整属性、效果与合成路径，点击可固定查看详情。"
         >
-          {filteredItems.length === 0 ? (
-            <EmptyState title="没有匹配的装备" description="换个关键词，或切换上方的装备分类。" />
-          ) : (
-            <ScrollEdgeFade
-              className="min-h-0 flex-1"
-              innerClassName="sg-scroll grid grid-cols-1 content-start gap-2.5 pr-1 md:grid-cols-2"
-            >
-              {filteredItems.map((item) => {
-                const recipeParts = item.buildsFrom.length > 0 ? groupItemIds(item.buildsFrom) : [];
-                const fallbackDesc = item.buildsFrom.length === 0 ? (item.description?.split("\n")[0] ?? "") : "";
+          <div className="flex min-h-0 flex-1 gap-3">
+            {/* 左侧分类：经典 / 大乱斗 / 斗魂 */}
+            <div className="flex w-[96px] shrink-0 flex-col gap-1">
+              {ITEM_MODE_ORDER.map((mode) => {
+                const count = ITEMS_DB.filter((item) => getItemModes(item).includes(mode)).length;
+                const active = mode === itemMode;
                 return (
-                  <div
-                    key={item.id}
-                    className="flex h-full items-start gap-3 rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-glass-bg-soft)] px-3 py-2.5 transition-colors hover:border-[var(--sg-blue)]/25 hover:bg-[var(--sg-glass-bg-strong)]"
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => {
+                      setItemMode(mode);
+                      setItemHover(null);
+                    }}
+                    className={`flex items-center justify-between rounded-[10px] border px-2.5 py-2 text-left text-[12px] transition ${
+                      active
+                        ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
+                        : "border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)]"
+                    }`}
                   >
-                    <ItemIcon itemRef={item.id} size="md" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                          <span className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
-                            {item.name}
-                          </span>
-                          <StatusPill tone="blue">{item.tier}</StatusPill>
-                          {item.tags.length > 0 ? (
-                            <span className="truncate text-[11px] text-[var(--sg-ink-2)]">
-                              {item.tags.join(" · ")}
-                            </span>
-                          ) : null}
-                        </div>
-                        <span className="shrink-0 tabular-nums text-[12px] font-semibold text-[var(--sg-warning)]">
-                          {item.gold} 金
-                        </span>
-                      </div>
-                      {item.stats ? (
-                        <div className="mt-1 truncate text-[11px] text-[var(--sg-blue-deep)]" title={item.stats}>
-                          {item.stats}
-                        </div>
-                      ) : null}
-                      {recipeParts.length > 0 ? (
-                        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-[var(--sg-ink-2)]">
-                          <span className="shrink-0">合成：</span>
-                          {recipeParts.map(({ id: partId, count }, idx) => {
-                            const partName = getItemMeta(partId)?.name ?? `#${partId}`;
-                            return (
-                              <span key={`${partId}-${idx}`} className="inline-flex items-center gap-1">
-                                {idx > 0 ? <span className="text-[var(--sg-ink-2)]/70">+</span> : null}
-                                <ItemIcon itemRef={partId} size="2xs" />
-                                <span className="text-[var(--sg-ink-1)]">
-                                  {partName}
-                                  {count > 1 ? `×${count}` : ""}
-                                </span>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      ) : fallbackDesc ? (
-                        <div className="mt-0.5 truncate text-[11px] text-[var(--sg-ink-2)]" title={fallbackDesc}>
-                          <GameText text={fallbackDesc} />
-                        </div>
-                      ) : null}
-                      {item.note ? (
-                        <div className="mt-0.5 line-clamp-2 text-[11px] leading-[16px] text-[var(--sg-blue-deep)]" title={item.note}>
-                          实战：{item.note}
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
+                    <span>{ITEM_MODE_LABELS[mode]}</span>
+                    <span className="text-[10px] tabular-nums text-[var(--sg-ink-2)]">{count}</span>
+                  </button>
                 );
               })}
-            </ScrollEdgeFade>
-          )}
+            </div>
+
+            {filteredItems.length === 0 ? (
+              <EmptyState title="没有匹配的装备" description="换个关键词，或切换左侧的经典 / 大乱斗 / 斗魂分类。" />
+            ) : (
+              <ScrollEdgeFade
+                className="min-h-0 flex-1"
+                innerClassName="sg-scroll flex flex-col gap-3 pr-1"
+              >
+                {(itemMode === "classic"
+                  ? ITEM_TIER_ORDER.filter((tier) => filteredItems.some((item) => item.tier === tier)).map((tier) => ({
+                      key: tier,
+                      label: tier,
+                      items: filteredItems.filter((item) => item.tier === tier),
+                    }))
+                  : [{ key: "all", label: "", items: filteredItems }]
+                ).map((group) => (
+                  <div key={group.key} className="flex flex-col gap-2">
+                    {group.label ? (
+                      <div className="text-[12px] font-semibold text-[var(--sg-ink-1)]">{group.label}</div>
+                    ) : null}
+                    <div className="grid grid-cols-4 gap-x-1.5 gap-y-3 sm:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+                      {group.items.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setItemDetailId(item.id)}
+                          onMouseEnter={(e) => {
+                            const r = e.currentTarget.getBoundingClientRect();
+                            setItemHover({
+                              id: item.id,
+                              rect: { left: r.left, top: r.top, bottom: r.bottom },
+                              pointer: { x: e.clientX, y: e.clientY },
+                            });
+                          }}
+                          onMouseLeave={() => setItemHover((prev) => (prev?.id === item.id ? null : prev))}
+                          className="flex h-full flex-col items-center gap-1.5 rounded-[12px] px-1 py-1.5 text-center transition hover:bg-[var(--sg-row-hover)]"
+                          title={item.name}
+                        >
+                          <ItemIcon itemRef={item.id} size="xl" />
+                          <span className="rk-item-name w-full text-[11px] font-medium leading-[1.3] text-[var(--sg-ink-0)]">
+                            {item.name}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </ScrollEdgeFade>
+            )}
+          </div>
         </SectionCard>
       ) : null}
-
       {tab === "runes" ? (() => {
         const q = search.trim().toLowerCase();
         const matches = (r: (typeof RUNES_DB)[number]) =>
@@ -1207,6 +1227,175 @@ export const GuidesPage = ({
           </p>
         </FloatingHoverCard>
       ) : null}
+      {itemHover
+        ? (() => {
+            const hoverItem = getItemMeta(itemHover.id);
+            if (!hoverItem) return null;
+            return (
+              <FloatingHoverCard
+                rect={itemHover.rect}
+                pointer={itemHover.pointer}
+                width={356}
+                zIndexClass="z-[122]"
+              >
+                <div className="flex items-start gap-2.5">
+                  <ItemIcon itemRef={hoverItem.id} size="lg" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-semibold leading-tight text-[var(--sg-ink-0)]">{hoverItem.name}</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span className="font-semibold text-[var(--sg-warning)]">{hoverItem.gold} 金</span>
+                      <StatusPill tone="blue">{hoverItem.tier}</StatusPill>
+                      {getItemModes(hoverItem).map((m) => (
+                        <StatusPill key={m} tone="neutral">
+                          {ITEM_MODE_LABELS[m]}
+                        </StatusPill>
+                      ))}
+                    </div>
+                    {hoverItem.tags.length > 0 ? (
+                      <div className="mt-1 text-[10px] leading-snug text-[var(--sg-ink-2)]">
+                        {hoverItem.tags.join(" · ")}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+                {hoverItem.stats ? (
+                  <div className="mt-2 rounded-[8px] bg-[var(--sg-fill-1)] px-2.5 py-1.5 text-[11px] font-medium leading-relaxed text-[var(--sg-blue-deep)]">
+                    {hoverItem.stats}
+                  </div>
+                ) : null}
+                {hoverItem.description || hoverItem.plaintext ? (
+                  <p className="mt-2 whitespace-pre-line text-[11px] leading-relaxed text-[var(--sg-ink-1)]">
+                    <GameText text={hoverItem.description || hoverItem.plaintext} />
+                  </p>
+                ) : null}
+                {hoverItem.buildsFrom.length > 0 ? (
+                  <div className="mt-2">
+                    <div className="text-[10px] font-semibold leading-[14px] text-[var(--sg-ink-1)]">合成路径</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1">
+                      {groupItemIds(hoverItem.buildsFrom).map(({ id: partId, count }, idx) => (
+                        <span
+                          key={partId}
+                          className="inline-flex items-center gap-1 rounded-[7px] border border-[var(--sg-glass-stroke)] px-1.5 py-0.5 text-[10px] text-[var(--sg-ink-1)]"
+                        >
+                          {idx > 0 ? <span className="text-[var(--sg-ink-2)]">+</span> : null}
+                          <ItemIcon itemRef={partId} size="xs" />
+                          {getItemMeta(partId)?.name ?? `#${partId}`}
+                          {count > 1 ? ` ×${count}` : ""}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+                {hoverItem.buildsInto.length > 0 ? (
+                  <div className="mt-2">
+                    <div className="text-[10px] font-semibold leading-[14px] text-[var(--sg-ink-1)]">可合成</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1">
+                      {hoverItem.buildsInto.slice(0, 8).map((nextId) => (
+                        <span
+                          key={nextId}
+                          className="inline-flex items-center gap-1 rounded-[7px] border border-[var(--sg-glass-stroke)] px-1.5 py-0.5 text-[10px] text-[var(--sg-ink-1)]"
+                        >
+                          <ItemIcon itemRef={nextId} size="xs" />
+                          {getItemMeta(nextId)?.name ?? `#${nextId}`}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </FloatingHoverCard>
+            );
+          })()
+        : null}
+      {itemDetail
+        ? createPortal(
+            <div
+              className="sg-modal-backdrop fixed inset-0 z-[220] flex items-center justify-center p-4"
+              onClick={() => setItemDetailId(null)}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={itemDetail.name}
+                className="max-h-[84vh] w-full max-w-[420px] overflow-y-auto rounded-[16px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-bg-0)] p-4 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+            <div className="flex items-start gap-3">
+              <ItemIcon itemRef={itemDetail.id} size="xl" />
+              <div className="min-w-0 flex-1">
+                <div className="text-[16px] font-semibold leading-tight text-[var(--sg-ink-0)]">{itemDetail.name}</div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="font-semibold text-[var(--sg-warning)]">{itemDetail.gold} 金</span>
+                  <StatusPill tone="blue">{itemDetail.tier}</StatusPill>
+                  {getItemModes(itemDetail).map((m) => (
+                    <StatusPill key={m} tone="neutral">
+                      {ITEM_MODE_LABELS[m]}
+                    </StatusPill>
+                  ))}
+                </div>
+                {itemDetail.tags.length > 0 ? (
+                  <div className="mt-1 text-[11px] text-[var(--sg-ink-2)]">{itemDetail.tags.join(" · ")}</div>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                aria-label="关闭装备详情"
+                onClick={() => setItemDetailId(null)}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--sg-ink-2)] transition hover:bg-[var(--sg-fill-2)] hover:text-[var(--sg-ink-0)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {itemDetail.stats ? (
+              <div className="mt-3 rounded-[10px] bg-[var(--sg-fill-1)] px-3 py-2 text-[12px] font-medium leading-relaxed text-[var(--sg-blue-deep)]">
+                {itemDetail.stats}
+              </div>
+            ) : null}
+            {itemDetail.description || itemDetail.plaintext ? (
+              <p className="mt-2.5 whitespace-pre-line text-[12px] leading-relaxed text-[var(--sg-ink-1)]">
+                <GameText text={itemDetail.description || itemDetail.plaintext} />
+              </p>
+            ) : null}
+            {itemDetail.buildsFrom.length > 0 ? (
+              <div className="mt-3">
+                <div className="text-[11px] font-semibold text-[var(--sg-ink-1)]">合成路径</div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {groupItemIds(itemDetail.buildsFrom).map(({ id: partId, count }, idx) => (
+                    <span
+                      key={partId}
+                      className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--sg-glass-stroke)] px-1.5 py-1 text-[11px] text-[var(--sg-ink-1)]"
+                    >
+                      {idx > 0 ? <span className="text-[var(--sg-ink-2)]">+</span> : null}
+                      <ItemIcon itemRef={partId} size="xs" />
+                      {getItemMeta(partId)?.name ?? `#${partId}`}
+                      {count > 1 ? ` ×${count}` : ""}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {itemDetail.buildsInto.length > 0 ? (
+              <div className="mt-3">
+                <div className="text-[11px] font-semibold text-[var(--sg-ink-1)]">可合成</div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {itemDetail.buildsInto.map((nextId) => (
+                    <button
+                      key={nextId}
+                      type="button"
+                      onClick={() => setItemDetailId(nextId)}
+                      className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--sg-glass-stroke)] px-1.5 py-1 text-[11px] text-[var(--sg-ink-1)] transition hover:border-[var(--sg-blue)]/40 hover:bg-[var(--sg-row-hover)]"
+                    >
+                      <ItemIcon itemRef={nextId} size="xs" />
+                      {getItemMeta(nextId)?.name ?? `#${nextId}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>,
+        document.body,
+      )
+        : null}
     </div>
   );
 };

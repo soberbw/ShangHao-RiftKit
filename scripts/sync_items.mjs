@@ -200,42 +200,76 @@ async function main() {
   const itemJson = await fetchJson(url);
   const all = Object.entries(itemJson.data);
 
-  // 只保留召唤师峡谷地图且有价格的商店可见装备
-  const shopItems = all.filter(
-    ([, info]) => info.maps?.["11"] === true && info.gold && info.gold.total > 0,
-  );
-  console.log(`item.json 共 ${all.length} 条，召唤师峡谷商店可见 ${shopItems.length} 条`);
+  // 三种资料库分类：经典（峡谷 map 11）、大乱斗（map 12）、斗魂（map 30）
+  const MODE_DEFS = [
+    { key: "classic", map: "11" },
+    { key: "aram", map: "12" },
+    { key: "arena", map: "30" },
+  ];
+  const availableIn = (info, map) => info.maps?.[map] === true && info.gold && info.gold.total > 0;
+  const allMap = new Map(all.map(([idStr, info]) => [Number(idStr), info]));
 
-  const idToName = new Map();
-  for (const [idStr, info] of shopItems) idToName.set(Number(idStr), info.name);
+  // 同一分类内同名装备（如峡谷版无尽之刃 3031 与大乱斗专属版 773031）只保留一份：
+  // 优先选「不是峡谷原版」的模式专属版本（77xxxx / 22xxxx），再按 id 从大到小兜底。
+  const idModes = new Map();
+  for (const { key, map } of MODE_DEFS) {
+    const byName = new Map();
+    for (const [idStr, info] of all) {
+      if (!availableIn(info, map)) continue;
+      const prev = byName.get(info.name);
+      // 经典优先基础 ID（1000~6999），避免 32xxxxx / 66xxxx 等模式变体顶替正常装备；
+      // 大乱斗/斗魂优先选不属于峡谷原版的模式专属版本（77xxxx / 22xxxx）
+      const rankOf = ([sid, sinfo]) =>
+        key === "classic" ? -Number(sid) : sinfo.maps?.["11"] === true ? 0 : 1;
+      if (
+        !prev ||
+        rankOf([idStr, info]) > rankOf(prev) ||
+        (rankOf([idStr, info]) === rankOf(prev) && Number(idStr) > Number(prev[0]))
+      ) {
+        byName.set(info.name, [idStr, info]);
+      }
+    }
+    for (const [idStr] of byName.values()) {
+      if (!idModes.has(idStr)) idModes.set(idStr, []);
+      idModes.get(idStr).push(key);
+    }
+  }
+  const unionIds = [...idModes.keys()].map(Number);
+  const idInUnion = new Set(unionIds);
+  console.log(
+    `item.json 共 ${all.length} 条；三套资料库合计 ${unionIds.length} 件（` +
+      MODE_DEFS.map(({ key }) => `${key}=${[...idModes.values()].filter((m) => m.includes(key)).length}`).join(" / ") +
+      "）",
+  );
 
   fs.mkdirSync(ICON_OUT, { recursive: true });
   const downloadTasks = [];
-  for (const [idStr] of shopItems) {
-    const dest = path.join(ICON_OUT, `${idStr}.png`);
+  for (const id of unionIds) {
+    const dest = path.join(ICON_OUT, `${id}.png`);
     downloadTasks.push(() =>
-      downloadFile(`https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/img/item/${idStr}.png`, dest),
+      downloadFile(`https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/img/item/${id}.png`, dest),
     );
   }
   const dlResults = await batchRun(downloadTasks, 16);
   const okCount = dlResults.filter(Boolean).length;
-  console.log(`图标下载 ${okCount}/${shopItems.length}`);
+  console.log(`图标下载 ${okCount}/${unionIds.length}`);
 
-  const items = shopItems
-    .map(([idStr, info]) => {
-      const id = Number(idStr);
+  const items = unionIds
+    .map((id) => {
+      const info = allMap.get(id);
       const statsFromHtml = extractStatsFromHtml(info.description);
       return {
         id,
         name: info.name,
         tier: classifyTier(info),
+        modes: idModes.get(String(id)),
         gold: info.gold.total,
         baseGold: info.gold.base ?? 0,
         sellGold: info.gold.sell ?? 0,
         tags: mapTags(info.tags),
         stats: statsFromHtml.length > 0 ? statsFromHtml.join(" · ") : formatStats(info.stats),
-        from: (info.from ?? []).map(Number).filter((x) => idToName.has(x)),
-        into: (info.into ?? []).map(Number).filter((x) => idToName.has(x)),
+        from: (info.from ?? []).map(Number).filter((x) => idInUnion.has(x)),
+        into: (info.into ?? []).map(Number).filter((x) => idInUnion.has(x)),
         plaintext: info.plaintext ?? "",
         description: extractEffectText(info.description),
       };
@@ -249,11 +283,12 @@ async function main() {
 
   const header = `// Auto-generated from Riot Data Dragon ${DDRAGON_VER} zh_CN item.json
 // 数据源：https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/data/zh_CN/item.json
-// 收录范围：召唤师峡谷（map 11）且商店可购买的全部装备
+// 收录范围：经典（map 11）/ 大乱斗（map 12）/ 斗魂（map 30）三套资料库装备；同分类内同名只保留模式对应版本
 export interface GeneratedItemMeta {
   id: number;
   name: string;
   tier: "基础" | "进阶" | "传说" | "鞋类" | "消耗品" | "打野" | "对线";
+  modes: ("classic" | "aram" | "arena")[];
   gold: number;
   baseGold: number;
   sellGold: number;
@@ -270,9 +305,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = `;
   fs.writeFileSync(DATA_OUT, `${header}${JSON.stringify(items, null, 2)};\n`, "utf8");
   console.log(`已写入 ${path.relative(ROOT, DATA_OUT)}（${items.length} 件）`);
 
-  const missing = shopItems
-    .map(([idStr]) => idStr)
-    .filter((idStr) => !dlResults[shopItems.findIndex(([x]) => x === idStr)]);
+  const missing = unionIds
+    .map((id) => String(id))
+    .filter((idStr) => !dlResults[unionIds.findIndex((x) => String(x) === idStr)]);
   if (missing.length > 0) {
     console.log(`图标缺失 ${missing.length} 个：${missing.slice(0, 20).join(", ")}`);
   }

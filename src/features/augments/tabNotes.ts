@@ -62,6 +62,8 @@ const PANEL_BOTTOM_RATIO = 0.65;
  */
 const NAME_ANCHOR_LEFT_RATIO = 0.226;
 const NAME_ANCHOR_RIGHT_RATIO = 0.304;
+/** 简述再往内让一段：避免压住玩家名字/召唤师 ID（左右列镜像同量让位） */
+const NOTE_SHIFT_RATIO = 0.03;
 /** 名字线相对行中心的上移量（相对行高；名字在行内上半行） */
 const ID_LINE_OFFSET = -0.277;
 /** 称号字号相对行高 */
@@ -273,11 +275,11 @@ export function noteSlot(
   const h = Math.max(18, Math.round(geo.rowH * NOTE_HEIGHT_RATIO));
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
   if (side === "left") {
-    const x = Math.round(geo.panelLeft + geo.panelW * NAME_ANCHOR_LEFT_RATIO + gap);
+    const x = Math.round(geo.panelLeft + geo.panelW * (NAME_ANCHOR_LEFT_RATIO + NOTE_SHIFT_RATIO) + gap);
     const limit = Math.round(geo.panelLeft + geo.panelW * INNER_LIMIT_LEFT_RATIO);
     return { x, y, w: Math.max(0, limit - x), h, align: "left" };
   }
-  const right = Math.round(geo.panelRight - geo.panelW * NAME_ANCHOR_RIGHT_RATIO - gap);
+  const right = Math.round(geo.panelRight - geo.panelW * (NAME_ANCHOR_RIGHT_RATIO + NOTE_SHIFT_RATIO) - gap);
   const limit = Math.round(geo.panelRight - geo.panelW * INNER_LIMIT_RIGHT_RATIO);
   return { x: limit, y, w: Math.max(0, right - limit), h, align: "right" };
 }
@@ -502,7 +504,7 @@ function measureTextWidth(text: string, fontSpec: string, fallbackCharW: number)
 }
 
 /**
- * 每行行首的段位徽章：深色半透明小胶囊 + 本地段位徽章图像 + 小段罗马数字（如翡翠 IV）。
+ * 每行行首的段位徽章：深色半透明小胶囊 + 本地段位徽章图像 + 两字段位简称 + 小段罗马数字（如翡翠 IV）。
  * 未定级没有对应徽章图，用浅灰小字显示「未定级」；徽章图异步加载完成后回调重绘。
  */
 function rankBadge(
@@ -521,12 +523,14 @@ function rankBadge(
   const h = rankBadgeHeight(geo);
   const iconSize = Math.round(h * 0.82);
   const padX = Math.max(4, Math.round(font * 0.3));
-  const iconGap = parts.division ? Math.max(2, Math.round(font * 0.18)) : 0;
+  const iconGap = Math.max(2, Math.round(font * 0.18));
+  const tierW = parts.unranked ? 0 : measureTextWidth(parts.tier, `600 ${divFont}px ${NOTE_FONT}`, divFont);
+  const divGap = parts.division ? Math.max(2, Math.round(font * 0.14)) : 0;
   const divW = parts.division ? measureTextWidth(parts.division, `700 ${divFont}px ${NOTE_FONT}`, divFont) : 0;
   const textW = parts.unranked ? measureTextWidth(text, `600 ${font}px ${GAME_FONT}`, font) : 0;
   const width = parts.unranked
     ? textW + padX * 2
-    : padX + iconSize + iconGap + divW + padX;
+    : padX + iconSize + iconGap + tierW + divGap + divW + padX;
   const box = rankTagBox(bounds, side, rowIndex, nameWidth, pillWidth, width);
   if (!box) return null;
   const { w } = box;
@@ -576,12 +580,16 @@ function rankBadge(
     ctx.fillStyle = "rgba(240, 230, 210, 0.16)";
     ctx.fill();
   }
+  const tx = ix + iconSize + iconGap;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = ink;
+  ctx.font = `600 ${divFont}px ${NOTE_FONT}`;
+  ctx.fillText(parts.tier, tx, h * 0.53);
   if (parts.division) {
     ctx.font = `700 ${divFont}px ${NOTE_FONT}`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = ink;
-    ctx.fillText(parts.division, ix + iconSize + iconGap, h * 0.53);
+    ctx.fillStyle = sub;
+    ctx.fillText(parts.division, tx + tierW + divGap, h * 0.53);
   }
   return { ...box, pixels: encodePixels(canvas) };
 }

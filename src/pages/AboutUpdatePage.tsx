@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Coffee, Download, RefreshCw, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { CheckCircle2, Coffee, RefreshCw, X } from "lucide-react";
 import { BrandMark, Button, SectionCard, StatusPill } from "@/design-system/components";
 import { gameDataStatus } from "@/data/gameDataPackage";
 import { desktopBridge, isTauriRuntime, type UpdateStatus } from "@/services/bridge";
@@ -11,7 +12,6 @@ const SPONSOR_QR_ASSET = "/sponsor-qr.jpg";
 export const AboutUpdatePage = () => {
   const pushToast = useAppStore((s) => s.pushToast);
   const [appVersion, setAppVersion] = useState<string | null>(null);
-  const [updateCheckResult, setUpdateCheckResult] = useState<string>("");
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
   const [checking, setChecking] = useState(false);
   const [restarting, setRestarting] = useState(false);
@@ -50,30 +50,48 @@ export const AboutUpdatePage = () => {
 
   const runUpdateCheck = async () => {
     if (!isTauriRuntime()) {
-      setUpdateCheckResult("浏览器预览模式无法检查更新，请在桌面客户端中使用。");
+      pushToast({
+        tone: "warning",
+        title: "浏览器预览模式无法检查更新",
+        detail: "请在桌面客户端中使用。",
+      });
       return;
     }
     setChecking(true);
-    setUpdateCheckResult("正在检查更新…");
     try {
       const checked = await desktopBridge.updateCheck();
       if (!checked) {
-        setUpdateCheckResult("暂时无法获取版本信息，请稍后重试。");
+        pushToast({ tone: "warning", title: "暂时无法获取版本信息", detail: "请稍后重试。" });
         return;
       }
       setUpdateStatus(checked);
       if (checked.phase === "failed") {
-        setUpdateCheckResult(checked.message ?? "检查更新失败，请检查网络后重试。");
+        pushToast({
+          tone: "warning",
+          title: "检查更新失败",
+          detail: checked.message ?? "请检查网络后重试。",
+        });
         return;
       }
       if (checked.phase !== "available") {
-        setUpdateCheckResult(checked.message ?? `当前已是最新版本（v${checked.currentVersion}）`);
+        pushToast({
+          tone: "success",
+          title: `当前已是最新版本（v${checked.currentVersion}）`,
+        });
         return;
       }
-      setUpdateCheckResult(`发现新版本 ${checked.latestVersion}，正在后台下载…`);
+      pushToast({
+        tone: "info",
+        title: `发现新版本 ${checked.latestVersion}`,
+        detail: "正在后台下载…",
+      });
       const staged = await desktopBridge.updateDownload();
       if (staged) setUpdateStatus(staged);
-      setUpdateCheckResult(staged?.message ?? "新版本已下载并校验，退出或空闲时会自动生效。");
+      pushToast({
+        tone: "success",
+        title: "新版本已下载并校验",
+        detail: staged?.message ?? "退出或空闲时会自动生效。",
+      });
     } finally {
       setChecking(false);
     }
@@ -88,17 +106,6 @@ export const AboutUpdatePage = () => {
   };
 
   const data = gameDataStatus();
-  const statusLine = updateCheckResult
-    ? updateCheckResult
-    : updateStatus?.phase === "staged"
-      ? `新版本 v${updateStatus.latestVersion ?? ""} 已下载并校验完成，退出或空闲时会自动生效`
-      : updateStatus?.phase === "downloading"
-        ? "正在后台下载新版本…"
-        : updateStatus?.phase === "checking"
-          ? "正在后台检查更新…"
-          : updateStatus?.phase === "idle" && updateStatus.latestVersion
-            ? `已是最新版本（v${updateStatus.currentVersion}）· 自动更新已开启`
-            : "自动更新已开启：后台静默检查，退出或空闲时自动生效";
 
   return (
     <div className="sg-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
@@ -127,18 +134,14 @@ export const AboutUpdatePage = () => {
                 <span className="text-[16px] font-bold tracking-tight text-[var(--sg-ink-0)]">
                   上号 · 峡谷工具箱
                 </span>
+                <CheckCircle2
+                  className="h-4 w-4 shrink-0 text-[var(--sg-success)]"
+                  aria-label="自动更新已开启"
+                />
                 <StatusPill tone="blue">v{appVersion ?? "—"}</StatusPill>
                 <StatusPill tone="neutral">
                   资料 {data.patch ?? "内置版"}
                 </StatusPill>
-              </div>
-              <div className="mt-1 flex items-center gap-1.5 text-[12px] text-[var(--sg-ink-1)]">
-                {updateStatus?.phase === "staged" ? (
-                  <Download className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" />
-                ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--sg-success)]" />
-                )}
-                <span>{statusLine}</span>
               </div>
             </div>
           </div>
@@ -160,8 +163,9 @@ export const AboutUpdatePage = () => {
       </SectionCard>
 
       {sponsorOpen ? (
+        createPortal(
         <div
-          className="fixed inset-0 z-[140] flex items-center justify-center bg-slate-900/12 p-4"
+          className="sg-modal-backdrop fixed inset-0 z-[220] flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="请作者喝一瓶红药水"
@@ -171,11 +175,6 @@ export const AboutUpdatePage = () => {
             className="relative w-full max-w-[348px]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* 仅在弹窗小区域外缘做自然羽化高斯模糊，不整屏糊化软件界面 */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-6 rounded-[40px] bg-white/45 backdrop-blur-[20px] [mask-image:radial-gradient(closest-side,rgba(0,0,0,0.96)_72%,transparent_100%)]"
-            />
             <div className="rk-local-blur-card relative rounded-[22px] p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -212,7 +211,9 @@ export const AboutUpdatePage = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
+        )
       ) : null}
     </div>
   );

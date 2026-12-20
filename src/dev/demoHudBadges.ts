@@ -97,7 +97,6 @@ export function demoSkinInfo(onIconReady?: () => void) {
     {
       ...champSkinInfoLabel({
         ...skinInfoBox(DEMO_BOUNDS),
-        title: "虚幻武器法坦流",
         tier: "T1",
         winRate: 54.32,
         picksLabel: "高选取率海克斯",
@@ -106,10 +105,10 @@ export function demoSkinInfo(onIconReady?: () => void) {
           { name: "回归基本功", iconUrl: "/lol-assets/augments/backtobasics_large.webp" },
           { name: "利刃华尔兹", iconUrl: "/lol-assets/augments/bladewaltz_large.webp" },
         ],
-        summary: "围绕虚幻武器叠层，靠心之钢堆血量后转AP装备收割。",
+        advice: "前期Q补刀顺便消耗，E命中后再R近身；W烟雾里躲技能回能量，团战等第一波控制交完再切后排。",
         onIconReady,
       }),
-      label: "皮肤展示区 · 英雄简要说明（玩法 / 层级胜率 / 高选取率海克斯或主推符文）",
+      label: "皮肤展示区 · 英雄简要说明（T级胜率 / 对局建议 / 高选取率海克斯或主推符文）",
     },
   ];
 }

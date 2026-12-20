@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Hand, Zap } from "lucide-react";
 import { Button } from "@/design-system/components";
 import { loadConfig, saveConfig } from "@/services/configStore";
@@ -40,8 +41,8 @@ export const FirstRunGuide = () => {
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-6">
+  return createPortal(
+    <div className="sg-modal-backdrop fixed inset-0 z-[220] flex items-center justify-center p-6">
       <div className="w-full max-w-[440px] rounded-[16px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] p-5 shadow-[var(--sg-content-shadow)]">
         <div className="flex items-center gap-2">
           <Zap className="h-4 w-4 text-[var(--sg-blue)]" />
@@ -91,6 +92,7 @@ export const FirstRunGuide = () => {
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

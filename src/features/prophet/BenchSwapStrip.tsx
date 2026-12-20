@@ -47,7 +47,7 @@ export const BenchSwapStrip = () => {
     void load();
     const timer = window.setInterval(() => {
       if (!document.hidden) void load();
-    }, 1200);
+    }, 450);
     return () => {
       alive = false;
       window.clearInterval(timer);
@@ -58,19 +58,23 @@ export const BenchSwapStrip = () => {
     async (id: number) => {
       if (busyId !== null) return;
       const name = CHAMPIONS_DB.find((c) => c.id === id)?.name ?? `英雄 #${id}`;
+      if (id === currentChampionId) {
+        pushToast({ tone: "info", title: `当前已经是 ${name}` });
+        return;
+      }
       setBusyId(id);
       try {
         const res = await desktopBridge.grabAramBenchChampion(id);
         pushToast({
           tone: res.ok ? "success" : "warning",
-          title: res.ok ? `已切换到 ${name}` : "换人失败",
-          detail: res.message,
+          title: res.ok ? `已秒换为 ${name}` : "换人失败",
+          detail: res.ok ? "直接走客户端接口，不受客户端侧冷却限制；客户端上方仍会显示冷却条" : res.message,
         });
       } finally {
         setBusyId(null);
       }
     },
-    [busyId, pushToast],
+    [busyId, currentChampionId, pushToast],
   );
 
   if (phase !== "champ-select" || !draft.active) return null;
@@ -78,8 +82,13 @@ export const BenchSwapStrip = () => {
   if (bench.length === 0) return null;
 
   return (
-    <div className="flex items-center gap-2 rounded-[10px] bg-[var(--sg-fill-1)] px-2 py-1.5">
-      <span className="shrink-0 text-[11px] font-medium text-[var(--sg-ink-2)]">可用</span>
+    <div
+      className="flex items-center gap-2 rounded-[10px] bg-[var(--sg-fill-1)] px-2 py-1.5"
+      title="点击头像直接换入，不等客户端冷却；客户端上方仍会显示冷却条，但这里可以继续换"
+    >
+      <span className="shrink-0 text-[11px] font-medium text-[var(--sg-ink-2)]">
+        可用 <span className="text-[var(--sg-blue-deep)]">· 点击秒换</span>
+      </span>
       <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto">
         {bench.map((card) => {
           const name = CHAMPIONS_DB.find((c) => c.id === card.championId)?.name ?? `英雄 #${card.championId}`;
@@ -92,7 +101,7 @@ export const BenchSwapStrip = () => {
               type="button"
               disabled={busyId !== null}
               onClick={() => void swap(card.championId)}
-              title={`点击切换到 ${name}${tier && sample ? ` · ${tier} · ${sample.win.toFixed(1)}%` : ""}`}
+              title={`点击秒换 ${name}（无视客户端冷却）${tier && sample ? ` · ${tier} · ${sample.win.toFixed(1)}%` : ""}`}
               className={`relative shrink-0 rounded-full p-0.5 transition disabled:opacity-50 ${
                 current
                   ? "ring-2 ring-[var(--sg-blue)]"

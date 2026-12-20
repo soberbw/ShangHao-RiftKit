@@ -8,6 +8,7 @@
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { getChampionDisplayName } from "@/data/lolAssets";
 import { mayhem } from "@/data/haidouData";
+import { resolveSummonerSpell, type LiveSpell } from "@/features/cooldowns/spellMeta";
 
 export type LiveTeam = "ORDER" | "CHAOS";
 
@@ -25,6 +26,8 @@ export interface LivePlayer {
   cs: number;
   goldSpent: number;
   items: string[];
+  /** 召唤师技能（Live Client 公开数据里的两项；旧测试/演示数据可能缺省） */
+  spells?: LiveSpell[];
 }
 
 export interface LiveEvent {
@@ -62,6 +65,13 @@ function parsePlayer(raw: unknown): LivePlayer | null {
   const scores = obj(p.scores);
   const items = arr(p.items).map((i) => obj(i));
   const goldSpent = items.reduce((sum, it) => sum + num(it.price) * Math.max(1, num(it.count, 1)), 0);
+  const rawSpells = obj(p.summonerSpells);
+  const spells = [rawSpells.summonerSpellOne, rawSpells.summonerSpellTwo]
+    .map((s) => {
+      const sp = obj(s);
+      return resolveSummonerSpell(sp.rawDisplayName, sp.displayName);
+    })
+    .filter((s): s is LiveSpell => s !== null);
   return {
     championName,
     championCn: getChampionDisplayName(championName),
@@ -76,6 +86,7 @@ function parsePlayer(raw: unknown): LivePlayer | null {
     cs: num(scores.creepScore),
     goldSpent,
     items: items.map((it) => str(it.displayName)).filter(Boolean),
+    ...(spells.length ? { spells } : {}),
   };
 }
 

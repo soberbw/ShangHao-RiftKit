@@ -1,0 +1,65 @@
+{
+ "source": "掌上英雄联盟（掌盟）App 录屏 OCR 抽取",
+ "modeScope": "海克斯大乱斗（ARAM: Mayhem / 掌盟「海克斯大乱斗」专区），不含峡谷/匹配",
+ "patch": "16.24",
+ "dataUpdatedLabel": "12-19（掌盟页面「最近更新：12-19」）",
+ "recordedAt": "2026-12-20 13:26（视频 ScreenRecording_12-20-2026 13-26-50_1.MP4，约 4 分 47 秒）",
+ "extractedAt": "2026-12-20",
+ "extraction": {
+  "frames": 287,
+  "ocr": "RapidOCR(PP-OCRv4 onnx) + 人工模板匹配",
+  "augmentRows": 234,
+  "heroRows": 173,
+  "topHeroes": "掌盟每行 6 个英雄头像（2×3），用官方 173 个头像模板匹配识别并多帧多数投票；conf<0.6 的匹配已保留并标注置信度",
+  "tierBadge": "掌盟 T 级为盾牌数字 0–4（用户口述的 T0/T1/T2 实际页面有 T0–T4）；用徽章色相 + 数字模板双重判定，两者几乎全部一致",
+  "score": "青色 ★ 徽章数字 = 网友评分（1–10，保留 1 位小数）；英雄榜另有「英雄评分」及 5 星分布（录屏只展开了卡牌大师）",
+  "ranking": "掌盟「综合」排序名次（符文排行按胜率降序；英雄榜名次为掌盟综合榜）"
+ },
+ "heroTierDistribution": {
+  "0": 7,
+  "1": 19,
+  "2": 26,
+  "3": 18,
+  "4": 103
+ },
+ "validation": {
+  "heroWinRateVsARAMHex16_24_1218": {
+   "matched": 173,
+   "meanAbsDiffPct": 0.13,
+   "maxDiff": {
+    "title": "风暴之怒",
+    "palm": 52.61,
+    "aramhex": 53.95,
+    "diffPct": 1.34
+   }
+  },
+  "augmentOnlyInPalm": [
+   "尊我为王"
+  ],
+  "note": "掌盟与 ARAMHex 12-18 英雄胜率平均只差 0.13 个百分点，说明 OCR 数值可靠；差异主要来自更新时间（掌盟 12-19）与口径。"
+ },
+ "ratingDetail": {
+  "heroTitle": "卡牌大师",
+  "score": 6.7,
+  "ratingCount": 778,
+  "distribution": {
+   "5": 42.5,
+   "4": 11.6,
+   "3": 9.1,
+   "2": 10.2,
+   "1": 26.6
+  },
+  "commentSample": "新版本回响释放Q卡牌真是海斗...",
+  "commentLikes": 81
+ },
+ "files": [
+  "augments.json",
+  "heroes.json",
+  "partners.json"
+ ],
+ "usagePolicy": {
+  "userScore": "网友评分（符文★评分、英雄评分）仅作娱乐/玩家口碑展示，与英雄或海克斯强度无正相关，不参与强度判断、排序、推荐评分",
+  "heroScore": "英雄评分不纳入任何分析（录屏中只展开了卡牌大师的评分详情，仅作为原始快照保留，不展示/不使用）",
+  "strengthBasis": "强度与推荐只用客观统计：多源共识胜率（带样本量与置信区间）、选取率、英雄×海克斯条件胜率、阶段/分段数据、阵容与已选联动"
+ }
+}

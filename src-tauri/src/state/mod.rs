@@ -325,6 +325,8 @@ impl GameStateService {
             let mut previous = None;
             let mut pending = None;
             let mut roster = Vec::new();
+            // 换局后旧的渐进推送立即作废，避免上一场的半成品席位覆盖新阵容
+            let scout_token = Arc::new(std::sync::atomic::AtomicU64::new(0));
             loop {
                 // 已请求退出：不再发起新的 LCU 请求
                 if self.stopped.load(Ordering::SeqCst) {
@@ -341,6 +343,7 @@ impl GameStateService {
                 if previous.as_ref() != Some(&context) {
                     pending = None;
                     last_lobby_scout = None;
+                    scout_token.fetch_add(1, Ordering::SeqCst);
                     let changed = previous.as_ref().is_some_and(
                         |(_, generation, id): &(ClientPhase, u64, Option<String>)| {
                             *generation != snap.session_id
@@ -453,8 +456,24 @@ impl GameStateService {
                         pending = Some(rx);
                         let svc = self.lcu.clone();
                         let path = self.custom_path();
+                        let my_token = scout_token.fetch_add(1, Ordering::SeqCst) + 1;
+                        let notify = {
+                            let rt = Arc::clone(&self);
+                            let app_cb = app.clone();
+                            let lobby_cb = lobby_id.clone();
+                            let token = Arc::clone(&scout_token);
+                            Some(Arc::new(move |slots: Vec<serde_json::Value>| {
+                                if slots.is_empty() || token.load(Ordering::SeqCst) != my_token {
+                                    return;
+                                }
+                                rt.update_lobby_slots(slots, lobby_cb.clone(), &app_cb);
+                            })
+                                as Arc<dyn Fn(Vec<serde_json::Value>) + Send + Sync>)
+                        };
                         tauri::async_runtime::spawn(async move {
-                            let slots = svc.fetch_live_lobby_scout(path.as_deref(), rank).await;
+                            let slots = svc
+                                .fetch_live_lobby_scout(path.as_deref(), rank, notify)
+                                .await;
                             let _ = tx.send(slots);
                         });
                     }

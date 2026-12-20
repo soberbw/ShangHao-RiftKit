@@ -5,6 +5,7 @@ import {
   estimateDisplayUnits,
   LOBBY_REPORT_PRESETS,
   resolveEffectiveReportFormat,
+  type LobbyReportFormatConfig,
 } from "@/features/prophet/chatReportFormatter";
 import { DEFAULT_ACCOUNT_CONFIG, normalizeAccount } from "@/stores/slices/automationSlice";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
@@ -65,7 +66,7 @@ function slot(index: number, role: string, isSelf = false): LobbySlotAnalysis {
 }
 
 describe("自动播报内容", () => {
-  it("楼层与分路同时显示、战力、档位、胜率与单值 KDA", () => {
+  it("极简单行只显示楼层、战力、档位、带「胜率」前缀的百分比与单值 KDA，不再输出分路", () => {
     const slots = [
       slot(0, "TOP", true),
       slot(1, "JUNGLE"),
@@ -76,34 +77,31 @@ describe("自动播报内容", () => {
     const lines = buildAutoBroadcastLines(slots, {
       horseTiers: DEFAULT_HORSE_TIERS,
       includeSelf: true,
+      format: { preset: "standard" },
     });
 
     expect(lines[0].length).toBeLessThanOrEqual(15);
     // 固定首行品牌标题（不暴露后台查询场次）
     expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
-    // 默认「极简单行」：表头 + 5 人各 1 行
+    // 显式选择「极简单行」：表头 + 5 人各 1 行
     expect(lines).toHaveLength(6);
-    expect(lines[1]).toContain("1楼 上单");
-    expect(lines[2]).toContain("2楼 打野");
+    expect(lines[1]).toMatch(/^1楼｜/);
+    expect(lines[2]).toMatch(/^2楼｜/);
     for (const line of lines.slice(1)) {
-      expect(line).toMatch(/^\d楼 /);
+      expect(line).toMatch(/^\d楼｜/);
       expect(line).toContain("战力 ");
+      expect(line).toContain("胜率");
       expect(line).toContain("%");
       expect(line).not.toMatch(/[\r\n]/);
-      // KD 只展示一个比值，不再出现 "a/b/c"
+      // 分路已从战报中删除
+      for (const role of ["上单", "打野", "中单", "下路", "辅助"]) {
+        expect(line).not.toContain(role);
+      }
+      // KD 只展示一个比值，保留 1 位小数
       expect(line).toMatch(/KD \d+\.\d/);
+      expect(line).not.toMatch(/KD \d+\.\d{2}/);
       expect(line).not.toMatch(/KD \d+\/\d+/);
       expect(line).not.toContain("评分");
-    }
-    // 显式选择「双行战绩」时才追加第二行近期战绩
-    const detailed = buildAutoBroadcastLines(slots, {
-      horseTiers: DEFAULT_HORSE_TIERS,
-      includeSelf: true,
-      format: { preset: "detail" },
-    });
-    expect(detailed).toHaveLength(11);
-    for (const detailLine of detailed.slice(1).filter((_, i) => i % 2 === 1)) {
-      expect(detailLine).toMatch(/^(近期|🔥\d+连胜|💔\d+连败) /);
     }
   });
 
@@ -114,12 +112,15 @@ describe("自动播报内容", () => {
   });
 });
 
-it("按分路发战报时保留补位玩家的原楼层", () => {
+it("战报保留补位玩家的原楼层，且不再输出分路", () => {
   const lines = buildAutoBroadcastLines([slot(0, "TOP"), slot(2, "FLEX")], {
-    horseTiers: DEFAULT_HORSE_TIERS, includeSelf: true,
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    format: { preset: "standard" },
   });
-  expect(lines[1]).toMatch(/^1楼 上单｜/);
+  expect(lines[1]).toMatch(/^1楼｜/);
   expect(lines[2]).toMatch(/^3楼｜/);
+  expect(lines[1]).not.toContain("上单");
 });
 
 it("战报中时间只影响战力，普通胜率排除短局", () => {
@@ -131,10 +132,14 @@ it("战报中时间只影响战力，普通胜率排除短局", () => {
   ];
   const lines = buildAutoBroadcastLines([player], { horseTiers: DEFAULT_HORSE_TIERS, includeSelf: true });
   expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
-  expect(lines[1]).toContain("50%");
+  // 默认模板是五字概括，胜率保留 1 位小数
+  expect(lines[1]).toContain("胜率50.0%");
 });
 
-it("支持标准/自定义排版，旧预设名自动迁移到标准，且固定保留首行标题不被移除", () => {
+const legacyFormat = (raw: Record<string, unknown>) =>
+  raw as unknown as LobbyReportFormatConfig;
+
+it("旧预设名（自定义拼图/双行战绩等）统一回落到当前默认的五字概括，且固定保留首行标题", () => {
   const players = [slot(0, "TOP", true), slot(1, "JUNGLE")];
   const standard = buildAutoBroadcastLines(players, {
     horseTiers: DEFAULT_HORSE_TIERS,
@@ -142,45 +147,46 @@ it("支持标准/自定义排版，旧预设名自动迁移到标准，且固定
     format: { preset: "standard" },
   });
   expect(standard[0]).toBe("【RiftKit｜峡谷工具箱】");
-  expect(standard[1]).toContain("战力 ");
+  expect(standard[1]).toMatch(/^1楼｜战力 /);
+  expect(standard[1]).toContain("胜率");
   expect(standard[1]).toContain("KD ");
   expect(standard[1]).not.toMatch(/[★◆▲●▽]/);
 
-  const customMinimal = buildAutoBroadcastLines(players, {
+  const defaultCommentary = buildAutoBroadcastLines(players, {
     horseTiers: DEFAULT_HORSE_TIERS,
     includeSelf: true,
-    format: {
-      preset: "custom",
-      showRole: false,
-      scoreMode: "off",
-      tierMode: "off",
-      winRateMode: "off",
-      kdaMode: "off",
-      separator: "·",
-    },
   });
-  // 自定义即使把可选字段全关也保留固定首行与保底战力数字
-  expect(customMinimal[0]).toBe("【RiftKit｜峡谷工具箱】");
-  expect(customMinimal[1]).toMatch(/^1楼·\d+/);
-});
+  expect(defaultCommentary[1]).toMatch(/^1楼: \S+ [\u4e00-\u9fa5]{5} \| 胜率/);
 
-it("支持拼图顺序自定义字段排列，分路/楼层/称号/胜率可自由拖动组合", () => {
-  const players = [slot(0, "JUNGLE", true)];
-  const lines = buildAutoBroadcastLines(players, {
+  // 旧自定义拼图字段全部忽略，输出与默认五字概括完全一致
+  const legacyCustom = buildAutoBroadcastLines(players, {
     horseTiers: DEFAULT_HORSE_TIERS,
     includeSelf: true,
-    format: {
+    format: legacyFormat({
       preset: "custom",
       showRole: true,
-      scoreMode: "short",
-      tierMode: "icon",
-      winRateMode: "int",
-      kdaMode: "off",
-      separator: "｜",
       blockOrder: ["role", "floor", "tier", "winRate"],
-    },
+      separator: "·",
+    }),
   });
-  expect(lines[1]).toMatch(/^打野｜1楼｜[★◆▲●▽]\S+｜100%$/);
+  expect(legacyCustom).toEqual(defaultCommentary);
+
+  // 旧 detail 不再追加第二行，同样回落到默认五字概括
+  const legacyDetail = buildAutoBroadcastLines(players, {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    format: legacyFormat({ preset: "detail" }),
+  });
+  expect(legacyDetail).toEqual(defaultCommentary);
+});
+
+it("预设列表保留三个模板，默认是五字概括", () => {
+  expect(LOBBY_REPORT_PRESETS.map((p) => p.id)).toEqual(["commentary", "standard", "circles"]);
+  expect(LOBBY_REPORT_PRESETS.map((p) => p.label)).toEqual(["五字概括", "极简单行", "胜负圈圈"]);
+  expect(LOBBY_REPORT_PRESETS[0].badge).toBe("默认");
+  expect(resolveEffectiveReportFormat(undefined).preset).toBe("commentary");
+  expect(resolveEffectiveReportFormat().preset).toBe("commentary");
+  expect(LOBBY_REPORT_PRESETS.some((p) => p.label === "双行战绩")).toBe(false);
 });
 
 it("按当前队列隔离战绩池：排位房不混入大乱斗，无同类战绩时兜底全模式", () => {
@@ -196,6 +202,7 @@ it("按当前队列隔离战绩池：排位房不混入大乱斗，无同类战�
     horseTiers: DEFAULT_HORSE_TIERS,
     includeSelf: true,
     queueId: 420,
+    format: { preset: "standard" },
   });
   expect(rankedLines[1]).toContain("100%");
 
@@ -204,6 +211,7 @@ it("按当前队列隔离战绩池：排位房不混入大乱斗，无同类战�
     horseTiers: DEFAULT_HORSE_TIERS,
     includeSelf: true,
     queueId: 2400,
+    format: { preset: "standard" },
   });
   expect(hexLines[1]).toContain("0%");
 
@@ -212,11 +220,12 @@ it("按当前队列隔离战绩池：排位房不混入大乱斗，无同类战�
     horseTiers: DEFAULT_HORSE_TIERS,
     includeSelf: true,
     queueId: 1700,
+    format: { preset: "standard" },
   });
   expect(arenaFallback[1]).toContain("25%");
 });
 
-it("双行战绩方案每层输出完整 2 行：第 1 行总览，第 2 行按单行宽度自动排入近几场 K/D/A 胜负", () => {
+it("双行战绩模板已删除：旧 detail 配置也只输出每名玩家 1 行五字概括", () => {
   const players = [0, 1, 2, 3, 4].map((i) => {
     const p = slot(i, i === 0 ? "JUNGLE" : "MID", i === 0);
     p.matches = [
@@ -232,46 +241,18 @@ it("双行战绩方案每层输出完整 2 行：第 1 行总览，第 2 行按�
   const lines = buildAutoBroadcastLines(players, {
     horseTiers: DEFAULT_HORSE_TIERS,
     includeSelf: true,
-    format: { preset: "detail" },
+    format: legacyFormat({ preset: "detail" }),
   });
 
-  // 1 行标题 + 5 名玩家 × 2 行 = 11 行
-  expect(lines).toHaveLength(11);
+  // 1 行标题 + 5 名玩家各 1 行 = 6 行，不再出现第二行近期战绩
+  expect(lines).toHaveLength(6);
   expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
-  expect(lines[1]).toMatch(/^1楼 打野｜战力 /);
-  expect(lines[2]).toBe("近期 8/2/7胜 12/1/6胜 5/4/9负 9/3/11胜");
-
-  // 有 4 连胜时第 2 行自动替换前缀并保持单行不折行（<= 38 半角位）
-  const streakPlayer = slot(0, "JUNGLE", true);
-  streakPlayer.matches = [
-    { ...match(1), kills: 8, deaths: 2, assists: 7, win: true },
-    { ...match(2), kills: 12, deaths: 1, assists: 6, win: true },
-    { ...match(3), kills: 9, deaths: 3, assists: 11, win: true },
-    { ...match(4), kills: 7, deaths: 2, assists: 8, win: true },
-    { ...match(5), kills: 5, deaths: 4, assists: 9, win: false },
-  ];
-  const streakLines = buildAutoBroadcastLines([streakPlayer], {
-    horseTiers: DEFAULT_HORSE_TIERS,
-    includeSelf: true,
-    format: { preset: "detail" },
-  });
-  expect(streakLines[2]).toMatch(/^🔥4连胜 /);
-  expect(estimateDisplayUnits(streakLines[2])).toBeLessThanOrEqual(38);
-
-  const lossPlayer = slot(1, "TOP");
-  lossPlayer.matches = [
-    { ...match(1), kills: 2, deaths: 6, assists: 4, win: false },
-    { ...match(2), kills: 1, deaths: 5, assists: 3, win: false },
-    { ...match(3), kills: 3, deaths: 7, assists: 5, win: false },
-    { ...match(4), kills: 8, deaths: 2, assists: 7, win: true },
-  ];
-  const lossLines = buildAutoBroadcastLines([lossPlayer], {
-    horseTiers: DEFAULT_HORSE_TIERS,
-    includeSelf: true,
-    format: { preset: "detail" },
-  });
-  expect(lossLines[2]).toMatch(/^💔3连败 /);
-  expect(estimateDisplayUnits(lossLines[2])).toBeLessThanOrEqual(38);
+  expect(lines[1]).toMatch(/^1楼: \S+ [\u4e00-\u9fa5]{5} \| 胜率/);
+  for (const line of lines.slice(1)) {
+    expect(line).toMatch(/^\d楼: /);
+    expect(line).not.toMatch(/^(近期|🔥\d+连胜|💔\d+连败) /);
+    expect(estimateDisplayUnits(line)).toBeLessThanOrEqual(46);
+  }
 });
 
 it("悬浮窗阵容提示：不足 3 人亮英雄时不提示，3 名 AD 缺 AP 时给出发送提示", () => {
@@ -289,29 +270,197 @@ it("悬浮窗阵容提示：不足 3 人亮英雄时不提示，3 名 AD 缺 AP 
   expect(tip?.chatLine).toContain("【RiftKit｜阵容提示】");
 });
 
-describe("战报格式默认迁移只执行一次", () => {
-  const detailFormat = () => {
-    const found = LOBBY_REPORT_PRESETS.find((p) => p.id === "detail");
-    if (!found) throw new Error("缺少双行战绩预设");
-    return resolveEffectiveReportFormat({ preset: "detail", ...found.config });
-  };
-
-  it("不带迁移标记的老账号（旧默认双行战绩）迁到极简单行并打上标记", () => {
-    const legacy = normalizeAccount({
-      prophetConfig: { ...DEFAULT_ACCOUNT_CONFIG.prophetConfig, lobbyReportFormat: detailFormat() },
+describe("五字概括战报模板", () => {
+  it("每行由楼层、表情、5 个汉字概括、胜率与保留 1 位小数的 KD 组成", () => {
+    const slots = [
+      slot(0, "TOP", true),
+      slot(1, "JUNGLE"),
+      slot(2, "MID"),
+      slot(3, "ADC"),
+      slot(4, "SUPPORT"),
+    ];
+    const lines = buildAutoBroadcastLines(slots, {
+      horseTiers: DEFAULT_HORSE_TIERS,
+      includeSelf: true,
+      format: { preset: "commentary" },
     });
-    expect(legacy.prophetConfig.lobbyReportFormat?.preset).toBe("standard");
-    expect(legacy.reportDefaultMigrated).toBe(true);
+    expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+    expect(lines).toHaveLength(6);
+    for (const line of lines.slice(1)) {
+      expect(line).toMatch(/^\d楼: \S+ [\u4e00-\u9fa5]{5} \| 胜率\d+\.\d% \| KD \d+\.\d$/);
+      expect(line).not.toMatch(/KDA \d+\.\d{2}/);
+    }
+    expect(resolveEffectiveReportFormat({ preset: "commentary" }).preset).toBe("commentary");
+    expect(LOBBY_REPORT_PRESETS.map((p) => p.id)).toContain("commentary");
   });
 
-  it("用户手动切到双行战绩后，广播回来的配置不会被改回极简", () => {
-    const chosen = {
+  it("低胜率低 KDA 的队友也会得到友好调侃而不是空白", () => {
+    const weak = slot(1, "MID");
+    weak.matches = Array.from({ length: 6 }, (_, k) => ({
+      ...match(k),
+      win: false,
+      kills: 1,
+      deaths: 8,
+      assists: 2,
+    }));
+    const lines = buildAutoBroadcastLines([weak], {
+      horseTiers: DEFAULT_HORSE_TIERS,
+      includeSelf: true,
+      format: { preset: "commentary" },
+    });
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toMatch(/^2楼: 🍜 下饭操作手 \| 胜率0\.0% \| KD 1\.1$/);
+  });
+
+  it("强势队友会按分路得到不同的五字称号（上路推土机 / 野区大魔王 / 中路定海针 / 下路炮台王 / 辅助真大腿）", () => {
+    const cases: Array<[string, string]> = [
+      ["TOP", "上路推土机"],
+      ["JUNGLE", "野区大魔王"],
+      ["MID", "中路定海针"],
+      ["ADC", "下路炮台王"],
+      ["SUPPORT", "辅助真大腿"],
+    ];
+    for (const [role, label] of cases) {
+      const player = slot(0, role, true);
+      // 7 场 4 胜 3 负（57.1%），胜负交替不触发挥连胜，KDA 18.0：落在强势区间，走分路专属称号
+      player.matches = [true, false, true, false, true, true, false].map((win, k) => ({
+        ...match(k),
+        win,
+        kills: 8,
+        deaths: 3,
+        assists: 10,
+      }));
+      const lines = buildAutoBroadcastLines([player], {
+        horseTiers: DEFAULT_HORSE_TIERS,
+        includeSelf: true,
+        format: { preset: "commentary" },
+      });
+      expect(lines[1]).toContain(` ${label} | 胜率57.1% | KD 18.0`);
+    }
+  });
+
+  it("所有五字概括标签都是恰好 5 个汉字，表情与文案组合更丰富", () => {
+    const cases = [
+      { wr: 1, kda: 12, role: "JUNGLE", tier: 0 },
+      { wr: 1, kda: 9, role: "TOP", tier: 1 },
+      { wr: 1, kda: 6, role: "FLEX", tier: 2 },
+      { wr: 0, kda: 0.8, role: "MID", tier: 5 },
+    ];
+    for (const c of cases) {
+      const p = slot(0, c.role, true);
+      p.matches = Array.from({ length: 6 }, (_, k) => ({
+        ...match(k),
+        win: k < Math.round(c.wr * 6),
+        kills: c.kda >= 4 ? 9 : 1,
+        deaths: c.kda >= 4 ? 2 : 7,
+        assists: c.kda >= 4 ? 8 : 2,
+      }));
+      const lines = buildAutoBroadcastLines([p], {
+        horseTiers: DEFAULT_HORSE_TIERS,
+        includeSelf: true,
+        format: { preset: "commentary" },
+      });
+      expect(lines[1]).toMatch(/^\d楼: \S+ [\u4e00-\u9fa5]{5} \| /);
+    }
+  });
+});
+
+describe("胜负圈圈战报模板", () => {
+  it("按楼层｜档位｜胜率｜最近 5 场胜负圆圈用竖线分隔输出", () => {
+    const player = slot(1, "MID");
+    player.matches = [true, false, true, true, false].map((win, k) => ({
+      ...match(k),
+      win,
+    }));
+    const lines = buildAutoBroadcastLines([player], {
+      horseTiers: DEFAULT_HORSE_TIERS,
+      includeSelf: true,
+      format: { preset: "circles" },
+    });
+    expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toMatch(/^2楼｜\S{2,4}｜胜率\d+\.\d%｜🟢🔴🟢🟢🔴$/);
+    expect(lines[1].split("｜")).toHaveLength(4);
+    expect(resolveEffectiveReportFormat({ preset: "circles" }).preset).toBe("circles");
+    expect(LOBBY_REPORT_PRESETS.find((p) => p.id === "circles")?.label).toBe("胜负圈圈");
+  });
+
+  it("全胜最近 5 场输出 5 个绿圈，数据不足 5 场时按实际场次输出", () => {
+    const strong = slot(0, "TOP", true);
+    const lines = buildAutoBroadcastLines([strong], {
+      horseTiers: DEFAULT_HORSE_TIERS,
+      includeSelf: true,
+      format: { preset: "circles" },
+    });
+    expect(lines[1]).toMatch(/^1楼｜\S{2,4}｜胜率100\.0%｜🟢🟢🟢🟢🟢$/);
+
+    const short = slot(2, "ADC");
+    short.matches = [true, false, true].map((win, k) => ({ ...match(k), win }));
+    const shortLines = buildAutoBroadcastLines([short], {
+      horseTiers: DEFAULT_HORSE_TIERS,
+      includeSelf: true,
+      format: { preset: "circles" },
+    });
+    expect(shortLines[1]).toMatch(/｜🟢🔴🟢$/);
+  });
+});
+
+describe("旧战报配置归一化", () => {
+  it("旧双行战绩 / 自定义拼图 / 旧默认极简单行配置一次性归一为五字概括", () => {
+    const legacy = normalizeAccount({
+      prophetConfig: {
+        ...DEFAULT_ACCOUNT_CONFIG.prophetConfig,
+        lobbyReportFormat: legacyFormat({ preset: "detail" }),
+      },
+    });
+    expect(legacy.prophetConfig.lobbyReportFormat?.preset).toBe("commentary");
+
+    const custom = normalizeAccount({
+      prophetConfig: {
+        ...DEFAULT_ACCOUNT_CONFIG.prophetConfig,
+        lobbyReportFormat: legacyFormat({ preset: "custom", blockOrder: ["role", "floor"] }),
+      },
+    });
+    expect(custom.prophetConfig.lobbyReportFormat?.preset).toBe("commentary");
+
+    const oldDefault = normalizeAccount({
+      prophetConfig: {
+        ...DEFAULT_ACCOUNT_CONFIG.prophetConfig,
+        lobbyReportFormat: resolveEffectiveReportFormat({ preset: "standard" }),
+      },
+    });
+    expect(oldDefault.prophetConfig.lobbyReportFormat?.preset).toBe("commentary");
+    expect(oldDefault.commentaryDefaultMigrated).toBe(true);
+  });
+
+  it("迁移只做一次：用户手动切回极简单行后不会被再次改回五字概括", () => {
+    const chosen = normalizeAccount({
       ...DEFAULT_ACCOUNT_CONFIG,
-      reportDefaultMigrated: true,
-      prophetConfig: { ...DEFAULT_ACCOUNT_CONFIG.prophetConfig, lobbyReportFormat: detailFormat() },
-    };
-    const saved = normalizeAccount(chosen);
-    expect(saved.prophetConfig.lobbyReportFormat?.preset).toBe("detail");
-    expect(normalizeAccount(saved).prophetConfig.lobbyReportFormat?.preset).toBe("detail");
+      commentaryDefaultMigrated: true,
+      prophetConfig: {
+        ...DEFAULT_ACCOUNT_CONFIG.prophetConfig,
+        lobbyReportFormat: resolveEffectiveReportFormat({ preset: "standard" }),
+      },
+    });
+    expect(chosen.prophetConfig.lobbyReportFormat?.preset).toBe("standard");
+    expect(normalizeAccount(chosen).prophetConfig.lobbyReportFormat?.preset).toBe("standard");
+  });
+
+  it("五字概括与胜负圈圈配置归一化后保持不变", () => {
+    const commentary = normalizeAccount({
+      prophetConfig: {
+        ...DEFAULT_ACCOUNT_CONFIG.prophetConfig,
+        lobbyReportFormat: resolveEffectiveReportFormat({ preset: "commentary" }),
+      },
+    });
+    expect(commentary.prophetConfig.lobbyReportFormat?.preset).toBe("commentary");
+
+    const circles = normalizeAccount({
+      prophetConfig: {
+        ...DEFAULT_ACCOUNT_CONFIG.prophetConfig,
+        lobbyReportFormat: resolveEffectiveReportFormat({ preset: "circles" }),
+      },
+    });
+    expect(circles.prophetConfig.lobbyReportFormat?.preset).toBe("circles");
   });
 });

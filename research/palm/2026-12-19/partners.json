@@ -1,0 +1,55 @@
+{
+ "updatedLabel": "12-19",
+ "patch": "16.24",
+ "scope": "海克斯大乱斗",
+ "items": [
+  {
+   "rank": 1,
+   "championA": "疾风剑豪",
+   "championB": "卡牌大师",
+   "winRate": 66.21,
+   "pickRate": 1.78,
+   "note": "仅录屏中可见的前 6 组（最佳拍档页展示；未展开全部）"
+  },
+  {
+   "rank": 2,
+   "championA": "疾风剑豪",
+   "championB": "魔法猫咪",
+   "winRate": 64.95,
+   "pickRate": 0.86,
+   "note": "仅录屏中可见的前 6 组（最佳拍档页展示；未展开全部）"
+  },
+  {
+   "rank": 3,
+   "championA": "疾风剑豪",
+   "championB": "堕落天使",
+   "winRate": 64.4,
+   "pickRate": 1.52,
+   "note": "仅录屏中可见的前 6 组（最佳拍档页展示；未展开全部）"
+  },
+  {
+   "rank": 4,
+   "championA": "疾风剑豪",
+   "championB": "镕铁少女",
+   "winRate": 64.26,
+   "pickRate": 0.78,
+   "note": "仅录屏中可见的前 6 组（最佳拍档页展示；未展开全部）"
+  },
+  {
+   "rank": 5,
+   "championA": "无双剑姬",
+   "championB": "卡牌大师",
+   "winRate": 64.05,
+   "pickRate": 1.24,
+   "note": "仅录屏中可见的前 6 组（最佳拍档页展示；未展开全部）"
+  },
+  {
+   "rank": 6,
+   "championA": "疾风剑豪",
+   "championB": "琴瑟仙女",
+   "winRate": 63.92,
+   "pickRate": 1.09,
+   "note": "仅录屏中可见的前 6 组（最佳拍档页展示；未展开全部）"
+  }
+ ]
+}

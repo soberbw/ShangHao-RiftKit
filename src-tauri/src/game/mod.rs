@@ -594,7 +594,7 @@ impl LcuService {
             #[cfg(test)]
             fixture: None,
             http_local,
-            scout_semaphore: Arc::new(Semaphore::new(4)),
+            scout_semaphore: Arc::new(Semaphore::new(12)),
             detail_semaphore: Arc::new(Semaphore::new(8)),
             match_ttl_cache: Mutex::new(HashMap::new()),
             session_tracker: Arc::new(Mutex::new(SessionTracker::new())),
@@ -607,6 +607,12 @@ impl LcuService {
 
     pub fn generation_guard(&self) -> Arc<Mutex<SessionTracker>> {
         Arc::clone(&self.session_tracker)
+    }
+
+    /// 清掉缓存的 LCU 端口/令牌，让下一次发现重新读取 lockfile / 进程命令行。
+    /// 客户端重启或切号后旧端口会失效，请求报连接失败时需要用到。
+    pub async fn clear_cached_cred(&self) {
+        *self.cached_cred.lock().await = None;
     }
 
     fn scan_running_client(&self, custom_path: Option<&str>) -> (Option<PathBuf>, bool) {
@@ -949,7 +955,9 @@ impl LcuService {
                     .pointer("/gameData/queue/gameMode")
                     .and_then(Value::as_str)
                     == Some("KIWI")
+                    || current_queue_id == Some(3270)
                 {
+                    // 海克斯大乱斗：KIWI 模式 / 3270 活动队列统一归一为 2400，前端与 HUD 只认 2400
                     current_queue_id = Some(2400);
                 }
                 if let Some(id) = puuid.as_deref() {
@@ -1076,14 +1084,8 @@ impl LcuService {
         puuid: &str,
         limit: usize,
     ) -> Result<Vec<Value>, String> {
-        let cache_key = format!("{puuid}#{limit}");
-        {
-            let cache = self.match_ttl_cache.lock().await;
-            if let Some((cached_at, items)) = cache.get(&cache_key) {
-                if cached_at.elapsed() < Duration::from_secs(120) {
-                    return Ok(items.clone());
-                }
-            }
+        if let Some(cached) = self.cached_recent_matches(puuid, limit).await {
+            return Ok(cached);
         }
 
         let _permit = match self.scout_semaphore.acquire().await {
@@ -1091,6 +1093,40 @@ impl LcuService {
             Err(_) => return Err("并发请求过多，稍后重试".into()),
         };
 
+        let mut games = self.fetch_match_list_page(cred, puuid, limit).await?;
+        // 列表接口里每场可能只带本人数据（其它玩家 stats 被裁剪），先补拉缺完整 10 人数据的单局详情，
+        // 否则队内对比（MVP/SVP、最高输出、KDA 三项全队第一、参团率）永远算不出来。
+        self.enrich_match_details(cred, &mut games).await;
+        self.store_recent_matches_cache(puuid, limit, &games).await;
+        Ok(games)
+    }
+
+    /// 近期战绩缓存有效期：同一批玩家数分钟内反复进选人不必重复拉详情。
+    const MATCH_CACHE_TTL: Duration = Duration::from_secs(180);
+
+    async fn cached_recent_matches(&self, puuid: &str, limit: usize) -> Option<Vec<Value>> {
+        let cache_key = format!("{puuid}#{limit}");
+        let cache = self.match_ttl_cache.lock().await;
+        cache
+            .get(&cache_key)
+            .filter(|(cached_at, _)| cached_at.elapsed() < Self::MATCH_CACHE_TTL)
+            .map(|(_, items)| items.clone())
+    }
+
+    async fn store_recent_matches_cache(&self, puuid: &str, limit: usize, games: &[Value]) {
+        let cache_key = format!("{puuid}#{limit}");
+        let mut cache = self.match_ttl_cache.lock().await;
+        cache.retain(|_, (t, _)| t.elapsed() < Self::MATCH_CACHE_TTL);
+        cache.insert(cache_key, (Instant::now(), games.to_vec()));
+    }
+
+    /// 只拉战绩列表分页，不补拉单局详情。选人快照先靠它把各席位的胜率 / KDA 尽快亮出来。
+    async fn fetch_match_list_page(
+        &self,
+        cred: &LcuLockfile,
+        puuid: &str,
+        limit: usize,
+    ) -> Result<Vec<Value>, String> {
         let mut games = Vec::new();
         let mut seen = std::collections::HashSet::new();
         let mut offset = 0;
@@ -1145,12 +1181,6 @@ impl LcuService {
             offset += rows.len();
             page_size = page_size.min(rows.len());
         }
-        // 列表接口里每场可能只带本人数据（其它玩家 stats 被裁剪），先补拉缺完整 10 人数据的单局详情，
-        // 否则队内对比（MVP/SVP、最高输出、KDA 三项全队第一、参团率）永远算不出来。
-        self.enrich_match_details(cred, &mut games).await;
-        let mut cache = self.match_ttl_cache.lock().await;
-        cache.retain(|_, (t, _)| t.elapsed() < Duration::from_secs(120));
-        cache.insert(cache_key, (Instant::now(), games.clone()));
         Ok(games)
     }
 
@@ -1187,6 +1217,7 @@ impl LcuService {
         if jobs.is_empty() {
             return;
         }
+        let job_count = jobs.len();
         use futures_util::StreamExt;
         let results: Vec<(usize, Option<Value>)> =
             futures_util::stream::iter(jobs.into_iter().map(|(idx, id)| async move {
@@ -1201,12 +1232,25 @@ impl LcuService {
             .buffer_unordered(6)
             .collect()
             .await;
+        let mut ok = 0usize;
+        let mut failed = 0usize;
         for (idx, detail) in results {
-            let Some(detail) = detail else { continue };
+            let Some(detail) = detail else {
+                failed += 1;
+                continue;
+            };
             if Self::ready_participant_count(&detail) > Self::ready_participant_count(&games[idx]) {
                 games[idx] = detail;
+                ok += 1;
+            } else {
+                failed += 1;
             }
         }
+        #[cfg(not(test))]
+        crate::game_ui::diag(
+            "matches",
+            &format!("enrich jobs={job_count} ok={ok} failed={failed}"),
+        );
     }
 
     fn map_game_to_mode(g: &Value) -> &'static str {
@@ -1357,6 +1401,8 @@ impl LcuService {
         self_puuid: &str,
         self_team: bool,
         rank_lookup: bool,
+        // 分两段推送：先推「只有本人统计」的快速版，详情补拉完再推完整版。
+        emit: Option<Arc<dyn Fn(Value) + Send + Sync>>,
     ) -> Value {
         let puuid = member
             .get("puuid")
@@ -1444,53 +1490,82 @@ impl LcuService {
 
         let history_task = async {
             if hidden || puuid.is_empty() {
-                Vec::new()
-            } else {
-                self.fetch_recent_matches_by_puuid(cred, &puuid, SCOUT_MATCH_SAMPLE)
-                    .await
-                    .unwrap_or_else(|e| {
-                        eprintln!("[scout] 拉取战绩失败: {e}");
-                        Vec::new()
-                    })
+                return (Vec::new(), false);
+            }
+            if let Some(cached) = self.cached_recent_matches(&puuid, SCOUT_MATCH_SAMPLE).await {
+                return (cached, false);
+            }
+            let _permit = match self.scout_semaphore.acquire().await {
+                Ok(p) => p,
+                Err(_) => return (Vec::new(), false),
+            };
+            match self
+                .fetch_match_list_page(cred, &puuid, SCOUT_MATCH_SAMPLE)
+                .await
+            {
+                Ok(list) => (list, true),
+                Err(e) => {
+                    eprintln!("[scout] 拉取战绩失败: {e}");
+                    (Vec::new(), false)
+                }
             }
         };
-        let ((rank_tier, rank_solo, rank_flex), raw_games) = tokio::join!(rank_task, history_task);
-        let parsed_matches = Self::parse_lcu_match_list(
-            &raw_games,
-            &puuid,
-            &display_name,
-            role,
-            team_id,
-            SCOUT_MATCH_SAMPLE,
-        );
+        let ((rank_tier, rank_solo, rank_flex), (mut raw_games, need_enrich)) =
+            tokio::join!(rank_task, history_task);
 
-        json!({
-            "slotId": format!("{}{}", prefix, idx + 1),
-            "floorIndex": idx + 1,
-            "team": team_name,
-            "puuid": if hidden { "" } else { &puuid },
-            "displayName": display_name,
-            "isAnonymous": hidden,
-            "isSelf": is_self,
-            "championId": champ_id,
-            "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
-            "roleLabel": role,
-            "rankTier": rank_tier,
-            "rankSolo": rank_solo,
-            "rankFlex": rank_flex,
-            "rankQueried": rank_lookup && !hidden,
-            "damageType": "MIXED",
-            "summonerSpells": [spell1, spell2],
-            "keystoneRune": 8112,
-            "matches": parsed_matches,
-            "noDataReason": if hidden {
-                Some("排位选人保护：尊重匿名机制")
-            } else if !rank_lookup {
-                Some("段位查询开关未开启")
-            } else {
-                None::<&str>
+        let build_slot = |games: &[Value]| -> Value {
+            let parsed_matches = Self::parse_lcu_match_list(
+                games,
+                &puuid,
+                &display_name,
+                role,
+                team_id,
+                SCOUT_MATCH_SAMPLE,
+            );
+            json!({
+                "slotId": format!("{}{}", prefix, idx + 1),
+                "floorIndex": idx + 1,
+                "team": team_name,
+                "puuid": if hidden { "" } else { puuid.as_str() },
+                "displayName": display_name.as_str(),
+                "isAnonymous": hidden,
+                "isSelf": is_self,
+                "championId": champ_id,
+                "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
+                "roleLabel": role,
+                "rankTier": &rank_tier,
+                "rankSolo": &rank_solo,
+                "rankFlex": &rank_flex,
+                "rankQueried": rank_lookup && !hidden,
+                "damageType": "MIXED",
+                "summonerSpells": [spell1, spell2],
+                "keystoneRune": 8112,
+                "matches": parsed_matches,
+                "noDataReason": if hidden {
+                    Some("排位选人保护：尊重匿名机制")
+                } else if !rank_lookup {
+                    Some("段位查询开关未开启")
+                } else {
+                    None::<&str>
+                }
+            })
+        };
+
+        let mut slot = build_slot(&raw_games);
+        // 先推送只有本人统计的列表版：名字下方的场次 / 胜率 / KDA 不用等 10 人详情补拉。
+        if let Some(notify) = emit.as_ref() {
+            notify(slot.clone());
+        }
+        if need_enrich && !raw_games.is_empty() {
+            self.enrich_match_details(cred, &mut raw_games).await;
+            self.store_recent_matches_cache(&puuid, SCOUT_MATCH_SAMPLE, &raw_games)
+                .await;
+            slot = build_slot(&raw_games);
+            if let Some(notify) = emit.as_ref() {
+                notify(slot.clone());
             }
-        })
+        }
+        slot
     }
 
     /// 读取选人会话快照，供前端渲染候选英雄卡 / 队友栏 / 备战席。
@@ -1579,15 +1654,64 @@ impl LcuService {
         }
     }
 
+    fn sort_scout_slots(out: &mut [Value]) {
+        out.sort_by(|a, b| {
+            let ka = (
+                a.get("team")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                a.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
+            );
+            let kb = (
+                b.get("team")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                b.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
+            );
+            ka.cmp(&kb)
+        });
+    }
+
+    /// 拉取选人/对局双方 10 人快照。
+    /// `on_partial` 不为空时，每名玩家拿到快速版或补全版都会推一次当前已就绪的席位快照，
+    /// 让前端的胜率 / KDA 先亮出来，不必等 10 人详情全部补拉完。
     pub async fn fetch_live_lobby_scout(
         self: &Arc<Self>,
         custom_path: Option<&str>,
         rank_lookup: bool,
+        on_partial: Option<Arc<dyn Fn(Vec<Value>) + Send + Sync>>,
     ) -> Vec<Value> {
         let (cred_opt, _, _) = self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             return Vec::new();
         };
+        let partial: Arc<std::sync::Mutex<std::collections::HashMap<String, Value>>> =
+            Arc::new(std::sync::Mutex::new(std::collections::HashMap::new()));
+        let emit_slot: Option<Arc<dyn Fn(Value) + Send + Sync>> = on_partial.map(|notify| {
+            let map = Arc::clone(&partial);
+            Arc::new(move |slot: Value| {
+                let key = slot
+                    .get("slotId")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                if key.is_empty() {
+                    return;
+                }
+                let snapshot = {
+                    let Ok(mut guard) = map.lock() else {
+                        return;
+                    };
+                    guard.insert(key, slot);
+                    let mut list: Vec<Value> = guard.values().cloned().collect();
+                    LcuService::sort_scout_slots(&mut list);
+                    list
+                };
+                notify(snapshot);
+            }) as Arc<dyn Fn(Value) + Send + Sync>
+        });
         if let Ok(session) = self
             .lcu_request(
                 &cred,
@@ -1670,6 +1794,7 @@ impl LcuService {
                     let member_c = member.clone();
                     let team_str = team_name.to_string();
                     let self_puuid_c = self_puuid.clone();
+                    let emit_c = emit_slot.clone();
                     set.spawn(async move {
                         svc.build_scout_slot(
                             &cred_c,
@@ -1682,6 +1807,7 @@ impl LcuService {
                             &self_puuid_c,
                             is_self_team,
                             rank_lookup,
+                            emit_c,
                         )
                         .await
                     });
@@ -1694,23 +1820,7 @@ impl LcuService {
                     out.push(v);
                 }
             }
-            out.sort_by(|a, b| {
-                let ka = (
-                    a.get("team")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string(),
-                    a.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
-                );
-                let kb = (
-                    b.get("team")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string(),
-                    b.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
-                );
-                ka.cmp(&kb)
-            });
+            Self::sort_scout_slots(&mut out);
             return out;
         }
 
@@ -1777,6 +1887,7 @@ impl LcuService {
                 let member_c = p.clone();
                 let team_str = team_name.to_string();
                 let self_puuid_c = self_puuid.clone();
+                let emit_c = emit_slot.clone();
                 set.spawn(async move {
                     svc.build_scout_slot(
                         &cred_c,
@@ -1789,6 +1900,7 @@ impl LcuService {
                         &self_puuid_c,
                         is_self_team,
                         rank_lookup,
+                        emit_c,
                     )
                     .await
                 });
@@ -1801,23 +1913,7 @@ impl LcuService {
                 out.push(v);
             }
         }
-        out.sort_by(|a, b| {
-            let ka = (
-                a.get("team")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .to_string(),
-                a.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
-            );
-            let kb = (
-                b.get("team")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .to_string(),
-                b.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
-            );
-            ka.cmp(&kb)
-        });
+        Self::sort_scout_slots(&mut out);
         out
     }
 

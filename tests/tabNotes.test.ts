@@ -80,29 +80,29 @@ describe("计分板行外简述的左右侧", () => {
 describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留白带", () => {
   const bounds = { width: 3840, height: 2160 };
 
-  it("左侧面板：从名字右对齐锚点（0.226 面板宽）右侧起向右排，止于头像之前，对齐名字线", () => {
+  it("左侧面板：从名字右对齐锚点（0.226 面板宽）再向内让 0.03 面板宽起向右排，止于头像之前，对齐名字线", () => {
     const slot = noteSlot(bounds, "left", 0)!;
     const geo = tabGeometry(bounds.width, bounds.height);
-    // 左列名字右对齐到 0.226×面板宽，简述间距 = 字体 34 的 0.45 倍（15）
-    expect(slot.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.226 + 15));
+    // 左列名字右对齐到 0.226×面板宽，简述再向内让 0.03×面板宽（避开名字/召唤师 ID），间距 = 字体 34 的 0.45 倍（15）
+    expect(slot.x).toBe(Math.round(geo.panelLeft + geo.panelW * (0.226 + 0.03) + 15));
     expect(slot.align).toBe("left");
     // 终点在面板外侧边 0.395×面板宽处，给头像（≈0.421）留出余量
     expect(slot.x + slot.w).toBe(Math.round(geo.panelLeft + geo.panelW * 0.395));
-    expect(slot.w).toBeGreaterThanOrEqual(360);
+    expect(slot.w).toBeGreaterThanOrEqual(330);
     // 与名字同一条名字线（行中心上方 0.277×行高）
     expect(slot.y).toBe(Math.round(690 - 152.28 * 0.277 - slot.h / 2));
     expect(slot.h).toBe(Math.round(152.28 * 0.4));
   });
 
-  it("右侧面板：贴名字左对齐锚点（0.304 面板宽）向左排，文字右对齐", () => {
+  it("右侧面板：贴名字左对齐锚点（0.304 面板宽）再向内让 0.03 面板宽向左排，文字右对齐", () => {
     const left = noteSlot(bounds, "left", 2)!;
     const right = noteSlot(bounds, "right", 2)!;
     const geo = tabGeometry(bounds.width, bounds.height);
     expect(right.align).toBe("right");
-    expect(right.x + right.w).toBe(Math.round(geo.panelRight - geo.panelW * 0.304 - 15));
+    expect(right.x + right.w).toBe(Math.round(geo.panelRight - geo.panelW * (0.304 + 0.03) - 15));
     expect(right.x).toBe(Math.round(geo.panelRight - geo.panelW * 0.415));
     expect(right.y).toBe(left.y);
-    expect(right.w).toBeGreaterThanOrEqual(240);
+    expect(right.w).toBeGreaterThanOrEqual(180);
     expect(right.x).toBeGreaterThan(bounds.width / 2);
     expect(right.x + right.w).toBeLessThan(bounds.width);
   });
@@ -122,10 +122,10 @@ describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留
       expect(left.x).toBeGreaterThan(geo.panelLeft);
       expect(left.x + left.w).toBeLessThanOrEqual(Math.round(geo.panelLeft + geo.panelW * 0.395));
       expect(left.x + left.w).toBeLessThan(mid);
-      expect(left.w).toBeGreaterThan(80);
+      expect(left.w).toBeGreaterThan(70);
       expect(right.x).toBeGreaterThanOrEqual(Math.round(geo.panelRight - geo.panelW * 0.415));
       expect(right.x).toBeGreaterThan(mid);
-      expect(right.w).toBeGreaterThan(80);
+      expect(right.w).toBeGreaterThan(50);
       for (const s of [left, right]) {
         expect(s.y).toBeGreaterThan(height / 6);
         expect(s.y + s.h).toBeLessThan((height * 5) / 6);

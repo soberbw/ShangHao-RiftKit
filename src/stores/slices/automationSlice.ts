@@ -4,6 +4,7 @@ import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
 import {
   DEFAULT_LOBBY_REPORT_FORMAT,
+  resolveEffectiveReportFormat,
   type LobbyReportFormatConfig,
 } from "@/features/prophet/chatReportFormatter";
 import { CONFIG_KEYS, isApplyingRemoteConfig, saveConfig } from "@/services/configStore";
@@ -88,11 +89,8 @@ export interface AccountProfileConfig {
   >;
   /** AI 复盘配置（endpoint / 模型名）；空值表示还没配置 */
   aiReview: AiReviewConfig;
-  /**
-   * 已完成「旧默认双行战绩 → 极简单行」的一次性迁移标记。
-   * 不带这个标记的老账号才迁移；用户之后手动切回双行战绩时会被保留，不再被迁走。
-   */
-  reportDefaultMigrated?: boolean;
+  /** 已完成「旧默认极简单行 → 五字概括」的一次性迁移标记；之后用户手动切回极简单行不再被改走 */
+  commentaryDefaultMigrated?: boolean;
 }
 
 const DEFAULT_FEATURE_TOGGLES: Record<string, boolean> = Object.fromEntries(
@@ -133,7 +131,7 @@ const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
 
 export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
   region: "HN1",
-  reportDefaultMigrated: true,
+  commentaryDefaultMigrated: true,
   featureToggles: { ...DEFAULT_FEATURE_TOGGLES },
   horseTiers: DEFAULT_HORSE_TIERS,
   prophetConfig: { ...DEFAULT_PROPHET_CONFIG },
@@ -240,20 +238,13 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined)
   const old = raw?.prophetConfig;
   const cfg = { ...DEFAULT_PROPHET_CONFIG, ...old };
   if (old) {
-    // 旧默认是「双行战绩」：preset=detail 且其余字段与默认完全一致（没动过排版）。
-    // 只迁移一次（老账号没有 reportDefaultMigrated 标记）：迁移后或新账号手动切回双行战绩时保持用户选择。
-    const fmt = old.lobbyReportFormat;
+    // 战报模板已精简为 3 个固定预设：旧配置统一归一到当前预设；旧默认「极简单行」一次性迁到新默认「五字概括」。
+    cfg.lobbyReportFormat = resolveEffectiveReportFormat(old.lobbyReportFormat);
     if (
-      raw?.reportDefaultMigrated !== true &&
-      fmt?.preset === "detail" &&
-      fmt.showRole === true &&
-      fmt.scoreMode === "full" &&
-      fmt.tierMode === "text" &&
-      fmt.winRateMode === "int" &&
-      fmt.kdaMode === "label" &&
-      fmt.separator === "｜"
+      raw?.commentaryDefaultMigrated !== true &&
+      cfg.lobbyReportFormat.preset === "standard"
     ) {
-      cfg.lobbyReportFormat = { ...DEFAULT_LOBBY_REPORT_FORMAT };
+      cfg.lobbyReportFormat = resolveEffectiveReportFormat({ preset: "commentary" });
     }
     const validStarterMode = new Set(["guardian", "rush", "custom", "off"]);
     if (!cfg.seaStarterMode || !validStarterMode.has(cfg.seaStarterMode)) {
@@ -276,8 +267,7 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined)
   return {
     ...DEFAULT_ACCOUNT_CONFIG,
     ...(raw ?? {}),
-    // 迁移只跑一次：归一化后立即打上标记，后续任意窗口保存都会带上
-    reportDefaultMigrated: true,
+    commentaryDefaultMigrated: true,
     featureToggles: { ...DEFAULT_FEATURE_TOGGLES, ...(raw?.featureToggles ?? {}) },
     horseTiers: migrateHorseTiers(raw?.horseTiers),
     lanePresets: normalizeLanePresets(raw?.lanePresets),

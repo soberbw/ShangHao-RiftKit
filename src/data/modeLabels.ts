@@ -21,3 +21,13 @@ export function isLaneMode(mode: string): boolean {
 export function modeLabel(mode: string): string {
   return MODE_LABELS[mode as GameModeId] ?? mode;
 }
+
+/** 海克斯大乱斗队列：2400 为主，3270 是同一模式的活动/活动入口队列（后端已统一归一为 2400，前端两边都认） */
+export function isAramHexQueue(queueId?: number | null): boolean {
+  return queueId === 2400 || queueId === 3270;
+}
+
+/** 斗魂竞技场队列 */
+export function isArenaQueue(queueId?: number | null): boolean {
+  return queueId === 1700;
+}

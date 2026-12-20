@@ -560,7 +560,7 @@ export function selectQueueMatches(
   const validCount = (list: MatchParticipantStats[]) =>
     list.filter((m) => m.durationSec >= (MODE_BASELINE[m.mode] ?? MODE_BASELINE.ranked_solo).minValidSec).length;
 
-  if (queueId === 2400) {
+  if (queueId === 2400 || queueId === 3270) {
     const exact = matches.filter((m) => m.mode === "aram_hex");
     if (validCount(exact) >= 3) return exact;
     const pool = matches.filter((m) => ARAM_MODES.has(m.mode));

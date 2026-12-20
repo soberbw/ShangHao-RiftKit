@@ -25,7 +25,7 @@ import {
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
-import { kdaToneClass, kdaToneHint, MatchBadges } from "@/features/prophet/matchDisplay";
+import { KDA_TONE_LEGEND, kdaToneClass, kdaToneHint, MatchBadges } from "@/features/prophet/matchDisplay";
 import { PlayerOverviewCard } from "@/features/prophet/PlayerOverviewCard";
 import { ScrollEdgeFade } from "@/design-system/ScrollEdgeFade";
 import type { MatchParticipantStats } from "@/types/domain";
@@ -270,7 +270,7 @@ export const MatchHistoryPage = () => {
                       {/* 第 2 行：KDA / 补刀 / 伤害 分块留白，右侧空白放图标徽章（MVP/SVP/超神/五杀/四杀） */}
                       <div className="col-span-4 col-start-2 row-start-2 flex min-w-0 items-center gap-2.5 text-[12px] tabular-nums">
                         <span className="flex shrink-0 items-center gap-1.5">
-                          <span className="text-[10px] font-medium text-[var(--sg-ink-2)]">KDA</span>
+                          <span className="text-[10px] font-medium text-[var(--sg-ink-2)]" title={KDA_TONE_LEGEND}>KDA</span>
                           <span className={`font-bold ${kdaToneClass(m)}`} title={kdaToneHint(m)}>
                             {m.kills}/{m.deaths}/{m.assists}
                           </span>
@@ -346,7 +346,7 @@ export const MatchHistoryPage = () => {
                             ) : null}
                           </div>
                           <div className="mt-1 flex min-w-0 items-center gap-2 truncate text-[12px] tabular-nums text-[var(--sg-ink-2)]">
-                            <span className="text-[10px] font-medium text-[var(--sg-ink-2)]">KDA</span>
+                            <span className="text-[10px] font-medium text-[var(--sg-ink-2)]" title={KDA_TONE_LEGEND}>KDA</span>
                             <span className={`shrink-0 font-bold ${kdaToneClass(selectedMatch)}`} title={kdaToneHint(selectedMatch)}>
                               {selectedMatch.kills}/{selectedMatch.deaths}/{selectedMatch.assists}
                             </span>

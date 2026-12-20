@@ -258,6 +258,18 @@ export const desktopBridge = {
   },
 
   /** 在系统浏览器打开官方页面（仅允许受信任的项目链接） */
+  /** 打开内置的《数据来源、攻略与提示文案总表》Markdown（写入数据目录 docs 后用系统默认程序打开） */
+  async openAuditDoc(): Promise<{ ok: boolean; message: string }> {
+    if (!isTauriRuntime()) {
+      return { ok: false, message: "仅桌面客户端支持打开本地 MD 总表" };
+    }
+    try {
+      return await tauriInvoke<{ ok: boolean; message: string }>("open_audit_doc");
+    } catch (err) {
+      return { ok: false, message: String(err) };
+    }
+  },
+
   async openExternal(url: string): Promise<{ ok: boolean; message: string }> {
     if (!isTauriRuntime()) {
       window.open(url, "_blank", "noopener,noreferrer");

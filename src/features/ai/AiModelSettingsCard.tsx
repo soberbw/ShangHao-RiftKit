@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, KeyRound, Sparkles } from "lucide-react";
+import { Check, ExternalLink, KeyRound, Sparkles } from "lucide-react";
 import { Button, Input, SectionCard, StatusPill } from "@/design-system/components";
 import {
   AI_MODEL_PRESETS,
@@ -11,6 +11,37 @@ import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 const AI_PROVIDER = "user_ai_provider";
+
+/** 把 Key 申请提示里的域名渲染成可点击外链，点击后用系统浏览器打开 */
+function renderKeyHint(preset: { keyHint?: string; keyUrl?: string }) {
+  if (!preset.keyHint) return null;
+  if (!preset.keyUrl) return preset.keyHint;
+  const host = preset.keyUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const idx = preset.keyHint.indexOf(host);
+  if (idx < 0) return preset.keyHint;
+  const before = preset.keyHint.slice(0, idx);
+  const after = preset.keyHint.slice(idx + host.length);
+  return (
+    <>
+      {before}
+      <a
+        href={preset.keyUrl}
+        target="_blank"
+        rel="noreferrer"
+        title={`打开 ${preset.keyUrl}`}
+        onClick={(e) => {
+          e.preventDefault();
+          void desktopBridge.openExternal(preset.keyUrl!).catch(() => {});
+        }}
+        className="inline-flex items-center gap-0.5 align-baseline font-medium text-[var(--sg-blue-deep)] underline decoration-[var(--sg-blue)]/40 underline-offset-2 transition-colors hover:text-[var(--sg-blue)]"
+      >
+        {host}
+        <ExternalLink className="h-2.5 w-2.5" />
+      </a>
+      {after}
+    </>
+  );
+}
 
 /**
  * AI 复盘模型配置。
@@ -143,7 +174,7 @@ export const AiModelSettingsCard = () => {
           );
         })}
         {activePreset?.keyHint ? (
-          <span className="text-[11px] text-[var(--sg-ink-2)]">{activePreset.keyHint}</span>
+          <span className="text-[11px] text-[var(--sg-ink-2)]">{renderKeyHint(activePreset)}</span>
         ) : null}
       </div>
 

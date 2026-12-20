@@ -1,10 +1,11 @@
 // Auto-generated from Riot Data Dragon 16.24.1 zh_CN item.json
 // 数据源：https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json
-// 收录范围：召唤师峡谷（map 11）且商店可购买的全部装备
+// 收录范围：经典（map 11）/ 大乱斗（map 12）/ 斗魂（map 30）三套资料库装备；同分类内同名只保留模式对应版本
 export interface GeneratedItemMeta {
   id: number;
   name: string;
   tier: "基础" | "进阶" | "传说" | "鞋类" | "消耗品" | "打野" | "对线";
+  modes: ("classic" | "aram" | "arena")[];
   gold: number;
   baseGold: number;
   sellGold: number;
@@ -18,9 +19,255 @@ export interface GeneratedItemMeta {
 
 export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
   {
+    "id": 228003,
+    "name": "死亡之刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 9000,
+    "baseGold": 9000,
+    "sellGold": 6300,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "护甲穿透"
+    ],
+    "stats": "150攻击力 · 20%暴击几率 · 45%暴击伤害 · 20穿甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "· 死与税：如果你造成的伤害将使一名敌方英雄的生命值跌到7%以下，那么会直接将其处决。击杀英雄提供额外的250金币并为你提供相当于目标30%最大生命值的治疗效果。"
+  },
+  {
+    "id": 228008,
+    "name": "符文阔剑",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 9000,
+    "baseGold": 9000,
+    "sellGold": 6300,
+    "tags": [
+      "生命",
+      "攻击力",
+      "攻速",
+      "冷却缩减",
+      "攻击特效",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "65攻击力 · 85法术强度 · 30%攻击速度 · 25技能急速 · 600生命值 · 50护甲 · 10%移动速度 · 20%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 223069,
+    "name": "虚空献祭",
+    "tier": "传说",
+    "modes": [
+      "aram",
+      "arena"
+    ],
+    "gold": 6000,
+    "baseGold": 6000,
+    "sellGold": 4200,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复",
+      "护甲",
+      "光环",
+      "冷却缩减",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "1000生命值 · 100护甲 · 80魔法抗性 · 25技能急速 · 200%基础生命回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "献祭\n承受或造成伤害后，每秒对附近的敌人们造成0魔法伤害，持续5秒。\n荒弃\n击杀一个敌人时会在其周围造成魔法伤害。"
+  },
+  {
+    "id": 226668,
+    "name": "终极九头蛇",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 6000,
+    "baseGold": 6000,
+    "sellGold": 4200,
+    "tags": [
+      "攻击力",
+      "吸血",
+      "技能急速"
+    ],
+    "stats": "200攻击力 · 25技能急速 · 25穿甲 · 1000生命值 · 15%全能吸血",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "终极九头蛇 (0秒)\n主动使用以强化你的下次普攻，对你周围的敌人们和目标身后的敌人们造成物理伤害。终极九头蛇 (0秒)\n主动使用以强化你的下次普攻，对你周围的敌人们和目标身后的敌人们造成物理伤害。"
+  },
+  {
+    "id": 228002,
+    "name": "沃格勒特的巫师帽",
+    "tier": "传说",
+    "modes": [
+      "aram",
+      "arena"
+    ],
+    "gold": 6000,
+    "baseGold": 6000,
+    "sellGold": 4200,
+    "tags": [
+      "护甲",
+      "法术强度",
+      "主动"
+    ],
+    "stats": "300法术强度 · 50护甲 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "魔法乐章：\n使你的总法术强度提升50%(0)。\n时间停止\n进入凝滞状态2.5秒。"
+  },
+  {
+    "id": 228004,
+    "name": "适应性头盔",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 6000,
+    "baseGold": 6000,
+    "sellGold": 4200,
+    "tags": [
+      "生命",
+      "魔抗",
+      "护甲",
+      "魔法抗性"
+    ],
+    "stats": "800生命值 · 50护甲 · 100魔法抗性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "· 虚空生物的复原力：在与英雄的战斗中，每经过1秒就会提供2 护甲和魔法抗性，至多可叠加8层。在满层时会获得强化，立刻汲取你周围的敌人们、造成魔法伤害(并治疗你等额生命值)、并使你的额外双抗提升20%，持续到战斗结束为止。只要你一直停留在战斗状态，就会每4秒进行一次汲取。\n· 吸收：受到来自敌方英雄的魔法伤害时会为你提供一层持续7秒的坚定(至多至8层)。敌人的定身效果会提供额外的2层。\n· 消散：在8层坚定的状态下，获得50魔法抗性和14%移动速度提升。\n一个技能每1秒可添加一层新的坚定。"
+  },
+  {
+    "id": 773031,
+    "name": "无尽之刃",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3800,
+    "baseGold": 645,
+    "sellGold": 2660,
+    "tags": [
+      "攻击力",
+      "暴击"
+    ],
+    "stats": "70攻击力 · 25%暴击几率",
+    "from": [
+      771038,
+      771037,
+      771018
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "无尽精准：暴击造成250%伤害，而非200%。"
+  },
+  {
+    "id": 773109,
+    "name": "麦瑞德裂血手套",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3800,
+    "baseGold": 1325,
+    "sellGold": 2660,
+    "tags": [
+      "护甲",
+      "攻击力",
+      "攻速",
+      "攻击特效"
+    ],
+    "stats": "40攻击力 · 40%攻击速度 · 25护甲",
+    "from": [
+      773106,
+      771037,
+      771043
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "见红：攻击会在命中时对目标造成其4%最大生命值的额外魔法伤害。\n对野怪最多造成120额外伤害。"
+  },
+  {
+    "id": 773139,
+    "name": "水银弯刀",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3700,
+    "baseGold": 600,
+    "sellGold": 2590,
+    "tags": [
+      "魔抗",
+      "攻击力",
+      "移速"
+    ],
+    "stats": "60攻击力 · 45魔法抗性",
+    "from": [
+      773140,
+      771038
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "主动90秒\n移除所有减益效果，近战英雄还会获得持续1秒的50%额外移动速度。"
+  },
+  {
+    "id": 773078,
+    "name": "三相之力",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3628,
+    "baseGold": 3,
+    "sellGold": 2540,
+    "tags": [
+      "生命",
+      "攻击力",
+      "暴击",
+      "攻速",
+      "法术强度",
+      "法力",
+      "移速",
+      "攻击特效",
+      "减速"
+    ],
+    "stats": "30攻击力 · 30法术强度 · 30%攻击速度 · 10%暴击几率 · 8%移动速度 · 250生命值 · 200法力",
+    "from": [
+      773086,
+      773057,
+      773044
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "狂怒：普通攻击命中时提供持续2秒的20移动速度。击杀时提供持续2秒的60移动速度。\n成吨的伤害之咒刃：施放技能后，你的下一次普通攻击会造成相当于你200%基础攻击力的额外物理伤害(2秒冷却时间)。"
+  },
+  {
     "id": 3031,
     "name": "无尽之刃",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3500,
     "baseGold": 725,
     "sellGold": 2450,
@@ -42,6 +289,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3089,
     "name": "灭世者的死亡之帽",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3500,
     "baseGold": 1100,
     "sellGold": 2450,
@@ -61,6 +311,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3072,
     "name": "饮血剑",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3400,
     "baseGold": 325,
     "sellGold": 2380,
@@ -79,9 +332,38 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "灵液护盾\n将来自你的生命偷取的溢出治疗效果转化为护盾值。"
   },
   {
+    "id": 773146,
+    "name": "海克斯科技枪刃",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3400,
+    "baseGold": 800,
+    "sellGold": 2380,
+    "tags": [
+      "攻击力",
+      "吸血",
+      "法术强度",
+      "减速",
+      "法术吸血"
+    ],
+    "stats": "65法术强度 · 45攻击力 · 12%生命偷取",
+    "from": [
+      773145,
+      773144
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "海克斯加农炮：\n· 20%法术吸血\n装填：对英雄的普通攻击(命中时)和单体目标技能会使该装备的冷却时间减少3秒。主动60秒\n对目标英雄造成0魔法伤害和持续2秒的40%移动速度减缓。"
+  },
+  {
     "id": 3078,
     "name": "三相之力",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3333,
     "baseGold": 133,
     "sellGold": 2333,
@@ -108,6 +390,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2501,
     "name": "霸王血铠",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3300,
     "baseGold": 1000,
     "sellGold": 2310,
@@ -128,6 +414,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3036,
     "name": "多米尼克领主的致意",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3300,
     "baseGold": 550,
     "sellGold": 2310,
@@ -149,6 +439,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3074,
     "name": "贪欲九头蛇",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3300,
     "baseGold": 150,
     "sellGold": 2310,
@@ -173,6 +466,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3748,
     "name": "巨型九头蛇",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3300,
     "baseGold": 50,
     "sellGold": 2310,
@@ -196,6 +493,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6333,
     "name": "死亡之舞",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3300,
     "baseGold": 275,
     "sellGold": 2310,
@@ -218,6 +519,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6631,
     "name": "挺进破坏者",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3300,
     "baseGold": 750,
     "sellGold": 2310,
@@ -238,9 +543,108 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "顺劈\n攻击会对附近的敌人们造成物理伤害。\n破阵冲击波\n对附近的敌人们造成物理伤害和35%减速。\n每命中一个英雄就会获得持续衰减的35%移动速度，持续3秒。"
   },
   {
+    "id": 773022,
+    "name": "冰霜之锤",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3300,
+    "baseGold": 950,
+    "sellGold": 2310,
+    "tags": [
+      "生命",
+      "攻击力",
+      "攻击特效",
+      "减速"
+    ],
+    "stats": "700生命值 · 30攻击力",
+    "from": [
+      771028,
+      771011,
+      771037
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "钻石星辰击：普通攻击对目标附带持续1.5秒的移动速度减缓(近战攻击使目标减速40%，远程攻击使目标减速30%)。\n“我们特地把它给你带回来了。”"
+  },
+  {
+    "id": 773074,
+    "name": "贪欲九头蛇",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3300,
+    "baseGold": 600,
+    "sellGold": 2310,
+    "tags": [
+      "生命回复",
+      "攻击力",
+      "吸血",
+      "攻击特效"
+    ],
+    "stats": "75攻击力 · 12%生命偷取 · 15生命回复/5秒",
+    "from": [
+      773077,
+      771053
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "无厌饥饿：\n· 生命偷取会作用于该装备造成的伤害。\n顺劈：普通攻击命中时会对目标附近的敌人造成20%至60%总攻击力的额外物理伤害(与目标相距最近的敌人受到的伤害最高)。主动10秒\n对附近的敌方单位造成60%至100%总攻击力的物理伤害(相距最近的敌人受到的伤害最高)。"
+  },
+  {
+    "id": 773089,
+    "name": "灭世者的死亡之帽",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3300,
+    "baseGold": 840,
+    "sellGold": 2310,
+    "tags": [
+      "法术强度"
+    ],
+    "stats": "120法术强度",
+    "from": [
+      771058,
+      771026
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "魔法乐章：法术强度提升30%。"
+  },
+  {
+    "id": 773157,
+    "name": "中娅沙漏",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3260,
+    "baseGold": 500,
+    "sellGold": 2282,
+    "tags": [
+      "护甲",
+      "法术强度"
+    ],
+    "stats": "120法术强度 · 50护甲",
+    "from": [
+      773191,
+      771058
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "主动90秒\n让英雄在2.5秒里免疫任何伤害且不可被选取，但期间无法移动、攻击、施放技能或使用装备。"
+  },
+  {
     "id": 3157,
     "name": "中娅沙漏",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3250,
     "baseGold": 450,
     "sellGold": 2275,
@@ -259,9 +663,38 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "时间停止\n进入凝滞状态2.5秒。"
   },
   {
+    "id": 773025,
+    "name": "冰脉护手",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3250,
+    "baseGold": 700,
+    "sellGold": 2275,
+    "tags": [
+      "护甲",
+      "法术强度",
+      "法力",
+      "冷却缩减",
+      "减速"
+    ],
+    "stats": "30法术强度 · 500法力 · 70护甲 · 10%冷却缩减",
+    "from": [
+      773057,
+      773024
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "臻冰之咒刃：施放技能后，下次普通攻击(命中时)会对目标附近的敌人造成相当于125%基础攻击力的额外物理伤害，并在目标周围生成持续2秒的减速区域，使敌人的移动速度降低30%(2秒冷却时间，远程英雄生成的区域范围减半)。"
+  },
+  {
     "id": 3026,
     "name": "守护天使",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3200,
     "baseGold": 800,
     "sellGold": 1280,
@@ -282,6 +715,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3053,
     "name": "斯特拉克的挑战护手",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3200,
     "baseGold": 775,
     "sellGold": 2240,
@@ -304,6 +741,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3095,
     "name": "岚切",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3200,
     "baseGold": 700,
     "sellGold": 2240,
@@ -327,6 +768,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3139,
     "name": "水银弯刀",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3200,
     "baseGold": 125,
     "sellGold": 2240,
@@ -352,6 +796,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3153,
     "name": "破败王者之刃",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3200,
     "baseGold": 725,
     "sellGold": 2240,
@@ -376,6 +823,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 4645,
     "name": "影焰",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3200,
     "baseGold": 900,
     "sellGold": 2240,
@@ -396,6 +847,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6665,
     "name": "千变者贾修",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3200,
     "baseGold": 650,
     "sellGold": 2240,
@@ -416,9 +871,109 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "虚空生物的复原力\n在与英雄战斗5秒后，使你的额外护甲和魔法抗性提升30%，持续到战斗结束为止。"
   },
   {
+    "id": 773072,
+    "name": "饮血剑",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3200,
+    "baseGold": 850,
+    "sellGold": 2240,
+    "tags": [
+      "攻击力",
+      "吸血"
+    ],
+    "stats": "70攻击力 · 12%生命偷取",
+    "from": [
+      771038,
+      771053
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "嗜血：每层提供1攻击力和\n· 0.2%生命偷取(最多提供30攻击力和\n· 6%生命偷取)。每击杀一个单位可获得1层(最多30层)。阵亡时会失去一半层数。"
+  },
+  {
+    "id": 773153,
+    "name": "破败王者之刃",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3200,
+    "baseGold": 1000,
+    "sellGold": 2240,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "吸血",
+      "攻击特效"
+    ],
+    "stats": "25攻击力 · 40%攻击速度 · 15%生命偷取",
+    "from": [
+      771042,
+      773144,
+      771042
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "破败：普通攻击会在命中时造成5%目标当前生命值的额外物理伤害。(对小兵和野怪最多造成60伤害)主动90秒\n对目标英雄造成15%最大生命值的伤害(最少造成100伤害)，并偷取目标30%的移动速度，持续3秒。"
+  },
+  {
+    "id": 773156,
+    "name": "玛莫提乌斯之噬",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3200,
+    "baseGold": 975,
+    "sellGold": 2240,
+    "tags": [
+      "魔抗",
+      "攻击力"
+    ],
+    "stats": "60攻击力 · 40魔法抗性",
+    "from": [
+      773155,
+      771037
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "疯狂进食：每损失2%的生命值，提供1攻击力，最多提供35攻击力。\n救主灵刃：在受到将使你的生命值跌到30%以下的魔法伤害时，提供可吸收400魔法伤害的护盾，持续5秒(90秒冷却时间)。"
+  },
+  {
+    "id": 773143,
+    "name": "兰顿之兆",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3125,
+    "baseGold": 1000,
+    "sellGold": 2188,
+    "tags": [
+      "生命",
+      "护甲"
+    ],
+    "stats": "500生命值 · 70护甲",
+    "from": [
+      773132,
+      773082,
+      771029
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "寒铁：被普通攻击击中时，对攻击者造成持续1秒的15%攻速削减和10%移速削减。主动60秒\n使附近的敌方单位减速35%，持续0秒。"
+  },
+  {
     "id": 2510,
     "name": "黄昏与黎明",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3100,
     "baseGold": 300,
     "sellGold": 2170,
@@ -444,6 +999,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2517,
     "name": "无穷饥渴",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3100,
     "baseGold": 825,
     "sellGold": 2170,
@@ -468,6 +1027,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3083,
     "name": "狂徒铠甲",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3100,
     "baseGold": 500,
     "sellGold": 2170,
@@ -489,6 +1051,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3156,
     "name": "玛莫提乌斯之噬",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3100,
     "baseGold": 750,
     "sellGold": 2170,
@@ -512,6 +1077,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3161,
     "name": "朔极之矛",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3100,
     "baseGold": 675,
     "sellGold": 2170,
@@ -534,6 +1103,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 4633,
     "name": "裂隙制造者",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3100,
     "baseGold": 950,
     "sellGold": 2170,
@@ -556,6 +1129,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6610,
     "name": "焚天",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3100,
     "baseGold": 900,
     "sellGold": 2170,
@@ -575,9 +1152,36 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "光盾打击\n你对一个英雄打出的第一次攻击会暴击并回复生命值。"
   },
   {
+    "id": 773128,
+    "name": "冥火之拥",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3100,
+    "baseGold": 680,
+    "sellGold": 2170,
+    "tags": [
+      "法术强度",
+      "冷却缩减"
+    ],
+    "stats": "120法术强度 · 10%冷却缩减",
+    "from": [
+      771058,
+      773108
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "主动60秒\n造成目标英雄最大生命值15%的魔法伤害，并在接下来的4秒里，使他们所受的魔法伤害提高20%。"
+  },
+  {
     "id": 3508,
     "name": "夺萃之镰",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3050,
     "baseGold": 500,
     "sellGold": 2135,
@@ -603,6 +1207,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2520,
     "name": "破垒者",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3000,
     "baseGold": 663,
     "sellGold": 2100,
@@ -624,6 +1231,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3032,
     "name": "育恩塔尔荒野箭",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 750,
     "sellGold": 2100,
@@ -646,6 +1257,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3033,
     "name": "凡性的提醒",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 150,
     "sellGold": 2100,
@@ -668,6 +1283,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3071,
     "name": "黑色切割者",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3000,
     "baseGold": 225,
     "sellGold": 2100,
@@ -694,6 +1312,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3073,
     "name": "海克斯注力刚壁",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 500,
     "sellGold": 2100,
@@ -719,6 +1341,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3084,
     "name": "心之钢",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3000,
     "baseGold": 400,
     "sellGold": 2100,
@@ -740,6 +1365,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3087,
     "name": "斯塔缇克电刃",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3000,
     "baseGold": 625,
     "sellGold": 2100,
@@ -764,6 +1392,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3102,
     "name": "女妖面纱",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3000,
     "baseGold": 200,
     "sellGold": 2100,
@@ -784,6 +1415,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3124,
     "name": "鬼索的狂暴之刃",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3000,
     "baseGold": 1025,
     "sellGold": 2100,
@@ -807,6 +1441,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3135,
     "name": "虚空之杖",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3000,
     "baseGold": 1050,
     "sellGold": 2100,
@@ -827,6 +1464,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3137,
     "name": "蜕生",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 200,
     "sellGold": 2100,
@@ -849,6 +1490,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3146,
     "name": "海克斯科技枪刃",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3000,
     "baseGold": 600,
     "sellGold": 2100,
@@ -873,6 +1517,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3181,
     "name": "破舰者",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 175,
     "sellGold": 2100,
@@ -895,6 +1543,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3302,
     "name": "界弓",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 1100,
     "sellGold": 2100,
@@ -918,6 +1570,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3814,
     "name": "夜之锋刃",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 850,
     "sellGold": 2100,
@@ -939,6 +1595,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 4629,
     "name": "星界驱驰",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 450,
     "sellGold": 2100,
@@ -962,6 +1622,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 4637,
     "name": "恶魔之拥",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 850,
     "sellGold": 2100,
@@ -983,6 +1647,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6609,
     "name": "炼金朋克链锯剑",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 250,
     "sellGold": 2100,
@@ -1006,6 +1674,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6653,
     "name": "兰德里的折磨",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 3000,
     "baseGold": 800,
     "sellGold": 2100,
@@ -1026,6 +1697,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6672,
     "name": "海妖杀手",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 325,
     "sellGold": 2100,
@@ -1049,6 +1724,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6673,
     "name": "不朽盾弓",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 825,
     "sellGold": 2100,
@@ -1069,6 +1748,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6676,
     "name": "收集者",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 525,
     "sellGold": 2100,
@@ -1091,6 +1774,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6694,
     "name": "赛瑞尔达的怨恨",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 500,
     "sellGold": 2100,
@@ -1113,6 +1800,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6699,
     "name": "电震涡流剑",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 3000,
     "baseGold": 963,
     "sellGold": 2100,
@@ -1134,31 +1825,236 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "通电\n用技能对一名敌人造成伤害会触发盈能(充能完毕时)。\n苍穹\n你的盈能攻击造成相当于%目标当前生命值的额外物理伤害，并为你提供持续4秒的 额外穿甲。"
   },
   {
-    "id": 667666,
-    "name": "收集者",
+    "id": 123430,
+    "name": "毁坏仪式",
     "tier": "传说",
+    "modes": [
+      "aram"
+    ],
     "gold": 3000,
-    "baseGold": 525,
+    "baseGold": 650,
     "sellGold": 2100,
     "tags": [
-      "攻击力",
       "暴击",
-      "护甲穿透"
+      "法术强度",
+      "冷却缩减",
+      "移速"
     ],
-    "stats": "50攻击力 · 10穿甲 · 25%暴击几率",
+    "stats": "55法术强度 · 10技能急速 · 25%暴击几率 · 4%移动速度",
     "from": [
-      1037,
-      3134,
-      1018
+      1018,
+      3113,
+      3108
     ],
     "into": [],
     "plaintext": "",
-    "description": "死\n你的伤害会处决低于5%生命值的英雄。\n税\n击杀英雄时提供25额外金币。"
+    "description": "怒火与破坏\n在施放技能时，获得持续6秒的2.5%暴击几率，最多可叠加至20%。\n打捞残骸\n你的技能有几率(等同于你的暴击几率)给你或你的目标友军提供持续3秒的0护盾值。"
+  },
+  {
+    "id": 228005,
+    "name": "黑曜切割者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 3000,
+    "baseGold": 3000,
+    "sellGold": 2100,
+    "tags": [
+      "生命",
+      "攻击力",
+      "冷却缩减",
+      "攻击特效",
+      "移速",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "70攻击力 · 700生命值 · 40技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "切割\n对英雄造成物理伤害时会将该目标的护甲降低6%，持续6秒(可叠加5次)。\n热烈\n造成物理伤害时会提供持续2秒的0移动速度。"
+  },
+  {
+    "id": 228006,
+    "name": "血色之刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 3000,
+    "baseGold": 3000,
+    "sellGold": 2100,
+    "tags": [
+      "攻击力",
+      "吸血",
+      "冷却缩减",
+      "攻击特效",
+      "技能急速"
+    ],
+    "stats": "130攻击力 · 40%攻击速度 · 15技能急速 · 30%生命偷取",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "顺劈\n攻击会对附近的敌人们造成物理伤害。血斩\n对你周围的敌人们造成物理伤害。\n你的生命偷取会作用于此伤害。"
+  },
+  {
+    "id": 773071,
+    "name": "黑色切割者",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3000,
+    "baseGold": 1188,
+    "sellGold": 2100,
+    "tags": [
+      "生命",
+      "攻击力",
+      "攻击特效",
+      "冷却缩减",
+      "护甲穿透"
+    ],
+    "stats": "200生命值 · 50攻击力 · 10%冷却缩减",
+    "from": [
+      773134,
+      771028
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "邪恶利刃：10穿甲\n切割打击：对敌方英雄造成物理伤害会对其施加持续4秒的5%护甲削减(可叠加5层，最多降低25%)。"
+  },
+  {
+    "id": 773083,
+    "name": "狂徒铠甲",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3000,
+    "baseGold": 995,
+    "sellGold": 2100,
+    "tags": [
+      "生命",
+      "生命回复"
+    ],
+    "stats": "920生命值 · 30生命回复/5秒",
+    "from": [
+      771011,
+      773132,
+      771006
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "被动：每层永久提供3.5生命值和0.1生命回复/5秒。每击杀一名小兵或野怪可获得1层，每次参与击杀可获得10层。最高加成：0生命值和0生命回复/5秒。"
+  },
+  {
+    "id": 773100,
+    "name": "巫妖之祸",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3000,
+    "baseGold": 940,
+    "sellGold": 2100,
+    "tags": [
+      "法术强度",
+      "法力",
+      "移速"
+    ],
+    "stats": "80法术强度 · 250法力 · 5%移动速度",
+    "from": [
+      773057,
+      771026
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "奥术之咒刃：施放技能后，你的下一次普通攻击命中时会造成0额外魔法伤害(2秒冷却时间)。"
+  },
+  {
+    "id": 773516,
+    "name": "完美海克斯核心",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 3000,
+    "baseGold": 750,
+    "sellGold": 1200,
+    "tags": [
+      "攻击力",
+      "法术强度",
+      "法力"
+    ],
+    "stats": "+10 魔法抗性 · +140 生命值 · +10 护甲",
+    "from": [
+      773515
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 126697,
+    "name": "狂妄",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2950,
+    "baseGold": 900,
+    "sellGold": 2065,
+    "tags": [
+      "攻击力",
+      "主动",
+      "冷却缩减",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "55攻击力 · 18穿甲 · 10技能急速",
+    "from": [
+      3134,
+      3133
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "盛名\n击杀英雄时获得基于英雄击杀数的临时攻击力。"
+  },
+  {
+    "id": 773107,
+    "name": "符文壁垒",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2950,
+    "baseGold": 400,
+    "sellGold": 2065,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复",
+      "护甲",
+      "光环"
+    ],
+    "stats": "300生命值 · 20护甲 · 30魔法抗性",
+    "from": [
+      771033,
+      773105
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "光环 - 军团：使附近的友军获得10护甲和25魔法抗性。该效果对友方小兵提升50%。"
   },
   {
     "id": 2504,
     "name": "败魔",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2900,
     "baseGold": 800,
     "sellGold": 2030,
@@ -1180,6 +2076,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3003,
     "name": "大天使之杖",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2900,
     "baseGold": 450,
     "sellGold": 2030,
@@ -1202,6 +2101,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3004,
     "name": "魔宗",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2900,
     "baseGold": 1100,
     "sellGold": 2030,
@@ -1223,9 +2125,36 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "敬畏\n获得0额外攻击力。\n法力流 (8秒，最大4层)\n普攻和技能在命中时会提供3最大法力值(对英雄时翻倍)。\n在360最大法力值时转变为魔切。"
   },
   {
+    "id": 3039,
+    "name": "阿塔玛的清算",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2900,
+    "baseGold": 500,
+    "sellGold": 2030,
+    "tags": [
+      "生命",
+      "暴击"
+    ],
+    "stats": "700生命值 · 20%暴击几率 · 10技能急速",
+    "from": [
+      1011,
+      1018,
+      1011
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "大手\n获得0-30%暴击几率，受益于你的额外生命值。"
+  },
+  {
     "id": 3040,
     "name": "炽天使之拥",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2900,
     "baseGold": 2900,
     "sellGold": 2030,
@@ -1244,6 +2173,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3042,
     "name": "魔切",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2900,
     "baseGold": 2900,
     "sellGold": 2030,
@@ -1264,6 +2196,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3100,
     "name": "巫妖之祸",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2900,
     "baseGold": 250,
     "sellGold": 2030,
@@ -1287,6 +2222,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3115,
     "name": "纳什之牙",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2900,
     "baseGold": 500,
     "sellGold": 2030,
@@ -1310,6 +2248,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3742,
     "name": "亡者的板甲",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2900,
     "baseGold": 900,
     "sellGold": 2030,
@@ -1333,6 +2275,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6662,
     "name": "冰脉护手",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2900,
     "baseGold": 800,
     "sellGold": 2030,
@@ -1358,6 +2303,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6692,
     "name": "星蚀",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2900,
     "baseGold": 625,
     "sellGold": 2030,
@@ -1380,6 +2329,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 8010,
     "name": "放血者的诅咒",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2900,
     "baseGold": 750,
     "sellGold": 2030,
@@ -1399,164 +2352,86 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "恶劣衰朽\n用技能或被动对英雄造成魔法伤害时，会对其造成持续6秒的7.5%魔法抗性削减。(可叠加4次)。"
   },
   {
-    "id": 323003,
-    "name": "大天使之杖",
+    "id": 773110,
+    "name": "冰霜之心",
     "tier": "传说",
+    "modes": [
+      "aram"
+    ],
     "gold": 2900,
-    "baseGold": 450,
+    "baseGold": 550,
     "sellGold": 2030,
     "tags": [
-      "法术强度",
-      "法力",
-      "技能急速"
-    ],
-    "stats": "70法术强度 · 600法力 · 25技能急速",
-    "from": [
-      323070,
-      3802,
-      3108
-    ],
-    "into": [],
-    "plaintext": "",
-    "description": "敬畏\n获得相当于1%额外法力值的法术强度。\n法力流 (8秒，最大5层充能)\n技能在命中时提供9.5最大法力值(对英雄时翻倍)。\n在360最大法力值时转变为炽天使之拥。"
-  },
-  {
-    "id": 323004,
-    "name": "魔宗",
-    "tier": "传说",
-    "gold": 2900,
-    "baseGold": 1100,
-    "sellGold": 2030,
-    "tags": [
-      "攻击力",
-      "法力",
-      "冷却缩减",
-      "攻击特效",
-      "技能急速"
-    ],
-    "stats": "35攻击力 · 500法力 · 15技能急速",
-    "from": [
-      323070,
-      3133,
-      1036
-    ],
-    "into": [],
-    "plaintext": "",
-    "description": "敬畏\n获得0额外攻击力。\n法力流 (8秒，最大4层)\n普攻和技能在命中时会提供6.5最大法力值(对英雄时翻倍)。\n在360最大法力值时转变为魔切。"
-  },
-  {
-    "id": 323040,
-    "name": "炽天使之拥",
-    "tier": "传说",
-    "gold": 2900,
-    "baseGold": 2900,
-    "sellGold": 2030,
-    "tags": [
-      "法术强度",
-      "法力",
-      "技能急速"
-    ],
-    "stats": "70法术强度 · 1000法力 · 25技能急速",
-    "from": [],
-    "into": [],
-    "plaintext": "",
-    "description": "敬畏\n获得0法术强度。\n救主灵刃 (0秒)\n在受到将使你的生命值跌到30%以下的伤害时，提供持续3秒的0护盾值。"
-  },
-  {
-    "id": 323042,
-    "name": "魔切",
-    "tier": "传说",
-    "gold": 2900,
-    "baseGold": 2900,
-    "sellGold": 2030,
-    "tags": [
-      "攻击力",
-      "法力",
-      "冷却缩减",
-      "攻击特效",
-      "护甲穿透"
-    ],
-    "stats": "35攻击力 · 1000法力 · 15技能急速",
-    "from": [],
-    "into": [],
-    "plaintext": "",
-    "description": "敬畏\n获得2%最大法力值的额外攻击力。\n冲击\n攻击会对英雄造成1.2%最大法力值的额外物理伤害攻击特效。\n伤害型技能会对英雄造成3% - 4%最大法力值的额外物理伤害。"
-  },
-  {
-    "id": 323109,
-    "name": "骑士之誓",
-    "tier": "传说",
-    "gold": 2900,
-    "baseGold": 1000,
-    "sellGold": 2030,
-    "tags": [
-      "生命",
-      "生命回复",
       "护甲",
-      "光环",
-      "主动",
+      "法力",
       "冷却缩减",
-      "技能急速"
+      "光环"
     ],
-    "stats": "300生命值 · 50护甲 · 10技能急速 · 150%基础生命回复",
+    "stats": "95护甲 · 400法力 · 20%冷却缩减",
     "from": [
-      3067,
-      1031,
-      1006
+      773024,
+      773082
     ],
     "into": [],
     "plaintext": "",
-    "description": "牺牲\n当你的誓约者在附近时，将其所受的14%伤害转移到你身上，并为你提供相当于其对英雄的12%已造成伤害值的治疗效果。立誓(0秒)\n指定一名友方英雄作为你的誓约者。"
+    "description": "光环 - 寒霜：使附近敌人的攻击速度降低20%。"
   },
   {
-    "id": 326617,
-    "name": "月石再生器",
+    "id": 773116,
+    "name": "瑞莱的冰晶节杖",
     "tier": "传说",
+    "modes": [
+      "aram"
+    ],
     "gold": 2900,
-    "baseGold": 800,
+    "baseGold": 605,
     "sellGold": 2030,
     "tags": [
       "生命",
       "法术强度",
-      "法力回复",
-      "冷却缩减",
-      "技能急速"
+      "减速"
     ],
-    "stats": "35法术强度 · 400生命值 · 20技能急速 · 150%基础法力回复",
+    "stats": "500生命值 · 80法术强度",
     "from": [
-      3067,
-      1028,
-      4642
+      771026,
+      771052,
+      771011
     ],
     "into": [],
     "plaintext": "",
-    "description": "星光恩典\n对一名友军的治疗或护盾会连锁至另一名友方英雄(你自己除外)，提供相当于 30%原治疗值的治疗效果或 35%原护盾值的护盾效果。"
+    "description": "霜晶：造成技能伤害会对目标施加持续1.5秒的35%移动速度减缓(群体技能和持续伤害技能为15%)。"
   },
   {
-    "id": 326621,
-    "name": "黎明核心",
+    "id": 773151,
+    "name": "兰德里的折磨",
     "tier": "传说",
+    "modes": [
+      "aram"
+    ],
     "gold": 2900,
-    "baseGold": 850,
+    "baseGold": 980,
     "sellGold": 2030,
     "tags": [
+      "生命",
       "法术强度",
-      "法力回复"
+      "法术穿透"
     ],
-    "stats": "50法术强度 · 20%治疗和护盾强度 · 150%基础法力回复",
+    "stats": "50法术强度 · 300生命值",
     "from": [
-      1026,
-      3114,
-      3114
+      773136,
+      771052
     ],
     "into": [],
     "plaintext": "",
-    "description": "最初之光\n每100%基础法力回复获得2%治疗和护盾强度和15法术强度。"
+    "description": "痛苦之眼：15法术穿透\n法力灼烧：造成技能伤害时，会在3秒内施加持续伤害效果，每秒造成相当于目标2%当前生命值的额外魔法伤害。该额外伤害对移动受损的单位会翻倍，并且对野怪每秒最多造成100伤害。"
   },
   {
     "id": 3165,
     "name": "莫雷洛秘典",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2850,
     "baseGold": 400,
     "sellGold": 1995,
@@ -1580,6 +2455,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6693,
     "name": "暗行者之爪",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2850,
     "baseGold": 800,
     "sellGold": 1995,
@@ -1602,6 +2481,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6698,
     "name": "亵渎九头蛇",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2850,
     "baseGold": 313,
     "sellGold": 1995,
@@ -1622,32 +2505,65 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "顺劈\n攻击会对附近的敌人们造成物理伤害。\n邪斩\n对你附近的敌人们造成物理伤害。"
   },
   {
-    "id": 328020,
-    "name": "深渊面具",
+    "id": 773172,
+    "name": "灵风",
     "tier": "传说",
+    "modes": [
+      "aram"
+    ],
     "gold": 2850,
-    "baseGold": 1200,
+    "baseGold": 725,
     "sellGold": 1995,
     "tags": [
-      "生命",
-      "魔抗",
+      "攻击力",
+      "攻速",
+      "移速",
       "冷却缩减",
-      "魔法抗性",
-      "技能急速"
+      "韧性"
     ],
-    "stats": "350生命值 · 50魔法抗性 · 15技能急速",
+    "stats": "25攻击力 · 50%攻击速度 · 10%移动速度 · 10%冷却缩减",
     "from": [
-      3067,
-      1057
+      773101,
+      771037
     ],
     "into": [],
     "plaintext": "",
-    "description": "损毁\n使附近的敌方英雄承受12%额外魔法伤害。"
+    "description": "韧性：将所受的晕眩、减速、嘲讽、恐惧、沉默、致盲和定身的持续时长缩短35%。"
+  },
+  {
+    "id": 773056,
+    "name": "干扰水晶",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2835,
+    "baseGold": 800,
+    "sellGold": 1985,
+    "tags": [
+      "生命",
+      "生命回复",
+      "法术强度",
+      "法力回复"
+    ],
+    "stats": "350生命值 · 50法术强度 · 15生命回复/5秒 · 15法力回复/5秒",
+    "from": [
+      771028,
+      773096,
+      771026
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "主动120秒\n使附近的敌方防御塔在2.5秒内无法攻击。该效果在7.5秒内只能对同一座防御塔生效一次。"
   },
   {
     "id": 2502,
     "name": "无终恨意",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2800,
     "baseGold": 800,
     "sellGold": 1960,
@@ -1671,6 +2587,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2503,
     "name": "黯炎火炬",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2800,
     "baseGold": 700,
     "sellGold": 1960,
@@ -1693,6 +2613,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2522,
     "name": "实现器",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2800,
     "baseGold": 750,
     "sellGold": 1960,
@@ -1714,6 +2638,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2523,
     "name": "海克斯镜片 C44",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2800,
     "baseGold": 275,
     "sellGold": 1960,
@@ -1735,6 +2663,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3068,
     "name": "日炎圣盾",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2800,
     "baseGold": 700,
     "sellGold": 1960,
@@ -1758,6 +2690,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3091,
     "name": "智慧末刃",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2800,
     "baseGold": 550,
     "sellGold": 1960,
@@ -1781,6 +2716,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3142,
     "name": "幽梦之灵",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2800,
     "baseGold": 675,
     "sellGold": 1960,
@@ -1804,6 +2742,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3179,
     "name": "黯影阔剑",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2800,
     "baseGold": 750,
     "sellGold": 1960,
@@ -1824,9 +2766,36 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "夜行者\n未被敌人看见达一小段时间后，你对英雄的下一次攻击造成额外真实伤害。\n封锁\n在你处在敌方侦察守卫和陷阱附近时，将其短暂显形。在显形守卫状态下，你的攻击对其造成额外伤害。"
   },
   {
+    "id": 4004,
+    "name": "幽魂弯刀",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2800,
+    "baseGold": 200,
+    "sellGold": 1960,
+    "tags": [
+      "攻击力",
+      "移速",
+      "护甲穿透"
+    ],
+    "stats": "50攻击力 · 15穿甲 · 4%移动速度",
+    "from": [
+      4003,
+      3134
+    ],
+    "into": [],
+    "plaintext": "标记地面，然后在一段时间后让你返回该位置。",
+    "description": "主动 - 灵魂之锚 (0秒)\n标记你的当前位置。在4秒后，回到被标记的位置。 你可以在灵魂之锚期间的任一时间点进行重新施放以提前回到你标记的位置。"
+  },
+  {
     "id": 4401,
     "name": "自然之力",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2800,
     "baseGold": 750,
     "sellGold": 1960,
@@ -1849,6 +2818,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 4646,
     "name": "风暴狂涌",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2800,
     "baseGold": 800,
     "sellGold": 1960,
@@ -1871,6 +2844,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6664,
     "name": "璀璨回响",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2800,
     "baseGold": 650,
     "sellGold": 1960,
@@ -1895,6 +2872,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6697,
     "name": "狂妄",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2800,
     "baseGold": 750,
     "sellGold": 1960,
@@ -1915,57 +2895,62 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "盛名\n如果一名在过去3秒内曾被你造成过伤害的英雄阵亡，则获得持续90秒的0+0x已击杀英雄数的攻击力。"
   },
   {
-    "id": 323107,
-    "name": "救赎",
+    "id": 773027,
+    "name": "时光之杖",
     "tier": "传说",
-    "gold": 2800,
-    "baseGold": 1000,
-    "sellGold": 1960,
-    "tags": [
-      "法术强度",
-      "法力回复",
-      "冷却缩减",
-      "技能急速"
+    "modes": [
+      "aram"
     ],
-    "stats": "30法术强度 · 15技能急速 · 100%基础法力回复 · 10%治疗和护盾强度",
-    "from": [
-      3067,
-      1028,
-      3114
-    ],
-    "into": [],
-    "plaintext": "",
-    "description": "干涉\n在2.5秒后，为友方单位们回复150 - 350生命值，并对敌方英雄们造成10%最大生命值的真实伤害。"
-  },
-  {
-    "id": 323222,
-    "name": "米凯尔的祝福",
-    "tier": "传说",
     "gold": 2800,
-    "baseGold": 1000,
+    "baseGold": 740,
     "sellGold": 1960,
     "tags": [
       "生命",
-      "法力回复",
-      "主动",
-      "冷却缩减",
-      "韧性",
-      "技能急速"
+      "法术强度",
+      "法力"
     ],
-    "stats": "400生命值 · 100%基础法力回复 · 15%治疗和护盾强度 · 15技能急速",
+    "stats": "450生命值 · 450法力 · 60法术强度",
     "from": [
-      3067,
-      1028,
-      3114
+      773010,
+      771026
     ],
     "into": [],
     "plaintext": "",
-    "description": "纯化\n移除一名友方英雄身上的所有控制类减益效果(滞空和压制除外)并为其回复100 - 250生命值。"
+    "description": "时光之智慧：每层提供20生命值、20法力值和2法术强度(最多提供200生命值、200法力值和20法术强度)。每分钟获得一层(最多10层)。\n沉思：每当升级时，在8秒内回复150生命值和200法力值。"
+  },
+  {
+    "id": 773046,
+    "name": "幻影之舞",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2800,
+    "baseGold": 495,
+    "sellGold": 1960,
+    "tags": [
+      "暴击",
+      "攻速",
+      "移速"
+    ],
+    "stats": "50%攻击速度 · 30%暴击几率 · 5%移动速度",
+    "from": [
+      771018,
+      773086,
+      771042
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "幽灵舞步：英雄可以无视单位的碰撞体积。"
   },
   {
     "id": 4636,
     "name": "暗夜收割者",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2765,
     "baseGold": 815,
     "sellGold": 1936,
@@ -1989,6 +2974,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6655,
     "name": "卢登的回声",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2750,
     "baseGold": 450,
     "sellGold": 1925,
@@ -2011,6 +3000,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6696,
     "name": "公理圆弧",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2750,
     "baseGold": 363,
     "sellGold": 1925,
@@ -2029,9 +3022,1150 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "涌动\n在你对一名敌方英雄造成伤害后，如果该英雄在3秒内阵亡，则会返还你的终极技能的一些总冷却时间。"
   },
   {
+    "id": 226630,
+    "name": "渴血战斧",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "攻击力",
+      "主动",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "55攻击力 · 400生命值 · 20技能急速 · 10%全能吸血",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 饥渴斩击：对附近的敌人们造成伤害。每命中一个敌方英雄就会回复生命值。"
+  },
+  {
+    "id": 226693,
+    "name": "暗行者之爪",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "冷却缩减",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "55攻击力 · 22穿甲 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "沙之挥击\n冲刺穿过目标敌人，造成目标一部分最大生命值的额外物理伤害。接下来的3秒里，你对目标造成的伤害提升。"
+  },
+  {
+    "id": 443054,
+    "name": "暗钢利爪",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "护甲",
+      "攻速",
+      "移速"
+    ],
+    "stats": "50%攻击速度 · 55护甲 · 5%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "砍伤\n攻击附带真实伤害 。"
+  },
+  {
+    "id": 443055,
+    "name": "爆鸣",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "移速"
+    ],
+    "stats": "55攻击力 · 45%攻击速度 · 15%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "极性\n攻击时，如果该目标不同于你最近一次触发过盈能攻击的目标，则让盈能准备就绪。\n电机\n盈能攻击会造成额外的魔法伤害，伤害值基于目标的当前生命值。"
+  },
+  {
+    "id": 443056,
+    "name": "魔王之冕",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "护甲",
+      "攻击力",
+      "攻速",
+      "法术强度",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "至高无上\n使你的生命值、护甲、魔抗、攻击力、法术强度、攻击速度提升，在装备这件装备后，该提升数值在每次回合胜利时提升0%并在每次回合失败后降低-3%。"
+  },
+  {
+    "id": 443058,
+    "name": "熔石之盾",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "护甲"
+    ],
+    "stats": "300生命值 · 100护甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "岿然如大地\n使你的护甲提升20%，并获得基于你护甲的格挡几率。"
+  },
+  {
+    "id": 443059,
+    "name": "星夜斗篷",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "魔抗"
+    ],
+    "stats": "300生命值 · 100魔法抗性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "浩渺如群星\n使你的魔法抗性提升20%。使你所受的来自非普攻来源的伤害降低一定百分比，这个百分比受益于你的魔法抗性，至多至50%。"
+  },
+  {
+    "id": 443060,
+    "name": "神圣之剑",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "法术强度"
+    ],
+    "stats": "110适应之力 · 50%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "严厉斥责\n每次暴击造成随机的额外暴击伤害，至多受益于你的50%暴击几率。"
+  },
+  {
+    "id": 443061,
+    "name": "熵之力",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "魔抗",
+      "护甲",
+      "暴击"
+    ],
+    "stats": "900生命值 · 30技能急速 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "萎缩\n你对目标施加的定身会使用你的暴击几率，来使其持续时长提升0.25 +33%秒。"
+  },
+  {
+    "id": 443062,
+    "name": "血色赠礼",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "法术强度",
+      "法术吸血",
+      "技能急速"
+    ],
+    "stats": "80法术强度 · 20技能急速 · 15%治疗和护盾强度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "资助\n将你对敌人造成的15%总伤害储存起来。每当这个储量超过333时，就会消耗它来治疗你自身和距你最近的友军，治疗量相当于该储量。"
+  },
+  {
+    "id": 443063,
+    "name": "艾莉莎的奇迹",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "魔抗",
+      "护甲",
+      "技能急速"
+    ],
+    "stats": "50护甲 · 50魔法抗性 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "坚忍活力\n每损失100生命值就会获得 +2.5%治疗和护盾强度，至多至60%。"
+  },
+  {
+    "id": 443064,
+    "name": "飞升护符",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复",
+      "护甲",
+      "攻击力",
+      "暴击",
+      "攻速",
+      "吸血",
+      "法术强度",
+      "法力",
+      "法力回复",
+      "主动",
+      "冷却缩减",
+      "法术吸血",
+      "移速",
+      "法术穿透",
+      "护甲穿透",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "?攻击力\n?攻击速度\n?暴击几率\n?暴击伤害\n?法术强度\n?技能急速\n?生命值\n?% 基础生命回复\n?法力值\n?% 基础法力回复\n?护甲\n?魔法抗性\n? || ?% 穿甲和护甲穿透\n? || ?% 法术穿透\n?% 生命偷取\n?% 全能吸血\n? || ?% 移动速度\n?% 治疗和护盾强度\n主动\n交叠 重新刷新【飞升护符】的各个属性。你每次这么做时，这些属性就会变得更强。每回合两次 (在有【尖端发明家】时为三次)。"
+  },
+  {
+    "id": 443069,
+    "name": "断筋者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "攻速"
+    ],
+    "stats": "45攻击力 · 40%攻击速度 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "冲洗\n暴击时：\n· 施加一层流血效果，在2秒里持续造成25%本次造成伤害值 + 0物理伤害。这个效果可以叠加任意次。\n· 施加一层持续2秒的7%减速。这个效果至多可叠加至35%。"
+  },
+  {
+    "id": 443079,
+    "name": "涡轮炼金罐",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "主动",
+      "移速"
+    ],
+    "stats": "600生命值 · 80适应之力",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "无视你受到的下一个定身效果，转而在附近掉落一罐化学药剂(0秒冷却时间)。拾取该化学药剂会使这个冷却时间缩短15秒并回复16%最大生命值。敌人踩在该化学药剂上时会将它摧毁。"
+  },
+  {
+    "id": 443081,
+    "name": "海克斯弹丸配枪",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "攻速",
+      "移速"
+    ],
+    "stats": "70攻击力 · 50%攻击速度 · 6%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "掩护射击\n每10秒，自动施放朝附近的单位发射一枚弩箭，造成0物理伤害并施加攻击特效特效。\n盈能\n移动和攻击会生成一次盈能攻击。\n你的盈能攻击会触发你的自动施放效果。"
+  },
+  {
+    "id": 443083,
+    "name": "狂徒铠甲",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "生命回复",
+      "移速"
+    ],
+    "stats": "1100生命值 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "狂徒之心\n需要1350额外生命值。\n每秒回复0生命值。如果你在4秒内没有受到伤害，就会每秒回复额外的0生命值。"
+  },
+  {
+    "id": 443090,
+    "name": "收割者的过路费",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "法术强度",
+      "攻击特效",
+      "移速"
+    ],
+    "stats": "40适应之力 · 50%攻击速度 · 5%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "播种\n使你来自所有来源的攻击速度提升15%。\n收割\n攻击特效，造成最大生命值的真实伤害，并使目标降低相当于造成伤害的最大生命值，持续至回合结束。对相同敌人的后续命中会使这个数额提升0.1%。"
+  },
+  {
+    "id": 443193,
+    "name": "石像鬼石板甲",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "魔抗",
+      "护甲",
+      "主动",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "65护甲 · 65魔法抗性 · 15技能急速 · 10%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 坚不可摧：获得持续衰减的护盾值和体型提升。"
+  },
+  {
+    "id": 444636,
+    "name": "暗夜收割者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "法术强度",
+      "冷却缩减",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "90法术强度 · 300生命值 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "夺魂 每个英雄(0秒)\n用攻击或技能对一名英雄造成伤害时会造成额外的0魔法伤害并为你提供60%移动速度，持续1秒。\n对一名未受影响的英雄造成伤害时会延长移动速度加成的持续时间。"
+  },
+  {
+    "id": 444637,
+    "name": "恶魔之拥",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "法术强度"
+    ],
+    "stats": "80法术强度 · 700生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "不祥契约\n每100已损失生命值，就会获得+1.5%法术强度和1.5%移动速度，至多至45%。"
+  },
+  {
+    "id": 444644,
+    "name": "破碎王后之冕",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "法术强度",
+      "法力",
+      "技能急速"
+    ],
+    "stats": "85法术强度 · 350生命值 · 600法力 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "护卫\n你已被护卫，可使即将到来的英雄伤害降低90%。护卫在受到来自英雄的伤害后可存留1.25秒。(0秒)。\n如果在此装备冷却完毕之前受到来自英雄的伤害，那么它的冷却时间会重新开始计算。"
+  },
+  {
+    "id": 446632,
+    "name": "神圣分离者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "攻击力",
+      "冷却缩减",
+      "攻击特效",
+      "法术穿透",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "55攻击力 · 350生命值 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "咒刃\n施放技能后，你的下一次普通攻击因强化而附带额外伤害。如果目标是一个英雄，那么还会治疗自身。"
+  },
+  {
+    "id": 446656,
+    "name": "永霜",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "法术强度",
+      "法力",
+      "主动",
+      "冷却缩减",
+      "减速",
+      "技能急速"
+    ],
+    "stats": "100法术强度 · 250生命值 · 600法力 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 (0秒)\n冰川覆盖\n在一个锥形范围内造成伤害，使命中的敌人减速。锥形范围中心的敌人会转而被禁锢。"
+  },
+  {
+    "id": 446667,
+    "name": "辉耀美德",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "魔抗",
+      "护甲",
+      "光环",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "400生命值 · 35护甲 · 35魔法抗性 · 12%治疗和护盾强度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "裁决\n获得30终极技能急速。\n指引之光\n在你施放你的终极技能后，你会进入超凡入圣状态，使你的最大生命值提升0，持续9秒。在超凡入圣状态下，你和你5000码内的友军们会在持续期间获得共0 ()治疗效果(0秒)。"
+  },
+  {
+    "id": 446671,
+    "name": "狂风之力",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "攻速",
+      "主动",
+      "移速"
+    ],
+    "stats": "65攻击力 · 30%攻击速度 · 25%暴击几率 · 6%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "暴雨 II\n朝着目标方向冲刺并翻越地形，同时对你终点附近生命值最低的敌人发射3个弹体。造成物理伤害，对低生命值的目标时造成提升过的伤害。"
+  },
+  {
+    "id": 446691,
+    "name": "德拉克萨的暮刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "潜行",
+      "冷却缩减",
+      "减速",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "50攻击力 · 20穿甲 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "夜行者\n你的技能可基于目标的已损失生命值造成额外的一部分伤害。如果一名在过去3秒内曾被你造成过伤害的英雄阵亡，你就会进入持续1.5秒的对非建筑单位的不可被选取状态(0秒)。"
+  },
+  {
+    "id": 447100,
+    "name": "幻境之刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "法术强度",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "65适应之力 · 60%攻击速度 · 6%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "模糊\n攻击特效会使你的冲刺和闪烁技能的冷却时间缩短15%(对终极技能来说，降低至5%)。"
+  },
+  {
+    "id": 447101,
+    "name": "投机者之刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻速",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "70%攻击速度 · 40技能急速 · 8%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "银行存款\n你的攻击和技能在命中一个敌人时，有12%几率储存30到245金币。在回合获胜时，提取出来。在回合失败时，你的存款损失25%。"
+  },
+  {
+    "id": 447102,
+    "name": "实界裂缝",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "攻速",
+      "法术强度"
+    ],
+    "stats": "80法术强度 · 40%攻击速度 · 300生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "兹若特 (0秒)\n在攻击或用技能对一个敌人造成伤害时，召唤8个虚空巢虫去攻击该目标。虚空巢虫造成0魔法伤害并且存活至多3秒。\n在你阵亡时，生成6个虚空巢虫。"
+  },
+  {
+    "id": 447103,
+    "name": "血术师之盔",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "法术吸血",
+      "技能急速"
+    ],
+    "stats": "70攻击力 · 30技能急速 · 15%全能吸血",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "绯红忠诚\n阈值\n· 30%生命偷取/全能吸血：获得500最大生命值。汲取附近敌人所受的10%全部伤害。"
+  },
+  {
+    "id": 447104,
+    "name": "激发之匣",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "法术强度",
+      "技能急速"
+    ],
+    "stats": "70法术强度 · 20技能急速 · 200生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "充实灵魂\n在你800码内的任一技能施放都会为你提供一层充能。\n在30层充能时，获得0护盾值、0法术强度和0移动速度，持续到回合结束。"
+  },
+  {
+    "id": 447105,
+    "name": "至高天诺言",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "法术强度",
+      "法力回复",
+      "技能急速"
+    ],
+    "stats": "70法术强度 · 18%治疗和护盾强度 · 30技能急速 · 125%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动(0秒)\n警惕\n传送至你的友军并在着陆时提供持续5秒的0护盾值。可在友军处于濒死状态时使用。"
+  },
+  {
+    "id": 447106,
+    "name": "龙心",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "生命回复",
+      "护甲",
+      "攻击力",
+      "攻速",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "心灵烈焰\n使你的生命值、护甲、魔抗、攻击力、 法术强度、攻击速度和技能急速提升，提升数额为4%x你持有的龙魂数量。\n每2个回合，获得一个龙魂。\n如果你已经有了每一种元素龙魂并且即将获得又一个，那么体内就会觉醒一股上古威能……\n在购买时，如果已经过了第5回合，那么会即刻获得1个龙魂，并且第5回合后的每2个回合都会提供1个额外的龙魂。"
+  },
+  {
+    "id": 447107,
+    "name": "斩首者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "法术强度",
+      "移速"
+    ],
+    "stats": "80适应之力 · 50%攻击速度 · 8%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "攻击和非终极技能会提供层数。每层提供终极技能伤害和终极技能急速。"
+  },
+  {
+    "id": 447108,
+    "name": "符文雕刻者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "法术强度",
+      "移速"
+    ],
+    "stats": "80法术强度 · 20技能急速 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "螺旋\n移动、攻击以及用一个技能造成伤害时会提供30盈能层数并且在就绪时触发盈能行动。\n螺旋式扩散\n在盈能行动时，获得一个符文层数，持续到回合结束。随后每层符文对目标发射一个弹体，造成0魔法伤害。"
+  },
+  {
+    "id": 447109,
+    "name": "残忍",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "护甲",
+      "法术强度",
+      "魔法抗性"
+    ],
+    "stats": "80法术强度 · 30护甲 · 30魔法抗性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "观测星落\n在你对一名敌方英雄施加定身或缚地时，召唤一颗彗星至敌人上方。彗星会在1秒后着陆，在区域内造成额外的0魔法伤害。这个效果对每次技能施放和每个目标都有6秒冷却时间。"
+  },
+  {
+    "id": 447110,
+    "name": "月华咒刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "法术强度",
+      "韧性"
+    ],
+    "stats": "85法术强度 · 400生命值 · 30%韧性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "无情\n在你使用一次技能时，重置你的普攻计时器并且你接下来的3次攻击获得90%攻击速度。\n在你攻击时，你的非冲刺和非闪烁技能的冷却时间缩短0.3秒。"
+  },
+  {
+    "id": 447112,
+    "name": "食肉斧剑",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "法术强度",
+      "法术穿透",
+      "护甲穿透"
+    ],
+    "stats": "70适应之力 · 500生命值 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "切肉\n造成伤害时会击碎3护甲和魔抗，持续5秒，可叠加至多10次。施加层数效果对每个技能有1秒冷却时间。\n食肉\n参与击杀英雄后，窃取其10%的各个属性，持续到回合结束。"
+  },
+  {
+    "id": 447113,
+    "name": "爆炸之球",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "法术强度",
+      "法力",
+      "法术穿透"
+    ],
+    "stats": "90法术强度 · 12法术穿透 · 600法力 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "炸弹\n技能伤害会标记目标，并储存20%已造成的伤害值(对被定身的敌人提升至25%)。\n在你最后一次用技能对目标造成伤害的3秒后，引爆其身上的伤害储量。如果任一时间点上的伤害储量已足以击杀该目标，则会立刻引爆。"
+  },
+  {
+    "id": 447114,
+    "name": "混响之刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "护甲",
+      "攻速",
+      "攻击特效",
+      "魔法抗性"
+    ],
+    "stats": "35护甲 · 35魔法抗性 · 40%攻击速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "混响\n战斗开始时，每有10%额外攻击速度，获得50最大生命值。\n共振\n普攻造成0魔法伤害攻击特效。\n轰鸣\n定身或缚地一名敌方英雄时施加3次攻击特效特效。"
+  },
+  {
+    "id": 447115,
+    "name": "弑王",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "移速",
+      "护甲穿透"
+    ],
+    "stats": "60攻击力 · 15穿甲 · 8%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "终结王权\n在回合开始时，将生命值最低的那个敌人宣称为 摄政王。参与击杀摄政王会提供给你永久的15攻击力并刷新你的终极技能的冷却时间。"
+  },
+  {
+    "id": 447116,
+    "name": "均衡十手",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "攻击力",
+      "法术强度",
+      "技能急速"
+    ],
+    "stats": "85适应之力 · 400生命值 · 30技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "肋骨之间\n你可以看到附近敌方英雄们身上的弱点。通过弱点造成伤害时会造成额外的0百分比最大生命值的真实伤害并提供持续1.5秒的0移动速度。"
+  },
+  {
+    "id": 447118,
+    "name": "炎术师的披风",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "攻击力",
+      "法术强度",
+      "法术吸血"
+    ],
+    "stats": "85适应之力 · 400生命值 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "火花 (5秒)冷却时间\n攻击或技能在命中一名敌方英雄时会灼烧该英雄，在3秒里持续造成0魔法伤害。\n洁化之焰每个英雄(0秒)\n给一个敌方英雄施加一个灼烧时会在附近生成一团持续5秒的烈焰。在处于一团烈焰中时，获得0移动速度并且每秒回复0生命值，其中的敌人们会每秒承受0魔法伤害。\n每团烈焰的规模和强度受益于你拥有的独特灼烧来源的数量。"
+  },
+  {
+    "id": 447119,
+    "name": "闪电杖",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "攻速"
+    ],
+    "stats": "500生命值 · 30护甲 · 30魔法抗性 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "召唤闪电\n每16秒，在你的上方自动施放一团雷云，雷云会在短暂延迟后发射一个闪电弹，造成0外加10%最大生命值的魔法伤害和持续2秒的30%减速。\n如果你被这个闪电弹击中，则会获得持续2秒的0护盾值。\n全自动化\n你的自动施放技能受益于你的技能急速。\n【召唤闪电】的最小冷却时间为5秒。"
+  },
+  {
+    "id": 447120,
+    "name": "钻头长矛",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "攻击力",
+      "攻速"
+    ],
+    "stats": "75适应之力 · 40%攻击速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "长兵器\n使你的攻击距离提升75。\n百步穿杨\n基于你的目标与你相隔的距离，攻击至多造成30%额外伤害并且技能至多造成50%额外伤害。额外伤害在700码时达到上限。"
+  },
+  {
+    "id": 447121,
+    "name": "暮色之锋",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "生命",
+      "护甲",
+      "攻击力",
+      "攻速",
+      "法术强度",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "70攻击力 · 100法术强度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "界间道路\n达到100额外攻击力和140法术强度阈值：飞轮刃环绕于你，对其击中的敌人们造成连续不断的伤害。\n精神世界：获得法术强度和技能急速。\n物质世界：获得攻击力和攻击速度。"
+  },
+  {
+    "id": 447122,
+    "name": "黑洞护手",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "魔抗",
+      "攻速",
+      "攻击特效",
+      "技能急速"
+    ],
+    "stats": "900生命值 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "积聚\n攻击特效，获得1层积聚，并且在定身一名敌方英雄时获得5层。这些层数会持续到回合结束，至多至50层。每层提升你2%体型。\n主动 (0秒)\n暗星\n召唤一个黑洞，黑洞受益于你的体型。附近的敌人们减速30%并且那些在中心区域的敌人们会被拉拽得更近并且每秒承受0魔法伤害，而你则会获得1层积聚。黑洞持续0秒。\n每10层提升一次体型。"
+  },
+  {
+    "id": 447123,
+    "name": "傀儡操纵器",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2750,
+    "baseGold": 2750,
+    "sellGold": 1100,
+    "tags": [
+      "法术强度",
+      "法力回复",
+      "技能急速"
+    ],
+    "stats": "30%攻击速度 · 15%治疗和护盾强度 · 40技能急速 · 150%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "拉线 (0秒)\n攻击一个英雄时会添加持续15秒的一层效果。在4层时，将其狂暴2秒。你将敌人们陷入狂暴状态，并为其提供0攻击速度和40%移动速度。\n为你自身或一名友军施放一个治疗类、护盾类或增益类技能时，会使这个效果的冷却时间缩短5秒。\n如果仅有一名敌人存活，则转而对其造成相同持续时间的恐惧。"
+  },
+  {
+    "id": 773026,
+    "name": "守护天使",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2750,
+    "baseGold": 1310,
+    "sellGold": 1100,
+    "tags": [
+      "魔抗",
+      "护甲"
+    ],
+    "stats": "50护甲 · 40魔法抗性",
+    "from": [
+      771057,
+      771031
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "守护者之庇佑：受到致命伤害时，会在凝滞4秒后回复30%的最大生命值和最大法力值(冷却时间5分钟)。"
+  },
+  {
+    "id": 773065,
+    "name": "振奋盔甲",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2750,
+    "baseGold": 500,
+    "sellGold": 1925,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复",
+      "冷却缩减"
+    ],
+    "stats": "400生命值 · 55魔法抗性 · 20生命回复/5秒 · 20%冷却缩减",
+    "from": [
+      773211,
+      773067
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "生命之力：自我治疗、生命回复、\n· 生命偷取和\n· 法术吸血效果提高20%。"
+  },
+  {
+    "id": 773102,
+    "name": "女妖面纱",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2750,
+    "baseGold": 875,
+    "sellGold": 1925,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复"
+    ],
+    "stats": "450生命值 · 55魔法抗性",
+    "from": [
+      773211,
+      771028
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "无形无质：提供一层法术护盾来格挡下一个敌方技能。该护盾会在未受到敌方英雄伤害25秒之后刷新。\n黑影治愈：在受到敌方英雄伤害或法术护盾破裂后，提供45生命回复/5秒，最多可持续10秒。"
+  },
+  {
     "id": 3065,
     "name": "振奋盔甲",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2700,
     "baseGold": 650,
     "sellGold": 1890,
@@ -2055,6 +4189,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3118,
     "name": "残疫",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2700,
     "baseGold": 650,
     "sellGold": 1890,
@@ -2076,6 +4214,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3143,
     "name": "兰顿之兆",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2700,
     "baseGold": 800,
     "sellGold": 1890,
@@ -2098,6 +4239,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 4628,
     "name": "视界专注",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2700,
     "baseGold": 600,
     "sellGold": 1890,
@@ -2119,6 +4264,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6701,
     "name": "禁忌时机",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2700,
     "baseGold": 475,
     "sellGold": 1890,
@@ -2139,32 +4288,110 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "伺机待发\n在脱离与英雄的战斗状态8秒后获得穿甲。这个穿甲会在对英雄造成伤害后持续3秒。\n险境脱身\n如果一个英雄受到你伤害后3秒内阵亡，则你获得持续1.5秒的持续衰减的200移动速度。"
   },
   {
-    "id": 323110,
-    "name": "冰霜之心",
+    "id": 773003,
+    "name": "大天使之杖",
     "tier": "传说",
+    "modes": [
+      "aram"
+    ],
     "gold": 2700,
-    "baseGold": 800,
+    "baseGold": 1140,
     "sellGold": 1890,
     "tags": [
-      "护甲",
+      "法术强度",
       "法力",
-      "光环",
-      "冷却缩减",
-      "技能急速"
+      "法力回复"
     ],
-    "stats": "75护甲 · 500法力 · 25技能急速",
+    "stats": "250法力 · 60法术强度 · 10法力回复/5秒",
     "from": [
-      3082,
-      3024
+      773070,
+      771026
+    ],
+    "into": [
+      773040
+    ],
+    "plaintext": "",
+    "description": "洞悉：获得相当于3%最大法力值的法术强度。\n法力积攒：每次施放技能和花费法力时获得+8最大法力值(最多获得750法力值，每4秒最多触发2次)。\n法力值加成达到750时，该装备转变为【炽天使之拥】。"
+  },
+  {
+    "id": 773040,
+    "name": "炽天使之拥",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2700,
+    "baseGold": 2700,
+    "sellGold": 1890,
+    "tags": [],
+    "stats": "1000法力 · 60法术强度 · 10法力回复/5秒",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "洞悉：提供相当于3%最大法力值的法术强度。\n主动120秒\n消耗20%当前法力值来提供一面护盾，护盾可吸收相当于150外加所消耗法力值的伤害，持续3秒(冷却时间：120秒)。"
+  },
+  {
+    "id": 773142,
+    "name": "幽梦之灵",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2700,
+    "baseGold": 563,
+    "sellGold": 1890,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "攻速",
+      "移速",
+      "冷却缩减",
+      "护甲穿透"
+    ],
+    "stats": "30攻击力 · 15%暴击几率 · 10%冷却缩减",
+    "from": [
+      773093,
+      773134
     ],
     "into": [],
     "plaintext": "",
-    "description": "凛冬之抚\n使附近敌方英雄的攻击速度降低20%。"
+    "description": "灵体锋刃：20穿甲主动45秒\n获得20%移动速度和40%攻击速度(近战英雄持续6秒，远程英雄持续4秒)。"
+  },
+  {
+    "id": 773512,
+    "name": "兹若特传送门",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2700,
+    "baseGold": 1080,
+    "sellGold": 1890,
+    "tags": [
+      "魔抗",
+      "生命回复",
+      "护甲",
+      "主动",
+      "移速"
+    ],
+    "stats": "50护甲 · 50魔法抗性 · 5生命回复/5秒",
+    "from": [
+      771057,
+      771031,
+      771006
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "据点冲刺：站在防御塔或虚空之门附近时，在2秒内逐步提供至多30%移动速度。主动 150秒\n在目标位置生成一扇持续150秒的虚空之门。每过4秒， 这扇门就会产生一个会自爆的虚灵，沿着相距最近的那条路线前进。"
   },
   {
     "id": 2512,
     "name": "猎魔人弩箭",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2650,
     "baseGold": 850,
     "sellGold": 1855,
@@ -2187,6 +4414,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3046,
     "name": "幻影之舞",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2650,
     "baseGold": 950,
     "sellGold": 1855,
@@ -2209,6 +4439,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3085,
     "name": "卢安娜的飓风",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2650,
     "baseGold": 850,
     "sellGold": 1855,
@@ -2231,6 +4464,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3094,
     "name": "疾射火炮",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2650,
     "baseGold": 850,
     "sellGold": 1855,
@@ -2252,6 +4489,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3152,
     "name": "海克斯科技火箭腰带",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2650,
     "baseGold": 350,
     "sellGold": 1855,
@@ -2277,6 +4518,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6675,
     "name": "纳沃利烁刃",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2650,
     "baseGold": 950,
     "sellGold": 1855,
@@ -2299,6 +4544,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 8020,
     "name": "深渊面具",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2650,
     "baseGold": 1000,
     "sellGold": 1855,
@@ -2319,30 +4568,62 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "损毁\n使附近的敌方英雄承受12%额外魔法伤害。"
   },
   {
-    "id": 323075,
-    "name": "荆棘之甲",
+    "id": 773068,
+    "name": "日炎斗篷",
     "tier": "传说",
+    "modes": [
+      "aram"
+    ],
     "gold": 2650,
-    "baseGold": 650,
+    "baseGold": 930,
     "sellGold": 1855,
     "tags": [
       "生命",
       "护甲"
     ],
-    "stats": "200生命值 · 85护甲",
+    "stats": "450生命值 · 45护甲",
     "from": [
-      3076,
-      1031,
-      1028
+      771031,
+      771011
     ],
     "into": [],
     "plaintext": "",
-    "description": "荆棘\n在被一次攻击命中后，对攻击者造成魔法伤害，并且如果目标是英雄，还会施加持续3秒的40%重伤效果。"
+    "description": "灼热高温：每秒对附近敌人造成40魔法伤害。"
+  },
+  {
+    "id": 773064,
+    "name": "自然之力",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2610,
+    "baseGold": 1130,
+    "sellGold": 1827,
+    "tags": [
+      "魔抗",
+      "生命回复",
+      "移速"
+    ],
+    "stats": "76魔法抗性 · 8%移动速度 · 40生命回复/5秒",
+    "from": [
+      771006,
+      771006,
+      771033,
+      771057
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "坚定：每5秒额外回复0生命值。"
   },
   {
     "id": 2525,
     "name": "原生质护带",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2600,
     "baseGold": 900,
     "sellGold": 1820,
@@ -2365,6 +4646,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3116,
     "name": "瑞莱的冰晶节杖",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2600,
     "baseGold": 450,
     "sellGold": 1820,
@@ -2387,6 +4671,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6657,
     "name": "时光之杖",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2600,
     "baseGold": 450,
     "sellGold": 1820,
@@ -2407,172 +4694,138 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "时无限\n这件装备每60秒获得10生命值、30法力值和3法术强度，至多至10层。在达到最大层数时，还会使英雄等级提升1级。\n永恒\n承受来自英雄的伤害时，回复相当于10%伤害值的法力值。\n施放一个技能时，为自身治疗相当于25%法力消耗的生命值。"
   },
   {
-    "id": 322065,
-    "name": "舒瑞娅的战歌",
+    "id": 773124,
+    "name": "鬼索的狂暴之刃",
     "tier": "传说",
+    "modes": [
+      "aram"
+    ],
     "gold": 2600,
-    "baseGold": 800,
+    "baseGold": 865,
     "sellGold": 1820,
     "tags": [
-      "法术强度",
-      "法力回复",
-      "主动",
-      "冷却缩减",
-      "移速",
-      "技能急速"
-    ],
-    "stats": "65法术强度 · 15技能急速 · 6%移动速度 · 150%基础法力回复",
-    "from": [
-      3113,
-      4642
-    ],
-    "into": [],
-    "plaintext": "",
-    "description": "鼓舞演讲\n为附近友军们提供持续4秒的30%移动速度。"
-  },
-  {
-    "id": 323002,
-    "name": "引路者",
-    "tier": "传说",
-    "gold": 2600,
-    "baseGold": 1000,
-    "sellGold": 1820,
-    "tags": [
-      "生命",
-      "护甲",
-      "移速"
-    ],
-    "stats": "300生命值 · 45护甲 · 6%移动速度",
-    "from": [
-      3066,
-      1031
-    ],
-    "into": [],
-    "plaintext": "",
-    "description": "引路\n在移动时，积攒至多20额外移动速度。\n在最大速度时：\n· 生成一条路径来使你的友方英雄们加快移动速度，数额相当于你的15%移动速度。\n· 如果你是近战英雄，你的下一次攻击还会对目标造成持续1秒的50%减速。"
-  },
-  {
-    "id": 323190,
-    "name": "钢铁烈阳之匣",
-    "tier": "传说",
-    "gold": 2600,
-    "baseGold": 1100,
-    "sellGold": 1820,
-    "tags": [
-      "生命",
-      "魔抗",
-      "护甲",
-      "光环",
-      "主动",
-      "魔法抗性",
-      "技能急速"
-    ],
-    "stats": "250生命值 · 30护甲 · 30魔法抗性 · 10技能急速",
-    "from": [
-      3067,
-      1029,
-      1033
-    ],
-    "into": [],
-    "plaintext": "",
-    "description": "虔诚\n为附近友军提供290 - 360护盾值，在2.5秒里持续衰减。"
-  },
-  {
-    "id": 323504,
-    "name": "炽热香炉",
-    "tier": "传说",
-    "gold": 2600,
-    "baseGold": 700,
-    "sellGold": 1820,
-    "tags": [
+      "攻击力",
       "攻速",
+      "吸血",
       "法术强度",
-      "法力回复",
-      "移速"
+      "攻击特效",
+      "法术吸血"
     ],
-    "stats": "55法术强度 · 10%治疗和护盾强度 · 150%基础法力回复 · 6%移动速度",
+    "stats": "30攻击力 · 40法术强度",
     "from": [
-      3113,
-      1052,
-      3114
+      771026,
+      771037
     ],
     "into": [],
     "plaintext": "",
-    "description": "圣洁化\n对一名友方英雄施加治疗或护盾时，会使你们两个都获得持续6秒的强化，提供25%攻击速度和20魔法伤害 攻击特效。"
+    "description": "怒意增长：普通攻击(攻击时)和施放法术会获得4%攻击速度和4法术强度，持续8秒(最多叠加8层)。\n激怒：跌到50%生命值以下时，获得20%攻击速度、\n· 10%生命偷取和\n· 10%法术吸血，持续至脱离战斗(30秒冷却时间)。"
   },
   {
-    "id": 326616,
-    "name": "流水法杖",
+    "id": 773174,
+    "name": "Shushei的法力壶",
     "tier": "传说",
-    "gold": 2600,
-    "baseGold": 750,
-    "sellGold": 1820,
-    "tags": [
-      "法术强度",
-      "法力回复",
-      "冷却缩减",
-      "技能急速"
+    "modes": [
+      "aram"
     ],
-    "stats": "45法术强度 · 10%治疗和护盾强度 · 150%基础法力回复 · 10技能急速",
-    "from": [
-      3108,
-      1052,
-      3114
-    ],
-    "into": [],
-    "plaintext": "",
-    "description": "湍流\n当你为一名友军提供治疗或护盾效果时，你和你的目标都会获得持续6秒的40法术强度和15技能急速。"
-  },
-  {
-    "id": 326620,
-    "name": "海力亚的回响",
-    "tier": "传说",
     "gold": 2600,
     "baseGold": 900,
     "sellGold": 1820,
     "tags": [
-      "生命",
+      "魔抗",
       "法术强度",
       "法力回复",
-      "冷却缩减",
-      "技能急速"
+      "冷却缩减"
     ],
-    "stats": "35法术强度 · 250生命值 · 20技能急速 · 150%基础法力回复",
+    "stats": "60法术强度 · 40魔法抗性 · 20%冷却缩减 · 15法力回复/5秒",
     "from": [
-      3067,
-      4642
+      773108,
+      773028
     ],
     "into": [],
     "plaintext": "",
-    "description": "灵魂吸取\n获得【灵魂充能】，数额相当于对英雄的30%折前伤害值。为一位友军提供治疗或护盾时，会消耗所有灵魂充能来回复生命值。"
+    "description": "古式佳酿：击杀或助攻时回复0生命值和0法力值。\n法力源泉：每损失1%法力值，法力回复就会提升1%。"
   },
   {
-    "id": 326657,
-    "name": "时光之杖",
+    "id": 773001,
+    "name": "深渊权杖",
     "tier": "传说",
-    "gold": 2600,
-    "baseGold": 450,
-    "sellGold": 1820,
-    "tags": [
-      "生命",
-      "生命回复",
-      "法术强度",
-      "法力",
-      "法力回复"
+    "modes": [
+      "aram"
     ],
-    "stats": "45法术强度 · 350生命值 · 500法力",
+    "gold": 2560,
+    "baseGold": 980,
+    "sellGold": 1792,
+    "tags": [
+      "魔抗",
+      "法术强度",
+      "光环"
+    ],
+    "stats": "70法术强度 · 45魔法抗性",
     "from": [
-      1026,
-      3803
+      771026,
+      771057
     ],
     "into": [],
     "plaintext": "",
-    "description": "时无限\n这件装备每60秒获得10生命值、30法力值和3法术强度，至多至10层。在达到最大层数时，还会使英雄等级提升1级。\n永恒\n承受来自英雄的伤害时，回复相当于10%伤害值的法力值。\n施放一个技能时，为自身治疗相当于25%法力消耗的生命值。"
+    "description": "光环 - 绝望：使附近敌人的魔法抗性降低20"
+  },
+  {
+    "id": 773050,
+    "name": "斯塔克的狂热",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2550,
+    "baseGold": 900,
+    "sellGold": 1785,
+    "tags": [
+      "生命",
+      "攻击力",
+      "吸血",
+      "冷却缩减",
+      "光环"
+    ],
+    "stats": "250生命值 · 20%冷却缩减",
+    "from": [
+      773067,
+      771053
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "光环 - 凯旋：使附近的友方英雄获得\n· 10%生命偷取和20攻击力。"
+  },
+  {
+    "id": 773152,
+    "name": "远古意志",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2550,
+    "baseGold": 585,
+    "sellGold": 1785,
+    "tags": [
+      "法术强度",
+      "光环",
+      "法术吸血"
+    ],
+    "stats": "50法术强度",
+    "from": [
+      773098,
+      773145
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "光环 - 传承：为附近的友方英雄提供30法术强度和\n· 20%法术吸血。"
   },
   {
     "id": 3110,
     "name": "冰霜之心",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 600,
     "sellGold": 1750,
@@ -2593,9 +4846,144 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "凛冬之抚\n使附近敌方英雄的攻击速度降低20%。"
   },
   {
+    "id": 3430,
+    "name": "毁坏仪式",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "暴击",
+      "法术强度",
+      "冷却缩减"
+    ],
+    "stats": "50法术强度 · 15技能急速 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "怒火与破坏\n在施放技能时，获得持续6秒的2.5%暴击几率，最多可叠加至20%。\n打捞残骸\n你的技能有几率(等同于你的暴击几率)给你或你的目标友军提供持续3秒的0护盾值。"
+  },
+  {
+    "id": 4010,
+    "name": "放血者的诅咒",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "魔抗",
+      "法术强度",
+      "冷却缩减",
+      "法术穿透"
+    ],
+    "stats": "60法术强度 · 350生命值 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "在用一个技能伤害到一名敌方英雄后提供法术护盾",
+    "description": "恶劣衰朽\n用技能或被动对英雄造成魔法伤害时，会对其造成持续6秒的7.5%魔法抗性削减。(可叠加4次)。"
+  },
+  {
+    "id": 4011,
+    "name": "花晓之剑",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法术强度",
+      "冷却缩减",
+      "攻击特效",
+      "技能急速"
+    ],
+    "stats": "45法术强度 · 200生命值 · 12%治疗和护盾强度 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "欢腾\n你每拥有1%治疗和护盾强度，就会获得+1.2%攻击速度。\n薄荷\n攻击特效，为你附近生命值最低的那个友方英雄治疗0生命值，优先治疗更低生命值的友军。"
+  },
+  {
+    "id": 4015,
+    "name": "困惑",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "冷却缩减",
+      "移速",
+      "法术穿透",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "60法术强度 · 5%移动速度 · 22%护甲穿透 · 30%法术穿透 · 500%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "巨人杀手\n对最大生命值高于你的敌方英雄至多造成15%额外伤害。\n当最大生命值差异大于3000时，即可达到最大伤害值提升。"
+  },
+  {
+    "id": 4016,
+    "name": "无言承诺",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "50法术强度 · 15%治疗和护盾强度 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "承诺\n获得被你承诺的友军的10% 法术强度，并为被你承诺的友军提供你的10% 技能急速。\n主动 (0秒)\n承诺\n对一名友军做出承诺。"
+  },
+  {
+    "id": 4017,
+    "name": "恶火小斧",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "护甲穿透"
+    ],
+    "stats": "40攻击力 · 12穿甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "烧焦每个目标(0秒)\n你的下一个技能在命中时，会灼烧敌人，在4秒里持续造成共0到0当前生命值的物理伤害，基于目标超过你的最大生命值而提升。\n额外伤害的最大值会在3000生命值差异时达到"
+  },
+  {
     "id": 6621,
     "name": "黎明核心",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2500,
     "baseGold": 450,
     "sellGold": 1750,
@@ -2617,6 +5005,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6695,
     "name": "巨蛇之牙",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2500,
     "baseGold": 625,
     "sellGold": 1750,
@@ -2637,6 +5029,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 8001,
     "name": "厌恨锁链",
     "tier": "传说",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2500,
     "baseGold": 800,
     "sellGold": 1750,
@@ -2656,9 +5052,2462 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "复仇令\n你随时间持续获得【复仇令】层数。每层【复仇令】会为你提供针对【仇敌】的1%伤害减免。\n报复\n在满层时，你的【仇敌】在你附近时会降低%韧性。\n主动(0秒)\n起誓\n选择一个仇敌。"
   },
   {
+    "id": 220012,
+    "name": "碎片之刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 0,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "提升属性碎片的效能。"
+  },
+  {
+    "id": 222065,
+    "name": "舒瑞娅的战歌",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法力回复",
+      "主动",
+      "冷却缩减",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "55法术强度 · 15技能急速 · 6%移动速度 · 150%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "+0生命回复/5秒\n+0法力回复/5秒\n-0%冷却缩减\n鼓舞演讲\n为附近的友军提供若干秒移动速度。"
+  },
+  {
+    "id": 222502,
+    "name": "无终恨意",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "护甲",
+      "冷却缩减",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "350生命值 · 50护甲 · 10技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "苦楚\n在与英雄的战斗状态下，每4秒对附近的敌方英雄们造成魔法伤害，并治疗自身相当于250%已造成伤害的生命值。"
+  },
+  {
+    "id": 222503,
+    "name": "黯炎火炬",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法力",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "60法术强度 · 600法力 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "邪焰\n技能伤害会使敌人们持续灼烧。这个伤害对野怪提升。\n黯炎\n被你的邪焰影响的每个敌方英雄、史诗级野怪、大型野怪都会为你提供法术强度。"
+  },
+  {
+    "id": 222504,
+    "name": "败魔",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复"
+    ],
+    "stats": "350生命值 · 80魔法抗性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "法师之祸\n如果连续10秒没有受到魔法伤害，获得魔法护盾。"
+  },
+  {
+    "id": 222510,
+    "name": "黄昏与黎明",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "攻速",
+      "法术强度",
+      "攻击特效",
+      "技能急速"
+    ],
+    "stats": "300生命值 · 60法术强度 · 20技能急速 · 20%攻击速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "咒刃\n施放技能后，你的下一次攻击会造成0额外魔法伤害并治疗你自身0 攻击特效然后将攻击特效施加额外的一次。"
+  },
+  {
+    "id": 222512,
+    "name": "猎魔人弩箭",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "暴击",
+      "攻速",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "40%攻击速度 · 25%暴击几率 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "守夜\n获得30终极技能急速。\n开战弹幕 (0秒)\n在施放你的终极技能后，你在8秒内的下3次攻击获得50%攻击速度并且必定产生暴击，造成你的75%常规暴击伤害。如果一次攻击本应暴击，则此攻击造成常规暴击伤害并且还会造成10%额外真实伤害。"
+  },
+  {
+    "id": 222517,
+    "name": "无穷饥渴",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "攻击力",
+      "吸血",
+      "法术吸血",
+      "技能急速"
+    ],
+    "stats": "60攻击力 · 5%全能吸血 · 20%韧性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "饥馑\n获得技能急速，基于你的额外攻击力。\n盛宴\n如果一名在近期曾被你造成过伤害的英雄阵亡，则获得持续适中时长的全能吸血。"
+  },
+  {
+    "id": 222522,
+    "name": "实现器",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "法术强度",
+      "法力",
+      "主动",
+      "技能急速"
+    ],
+    "stats": "90法术强度 · 300法力 · 10技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "法力成真 (0秒)\n在8秒的持续期间里，你的法力值获得强化。在强化状态下，你的技能花费100%额外法力值，你获得额外的0技能伤害、护盾值、治疗效果，并且你的基础技能的冷却时间转速加快30%。"
+  },
+  {
+    "id": 222523,
+    "name": "海克斯镜片 C44",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "攻击力",
+      "暴击"
+    ],
+    "stats": "55攻击力 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "高倍望远镜\n攻击造成至多10%额外伤害，基于敌人离你有多远 (在500码时达到最大伤害)。\n奥术瞄准\n当一个你在3秒内造成过伤害的英雄阵亡时，你获得持续15秒的150额外攻击距离。"
+  },
+  {
+    "id": 222524,
+    "name": "班德尔音管",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "技能急速"
+    ],
+    "stats": "200生命值 · 10技能急速 · 25护甲 · 25魔法抗性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "嘹亮旋律\n减速或定身一个敌方英雄时会提供一个持续0秒的【嘹亮旋律】。【嘹亮旋律】会为你提供35移动速度。当你拥有【嘹亮旋律】时，附近的友军，包括你自己，获得0攻击速度。"
+  },
+  {
+    "id": 222525,
+    "name": "原生质护带",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "移速",
+      "韧性",
+      "技能急速"
+    ],
+    "stats": "600生命值 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "救主灵刃 (0秒)\n在受到将使你的生命值跌到30%以下的伤害时，获得持续5秒的0最大生命值，然后在此期间持续治疗0生命值。在回复生命值状态下，你获得15%体型增长、10%移动速度、以及25%韧性。"
+  },
+  {
+    "id": 222526,
+    "name": "耳语头环",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法力",
+      "法力回复"
+    ],
+    "stats": "200生命值 · 8%治疗和护盾强度 · 75%基础法力回复 · 300法力",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "神圣\n获得0治疗和护盾强度。\n法力积攒\n在2个对战回合后，这个装备会转变为歌之权冠。"
+  },
+  {
+    "id": 222530,
+    "name": "歌之权冠",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "法力",
+      "法力回复",
+      "技能急速"
+    ],
+    "stats": "200生命值 · 8%治疗和护盾强度 · 1000法力 · 100%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "和谐\n获得0%治疗和护盾强度。\n和音\n当你或你在前3秒提供过治疗或护盾的任一友军处在与英雄的战斗状态时，每秒治疗附近生命值最低的那个友军0生命值。"
+  },
+  {
+    "id": 223003,
+    "name": "大天使之杖",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法力",
+      "技能急速"
+    ],
+    "stats": "55法术强度 · 600法力 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "敬畏\n获得相当于2%额外法力值的法术强度。\n法力积攒\n在2个对战回合后，这个装备转变为炽天使之拥。"
+  },
+  {
+    "id": 223004,
+    "name": "魔宗",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "法力",
+      "冷却缩减",
+      "攻击特效",
+      "技能急速"
+    ],
+    "stats": "40攻击力 · 600法力 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "敬畏\n获得相当于0的额外攻击力。\n法力积攒\n在2个对战回合后，这个装备会转变为魔切。"
+  },
+  {
+    "id": 223026,
+    "name": "守护天使",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "护甲",
+      "攻击力"
+    ],
+    "stats": "55攻击力 · 45护甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "拯救恩典：\n你的英雄在受到致命伤害时，会在凝滞4秒后原地复活，恢复50%基础生命值和100%最大法力值。这效果有一回合的冷却时间。"
+  },
+  {
+    "id": 223031,
+    "name": "无尽之刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "暴击",
+      "攻击力"
+    ],
+    "stats": "75攻击力 · 25%暴击几率 · 30%暴击伤害",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 223032,
+    "name": "育恩塔尔荒野箭",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "暴击"
+    ],
+    "stats": "45攻击力 · 45%攻击速度 · 0%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "熟能生巧\n攻击时，永久获得暴击几率，至多至25%。\n疾风骤雨\n攻击一个敌方英雄时，获得持续6秒的30%攻击速度(30秒冷却时间)。\n攻击可使这个冷却时间缩短1秒，这个缩减值会在暴击时提升至2秒。"
+  },
+  {
+    "id": 223033,
+    "name": "凡性的提醒",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "护甲穿透"
+    ],
+    "stats": "40攻击力 · 30%护甲穿透 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "脓毒\n对敌方英雄造成物理伤害时会施加40%重伤效果，持续3秒。\n如果一个敌人在持续被重伤效果影响下治疗的生命值超过其60%最大生命值，那么此效果提升至80%重伤。\n重伤会降低治疗效果和生命回复的效能。"
+  },
+  {
+    "id": 223036,
+    "name": "多米尼克领主的致意",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "护甲穿透"
+    ],
+    "stats": "45攻击力 · 40%护甲穿透 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 223040,
+    "name": "炽天使之拥",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "法术强度",
+      "法力",
+      "技能急速"
+    ],
+    "stats": "60法术强度 · 1200法力 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "敬畏\n获得相当于4%额外法力值的法术强度(0)。\n救主灵刃\n在受到将使你的生命值跌到30%以下的伤害时，获得持续3秒的350+0%当前法力值的护盾值 (0秒)。"
+  },
+  {
+    "id": 223042,
+    "name": "魔切",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "攻击力",
+      "法力",
+      "冷却缩减",
+      "攻击特效",
+      "护甲穿透"
+    ],
+    "stats": "40攻击力 · 1000法力 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "敬畏\n获得基于法力值的额外攻击力。\n冲击\n攻击会对英雄造成额外物理伤害。"
+  },
+  {
+    "id": 223046,
+    "name": "幻影之舞",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "暴击",
+      "攻速",
+      "移速"
+    ],
+    "stats": "65%攻击速度 · 10%移动速度 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "幽影华尔兹变为幽灵状态。"
+  },
+  {
+    "id": 223050,
+    "name": "基克的聚合",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "魔抗",
+      "护甲",
+      "技能急速"
+    ],
+    "stats": "300生命值 · 25护甲 · 15技能急速 · 30魔法抗性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "霜火风暴\n施放你的终极技能时会召唤一个风暴环绕于你5秒。这个风暴对敌方英雄们造成每秒0魔法伤害和30%减速。"
+  },
+  {
+    "id": 223053,
+    "name": "斯特拉克的挑战护手",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力",
+      "韧性"
+    ],
+    "stats": "300生命值 · 20%韧性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "抓人双爪\n获得0额外攻击力。\n救主灵刃 (0秒)\n在受到将使你的生命值跌到30%以下的伤害时，提供在4.5秒里持续衰减的0护盾值。"
+  },
+  {
+    "id": 223065,
+    "name": "振奋盔甲",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "300生命值 · 40魔法抗性 · 10技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "无拘活力\n使你所受的全部治疗和护盾的效果提升30%。"
+  },
+  {
+    "id": 223068,
+    "name": "日炎圣盾",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "护甲",
+      "光环",
+      "技能急速"
+    ],
+    "stats": "350生命值 · 40护甲 · 10技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "献祭\n承受或造成伤害后，每秒对附近敌人造成0魔法伤害，持续3秒。"
+  },
+  {
+    "id": 223071,
+    "name": "黑色切割者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力",
+      "冷却缩减",
+      "攻击特效",
+      "移速",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "45攻击力 · 350生命值 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "切割\n对英雄造成物理伤害时会将该目标的护甲降低6%，持续6秒(可叠加5次)。\n热烈\n造成物理伤害时会提供持续2秒的0移动速度。"
+  },
+  {
+    "id": 223072,
+    "name": "饮血剑",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "吸血"
+    ],
+    "stats": "70攻击力 · 18%生命偷取",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "灵液护盾\n将来自你的\n· 生命偷取的溢出治疗效果转化为护盾值。"
+  },
+  {
+    "id": 223073,
+    "name": "海克斯注力刚壁",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "攻击力",
+      "攻速",
+      "冷却缩减",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "40攻击力 · 30%攻击速度 · 450生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "海克斯充能\n获得30终极技能急速。\n过载\n在施放你的终极技能后，获得持续8秒的0%攻击速度和0%移动速度。"
+  },
+  {
+    "id": 223074,
+    "name": "贪欲九头蛇",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "吸血",
+      "冷却缩减",
+      "攻击特效",
+      "技能急速"
+    ],
+    "stats": "70攻击力 · 15技能急速 · 15%生命偷取",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "顺劈：攻击和技能会对附近的其它敌人造成物理伤害。主动使用以命中附近的敌人们。\n血斩\n对你周围的敌人们造成物理伤害。\n你的\n· 生命偷取会作用于此伤害。"
+  },
+  {
+    "id": 223075,
+    "name": "荆棘之甲",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "护甲"
+    ],
+    "stats": "300生命值 · 60护甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "荆棘：\n在被一次攻击命中后，对攻击者造成魔法伤害并且如果目标是英雄，还会施加40%重伤效果。\n重伤会降低治疗效果和生命回复的效能。"
+  },
+  {
+    "id": 223078,
+    "name": "三相之力",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力",
+      "攻速",
+      "冷却缩减",
+      "攻击特效",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "40攻击力 · 25%攻击速度 · 375生命值 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "咒刃\n在施放一个技能后，你的下一次普通攻击会获得强化，造成额外物理伤害。\n加快\n普攻会提供移动速度。"
+  },
+  {
+    "id": 223084,
+    "name": "心之钢",
+    "tier": "传说",
+    "modes": [
+      "aram",
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命"
+    ],
+    "stats": "700生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "庞然吞食 每个目标(0秒)\n当附近有一名敌方英雄时，随时间持续充能一次对该英雄的强力攻击。充能攻击会造成额外物理伤害，并为你提供永久最大生命值。\n歌利亚巨人\n获得基于总生命值的体型提升。"
+  },
+  {
+    "id": 223085,
+    "name": "卢安娜的飓风",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "暴击",
+      "攻速",
+      "攻击特效",
+      "移速"
+    ],
+    "stats": "45%攻击速度 · 25%暴击几率 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "风怒\n你的普通攻击会朝目标附近的至多2个敌人发射弩箭。这些弩箭能够附带攻击特效，且可以触发暴击。\n这件装备仅远程英雄可用。"
+  },
+  {
+    "id": 223087,
+    "name": "斯塔缇克电刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "攻击特效",
+      "移速"
+    ],
+    "stats": "45攻击力 · 45法术强度 · 30%攻击速度 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "电火花\n你的盈能攻击会发射连锁闪电，造成攻击特效，并且对最多0个目标造成魔法伤害。\n电疗\n普通攻击提供额外盈能层数。"
+  },
+  {
+    "id": 223089,
+    "name": "灭世者的死亡之帽",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度"
+    ],
+    "stats": "65法术强度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "魔法乐章\n使你的总法术强度提升30%。"
+  },
+  {
+    "id": 223091,
+    "name": "智慧末刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "魔抗",
+      "攻速",
+      "攻击特效",
+      "韧性"
+    ],
+    "stats": "50%攻击速度 · 45魔法抗性 · 20%韧性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "· 喧争：攻击附带魔法伤害并提供移动速度。"
+  },
+  {
+    "id": 223094,
+    "name": "疾射火炮",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "暴击",
+      "攻速",
+      "移速"
+    ],
+    "stats": "35%攻击速度 · 25%暴击几率 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "盈能\n移动和攻击会生成一次盈能攻击。\n神射手\n你的盈能攻击附带200额外魔法伤害。此外，盈能攻击至多获得35%额外攻击距离。"
+  },
+  {
+    "id": 223095,
+    "name": "岚切",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "暴击"
+    ],
+    "stats": "50攻击力 · 25%攻击速度 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "盈能\n移动和攻击会生成一次盈能攻击。\n电冲\n你的盈能攻击附带0额外魔法伤害并提供持续2秒的45%移动速度。\n【盈能】的叠层速度在【斗魂竞技场】中翻倍。"
+  },
+  {
+    "id": 223100,
+    "name": "巫妖之祸",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "攻击特效",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "80法术强度 · 10%移动速度 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "咒刃 (0秒)\n施放技能后，你的下一次普通攻击因强化而附带额外的0魔法伤害攻击特效。"
+  },
+  {
+    "id": 223102,
+    "name": "女妖面纱",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "魔抗",
+      "法术强度"
+    ],
+    "stats": "80法术强度 · 40魔法抗性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "废除\n提供一层法术护盾来格挡下一个敌方技能。\n如果你在此装备冷却完毕之前受到来自英雄的伤害，那么它的冷却时间会重新开始计算。"
+  },
+  {
+    "id": 223107,
+    "name": "救赎",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法力回复",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "30法术强度 · 15技能急速 · 100%基础法力回复 · 10%治疗和护盾强度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 (0秒)\n干涉\n选择范围内的一个区域作为目标。在2.5秒后，召下一道光束来治疗友方英雄们并伤害敌方英雄们。"
+  },
+  {
+    "id": 223109,
+    "name": "骑士之誓",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "护甲",
+      "光环",
+      "主动",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "400生命值 · 50护甲 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "牺牲\n当你的誓约者在附近时，将其所受的12%伤害转移到你身上，并为你提供相当于其对英雄的12%已造成伤害值的治疗效果。\n主动(0秒)\n立誓\n指定一名友方英雄作为你的誓约者。"
+  },
+  {
+    "id": 223110,
+    "name": "冰霜之心",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "护甲",
+      "法力",
+      "光环",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "90护甲 · 450法力 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "凛冬之抚\n附近敌人的攻击速度降低。"
+  },
+  {
+    "id": 223115,
+    "name": "纳什之牙",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻速",
+      "法术强度",
+      "攻击特效",
+      "技能急速"
+    ],
+    "stats": "70法术强度 · 45%攻击速度 · 10技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "艾卡西亚之咬\n攻击附带魔法伤害攻击特效。"
+  },
+  {
+    "id": 223116,
+    "name": "瑞莱的冰晶节杖",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法术强度",
+      "减速"
+    ],
+    "stats": "60法术强度 · 350生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "凝霜\n伤害型技能会使敌人减速30%，持续1秒。"
+  },
+  {
+    "id": 223118,
+    "name": "残疫",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法力",
+      "技能急速"
+    ],
+    "stats": "70法术强度 · 600法力 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "蔑视\n你的终极技能获得技能急速。\n憎恨之雾\n在用你的终极技能对一个英雄造成伤害时，灼烧其脚下的地面，造成伤害并削减其魔法抗性。"
+  },
+  {
+    "id": 223119,
+    "name": "凛冬之临",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法力",
+      "技能急速"
+    ],
+    "stats": "400生命值 · 600法力 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "· 敬畏获得相当于总法力值的额外生命值。\n· 法力积攒在2个对战回合后，这个装备转变为末日寒冬。"
+  },
+  {
+    "id": 223121,
+    "name": "末日寒冬",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "法力",
+      "技能急速"
+    ],
+    "stats": "400生命值 · 1000法力 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "· 敬畏：获得基于法力值的额外生命值。\n· 永续：定身或减速一名敌方英雄时会提供一个护盾。如果附近有1名以上的敌人，则护盾值会提升。"
+  },
+  {
+    "id": 223124,
+    "name": "鬼索的狂暴之刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "法术强度",
+      "攻击特效"
+    ],
+    "stats": "20攻击力 · 25法术强度 · 25%攻击速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "攻击附带30魔法伤害攻击特效。\n沸腾打击\n普通攻击会提供8%攻击速度，至多可叠加4次并至多提供0攻击速度。在满层状态下，每第三次攻击会附带2次攻击特效。"
+  },
+  {
+    "id": 223135,
+    "name": "虚空之杖",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术穿透",
+      "法术强度"
+    ],
+    "stats": "65法术强度 · 40%法术穿透",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 223137,
+    "name": "蜕生",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法术穿透",
+      "技能急速"
+    ],
+    "stats": "60法术强度 · 30%法术穿透 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "死中焕生\n每当一个敌方英雄在被你造成伤害后的3秒内阵亡时，在其所在位置生成一个新星，来为友军们治疗生命值。"
+  },
+  {
+    "id": 223139,
+    "name": "水银弯刀",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "魔抗",
+      "攻击力",
+      "吸血",
+      "主动",
+      "移速",
+      "韧性"
+    ],
+    "stats": "45攻击力 · 40魔法抗性 · 10%生命偷取",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 水银：移除你英雄身上的所有控制类减益效果并提供移动速度。"
+  },
+  {
+    "id": 223142,
+    "name": "幽梦之灵",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "主动",
+      "移速",
+      "护甲穿透"
+    ],
+    "stats": "55攻击力 · 22穿甲 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "鬼影萦绕\n非战斗状态期间获得0移动速度。\n主动 (0秒)\n鬼魂步伐\n提供移动速度和幽灵状态。"
+  },
+  {
+    "id": 223143,
+    "name": "兰顿之兆",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "护甲",
+      "主动",
+      "减速"
+    ],
+    "stats": "300生命值 · 75护甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "复原力\n暴击对你造成的伤害降低30%。\n谦卑\n减速附近的敌人们。\n主动(0秒)\n谦卑\n对附近敌人造成持续2秒的70%减速。"
+  },
+  {
+    "id": 223146,
+    "name": "海克斯科技枪刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "吸血",
+      "法术强度",
+      "主动",
+      "法术吸血"
+    ],
+    "stats": "90法术强度 · 45攻击力 · 15%全能吸血",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 (0秒)\n闪电弹\n震击目标敌方英雄，造成0魔法伤害和持续1.5秒的25%减速。"
+  },
+  {
+    "id": 223152,
+    "name": "海克斯科技火箭腰带",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法术强度",
+      "主动",
+      "冷却缩减",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "95法术强度 · 400生命值 · 10技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 超音速：朝着目标方向冲刺，释放一道魔法弹圆弧，造成魔法伤害。"
+  },
+  {
+    "id": 223153,
+    "name": "破败王者之刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "吸血",
+      "减速",
+      "攻击特效"
+    ],
+    "stats": "30攻击力 · 20%攻击速度 · 10%生命偷取",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "雾之锋\n攻击附带额外的敌人当前生命值的物理伤害 攻击特效。\n抓挠之影 (0秒)\n攻击一位英雄3次会对其造成减速。"
+  },
+  {
+    "id": 223156,
+    "name": "玛莫提乌斯之噬",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "魔抗",
+      "攻击力",
+      "吸血",
+      "法术吸血",
+      "技能急速"
+    ],
+    "stats": "50攻击力 · 15技能急速 · 40魔法抗性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "救主灵刃\n在受到将使你的生命值跌到30%以下的魔法伤害时，获得魔法伤害护盾。当救主灵刃触发时，获得全能吸血，持续到战斗结束为止。"
+  },
+  {
+    "id": 223157,
+    "name": "中娅沙漏",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "护甲",
+      "法术强度",
+      "主动"
+    ],
+    "stats": "80法术强度 · 50护甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 凝滞：在2.5秒里免疫伤害且不可被选取，但在此期间里无法采取任何其它行动(120秒)。"
+  },
+  {
+    "id": 223161,
+    "name": "朔极之矛",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力",
+      "技能急速"
+    ],
+    "stats": "40攻击力 · 350生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "龙之力量\n获得25基础技能急速。\n专注意志\n使用技能造成伤害会使你的英雄技能和被动伤害提升3%，持续6秒。（叠加4次）。"
+  },
+  {
+    "id": 223165,
+    "name": "莫雷洛秘典",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法术强度",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "90法术强度 · 250生命值 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "苦难\n对敌方英雄造成魔法伤害时会施加持续3秒的40%重伤效果。\n如果一个敌人在持续被重伤效果影响下治疗的生命值超过其60%最大生命值，那么此效果提升至80%重伤。\n重伤会降低治疗效果和生命回复的效能。"
+  },
+  {
+    "id": 223172,
+    "name": "灵风",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻速",
+      "冷却缩减",
+      "攻击特效",
+      "移速",
+      "韧性"
+    ],
+    "stats": "50%攻击速度 · 10%移动速度 · 30技能急速 · 20%韧性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "迅捷如风\n获得持续6秒的5%移动速度攻击特效，至多可叠至25%移动速度。"
+  },
+  {
+    "id": 223181,
+    "name": "破舰者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力",
+      "移速"
+    ],
+    "stats": "40攻击力 · 500生命值 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "船长\n对英雄和史诗级野怪的每第五次攻击造成0额外物理伤害，对抗建筑物时提升至0。\n单人派对\n在你附近1500码内没有友方英雄时，你获得0护甲和魔法抗性。"
+  },
+  {
+    "id": 223190,
+    "name": "钢铁烈阳之匣",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "魔抗",
+      "护甲",
+      "光环",
+      "主动",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "400生命值 · 25护甲 · 35魔法抗性 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "虔诚\n为附近友军提供持续衰减的护盾值。"
+  },
+  {
+    "id": 223222,
+    "name": "米凯尔的祝福",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法力回复",
+      "主动",
+      "冷却缩减",
+      "韧性",
+      "技能急速"
+    ],
+    "stats": "400生命值 · 100%基础法力回复 · 12%治疗和护盾强度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动(0秒)\n纯化\n移除一名友方英雄身上的所有控制类减益效果(击飞和压制除外)并回复生命值。"
+  },
+  {
+    "id": 223302,
+    "name": "界弓",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "攻击特效",
+      "法术穿透",
+      "护甲穿透"
+    ],
+    "stats": "30攻击力 · 40%攻击速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "晦影\n攻击造成0额外魔法伤害 攻击特效。\n交相\n对抗英雄时，在光明特效和黑暗特效之间轮换：\n· 附带光明特效的攻击提供持续5秒的 护甲和魔抗。\n· 附带黑暗特效的攻击提供持续5秒的8%护甲穿透和法术穿透。"
+  },
+  {
+    "id": 223504,
+    "name": "炽热香炉",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻速",
+      "法术强度",
+      "法力回复",
+      "移速"
+    ],
+    "stats": "40法术强度 · 10%治疗和护盾强度 · 150%基础法力回复 · 6%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "圣洁化\n对一名友方英雄施加治疗或护盾时，会使你们两个都获得持续6秒的强化，使你们的普攻获得40%攻击速度和25魔法伤害 攻击特效。"
+  },
+  {
+    "id": 223508,
+    "name": "夺萃之镰",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "法力回复",
+      "冷却缩减",
+      "攻击特效",
+      "技能急速"
+    ],
+    "stats": "50攻击力 · 20技能急速 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "咒刃\n施放技能后，你的下一次普通攻击会造成额外物理伤害并提供法力值 攻击特效。"
+  },
+  {
+    "id": 223742,
+    "name": "亡者的板甲",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "护甲",
+      "减速",
+      "移速"
+    ],
+    "stats": "300生命值 · 40护甲 · 7%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "沉船者\n在移动时，积攒移动速度。你的下一次攻击会释放掉已积攒的移动速度来造成伤害。如果持有者是近战且达到满层速度，那么该次攻击还会减速目标。\n永不沉没\n你所受的移动减速效果的强度会被减弱。"
+  },
+  {
+    "id": 223748,
+    "name": "巨型九头蛇",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "生命回复",
+      "攻击力",
+      "攻击特效"
+    ],
+    "stats": "40攻击力 · 400生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "· 巨像：获得基于额外生命值的攻击力。\n· 顺劈：攻击附带额外伤害攻击特效，并生成一道冲击波来对目标身后的敌人们造成物理伤害。刚斩\n强化你的下一次顺劈，使其造成额外物理伤害 攻击特效并对目标身后的敌人们造成额外物理伤害。"
+  },
+  {
+    "id": 223814,
+    "name": "夜之锋刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力",
+      "护甲穿透"
+    ],
+    "stats": "45攻击力 · 14穿甲 · 375生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "废除(0秒)\n提供一层【法术护盾】来格挡下一个敌方技能。\n如果你在这件装备冷却完毕之前受到伤害，那么它的冷却时间会重新开始计算。"
+  },
+  {
+    "id": 224004,
+    "name": "幽魂弯刀",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "护甲穿透"
+    ],
+    "stats": "60攻击力 · 21穿甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 灵魂之锚 (0秒)\n标记你的当前位置。在5秒后，回到被标记的位置。你可以在灵魂之锚期间的任一时间点进行重新施放以提前回到你标记的位置。"
+  },
+  {
+    "id": 224005,
+    "name": "帝国指令",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法力回复",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "60法术强度 · 15技能急速 · 150%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "控制\n你的带有定身效果的那些技能获得15技能急速。\n命令\n在定身一个敌方英雄时，为其打上标记，施加持续4秒的6%易损。"
+  },
+  {
+    "id": 224401,
+    "name": "自然之力",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "魔抗",
+      "移速"
+    ],
+    "stats": "400生命值 · 50魔法抗性 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "吸收\n受到来自敌方英雄的魔法伤害时会为你提供一层持续7秒的坚定(至多至10层)。敌人的定身效果会提供额外的2层。\n消散\n在10层坚定的状态下，获得50魔法抗性和14%移动速度提升。\n一个技能每1秒可添加一层新的坚定。"
+  },
+  {
+    "id": 224403,
+    "name": "金铲铲",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复",
+      "护甲",
+      "攻击力",
+      "暴击",
+      "攻速",
+      "吸血",
+      "法术强度",
+      "法力",
+      "法力回复",
+      "冷却缩减",
+      "移速"
+    ],
+    "stats": "90攻击力 · 125法术强度 · 60%攻击速度 · 25%暴击几率 · 250生命值 · 30护甲 · 30魔法抗性 · 250法力 · 20技能急速 · 10%移动速度 · 10%全能吸血 · 100%基础生命回复 · 100%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "正在搞事\n你正处在永久的火力全开中！\n“它必须做点儿什么……”\n“错了，它什么都做得到！”"
+  },
+  {
+    "id": 224628,
+    "name": "视界专注",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "技能急速"
+    ],
+    "stats": "90法术强度 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "高能射击\n在对600码或更远的英雄造成技能伤害时，将其显形6秒。\n专注\n在高能射击触发时，显形目标1400码内的所有其它敌方英雄3秒。"
+  },
+  {
+    "id": 224629,
+    "name": "星界驱驰",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法术强度",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "65法术强度 · 350生命值 · 35技能急速 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "咒舞\n对英雄造成魔法伤害或真实伤害时会提供0移动速度，持续4秒。"
+  },
+  {
+    "id": 224633,
+    "name": "裂隙制造者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法术强度",
+      "冷却缩减",
+      "法术吸血"
+    ],
+    "stats": "60法术强度 · 350生命值 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "虚空腐蚀\n在与敌方英雄作战时，每过1秒，就会造成2%额外伤害，至多至8%。在最大强度时，获得全能吸血。\n虚空灌注\n获得相当于你2%额外生命值的法术强度。"
+  },
+  {
+    "id": 224645,
+    "name": "影焰",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法术穿透"
+    ],
+    "stats": "90法术强度 · 10法术穿透",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "余烬绽放\n魔法伤害和真实伤害会暴击低于40%生命值的敌人，造成15%提升伤害。"
+  },
+  {
+    "id": 224646,
+    "name": "风暴狂涌",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "金币收入",
+      "移速",
+      "法术穿透"
+    ],
+    "stats": "90法术强度 · 15法术穿透 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "风暴掠袭\n在2.5秒内对一个英雄造成相当于其25%最大生命值的伤害时，对其施加风啸并提供持续1.5秒的25%移动速度。\n风啸\n在2秒后，造成魔法伤害。如果目标在风啸触发前阵亡，那么它会对附近的敌人们造成伤害并且你会获得持续1.5秒的25%移动速度。"
+  },
+  {
+    "id": 226333,
+    "name": "死亡之舞",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "护甲",
+      "攻击力",
+      "技能急速"
+    ],
+    "stats": "60攻击力 · 10技能急速 · 45护甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "无视痛苦\n所受的伤害会以流血形式持续扣除。\n蔑视：\n参与击杀英雄后会净化无视痛苦的剩余伤害，并持续回复生命值。"
+  },
+  {
+    "id": 226609,
+    "name": "炼金朋克链锯剑",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "45攻击力 · 450生命值 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "劈削\n对敌方英雄造成物理伤害时会施加40%重伤效果，持续3秒。\n如果一个敌人在持续被重伤效果影响下治疗的生命值超过其60%最大生命值，那么此效果提升至80%重伤。\n重伤会降低治疗效果和生命回复的效能。"
+  },
+  {
+    "id": 226610,
+    "name": "焚天",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "40攻击力 · 400生命值 · 10技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "光盾打击\n你对一个英雄打出的第一次攻击会暴击并回复生命值。"
+  },
+  {
+    "id": 226616,
+    "name": "流水法杖",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法力回复",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "65法术强度 · 10%治疗和护盾强度 · 150%基础法力回复 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "湍流\n当你为一名友军提供治疗或护盾效果时，你和你的目标都会获得持续6秒的40法术强度和15技能急速。"
+  },
+  {
+    "id": 226617,
+    "name": "月石再生器",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法术强度",
+      "法力回复",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "35法术强度 · 200生命值 · 30技能急速 · 125%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "星光恩典\n对你自己或一名友军的治疗或护盾会连锁至另一名友方英雄，提供相当于20%原治疗值的治疗效果或25%原护盾值的护盾效果。"
+  },
+  {
+    "id": 226620,
+    "name": "海力亚的回响",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法术强度",
+      "法力回复",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "40法术强度 · 300生命值 · 30技能急速 · 150%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "· 灵魂虹吸：对一名英雄造成伤害时会提供一块灵魂碎片。对一名友军提供治疗或护盾时，会消耗所有灵魂碎片来回复生命值并对相距最近的那个敌方英雄造成基于碎片数量的魔法伤害。"
+  },
+  {
+    "id": 226621,
+    "name": "黎明核心",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法力回复"
+    ],
+    "stats": "45法术强度 · 12%治疗和护盾强度 · 200%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "最初之光\n每100%基础法力回复获得3%治疗和护盾强度和15法术强度。"
+  },
+  {
+    "id": 226631,
+    "name": "挺进破坏者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力",
+      "攻速",
+      "减速",
+      "移速"
+    ],
+    "stats": "40攻击力 · 15%攻击速度 · 375生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "顺劈\n攻击会对附近的敌人们造成物理伤害。\n破阵冲击波\n对附近的敌人们造成物理伤害和40%减速。\n每命中一个英雄就会获得持续衰减的40%移动速度，持续3秒。"
+  },
+  {
+    "id": 226653,
+    "name": "兰德里的苦楚",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "法术强度"
+    ],
+    "stats": "50法术强度 · 250生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "折磨\n伤害型技能会灼烧敌人，每秒造成2%最大生命值的魔法伤害，持续3秒。\n受苦\n在与敌方英雄作战时，每过1秒，就会造成2%额外伤害，至多至6%。"
+  },
+  {
+    "id": 226655,
+    "name": "卢登的回声",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "法术强度",
+      "法力",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "85法术强度 · 600法力 · 25技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "回声\n伤害型技能会消耗所有充能来对目标和目标附近的其它敌人(其它敌人的数量相当于【射击充能】层数)造成额外魔法伤害。如果距离内的目标数量不足，那么每剩余一次射击，就会对主要目标重复造成一次伤害。"
+  },
+  {
+    "id": 226657,
+    "name": "时光之杖",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "生命回复",
+      "法术强度",
+      "法力",
+      "法力回复"
+    ],
+    "stats": "60法术强度 · 350生命值 · 300法力",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "时无限\n在2个对战回合后，这个装备获得额外的50法术强度、300生命值、400法力值，并且你的等级提升1级。\n永恒\n承受来自英雄的伤害时，你会回复相当于7%折前伤害值的法力值。施放一个技能时，你会治疗自身相当于25%法力消耗的生命值，每次施放每秒最多治疗20生命值。"
+  },
+  {
+    "id": 226662,
+    "name": "冰脉护手",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "护甲",
+      "冷却缩减",
+      "减速",
+      "攻击特效",
+      "技能急速"
+    ],
+    "stats": "300生命值 · 45护甲 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "咒刃\n在施放一个技能后，你的下一次攻击造成额外物理伤害攻击特效并生成一个持续2秒的冰冷地带，这个地带可造成减速。"
+  },
+  {
+    "id": 226664,
+    "name": "璀璨回响",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "魔抗",
+      "光环",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "450生命值 · 40魔法抗性 · 10技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "献祭\n承受或造成伤害后，每秒对附近敌人造成魔法伤害，持续3秒。\n荒弃\n击杀一个敌人时，会在其周围造成魔法伤害。"
+  },
+  {
+    "id": 226665,
+    "name": "千变者贾修",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "魔抗",
+      "护甲",
+      "魔法抗性"
+    ],
+    "stats": "350生命值 · 35护甲 · 35魔法抗性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "虚空生物的复原力\n在与英雄战斗5秒后，使你的额外护甲和魔法抗性提升40%，持续到战斗结束为止。"
+  },
+  {
+    "id": 226672,
+    "name": "海妖杀手",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "攻速",
+      "攻击特效",
+      "移速"
+    ],
+    "stats": "50攻击力 · 40%攻击速度 · 7%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "放倒它\n每第三次攻击造成额外物理伤害攻击特效，这个伤害会基于目标的已损失生命值获得提升。"
+  },
+  {
+    "id": 226673,
+    "name": "不朽盾弓",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "暴击"
+    ],
+    "stats": "55攻击力 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "救主灵刃\n在受到将使你的生命值跌到30%以下的伤害时，提供持续3秒的护盾值。"
+  },
+  {
+    "id": 226675,
+    "name": "纳沃利烁刃",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "暴击",
+      "攻速",
+      "移速"
+    ],
+    "stats": "40%攻击速度 · 25%暴击几率 · 4%移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "超凡入圣\n你的攻击会使你的各个非终极技能的冷却时间缩短15%剩余冷却时间。"
+  },
+  {
+    "id": 226676,
+    "name": "收集者",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "护甲穿透"
+    ],
+    "stats": "45攻击力 · 12穿甲 · 25%暴击几率",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "死\n你的伤害会处决低于5%生命值的英雄。\n税\n击杀英雄时提供125额外金币。"
+  },
+  {
+    "id": 226692,
+    "name": "星蚀",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "60攻击力 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "永升之月\n在2秒内用2次独立的攻击或技能命中一名英雄时，会为你提供持续2秒的护盾值。"
+  },
+  {
+    "id": 226694,
+    "name": "赛瑞尔达的怨恨",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "冷却缩减",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "50攻击力 · 45%护甲穿透 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "严寒\n伤害型技能会对低于60%生命值的敌人造成持续1秒的50%减速。"
+  },
+  {
+    "id": 226695,
+    "name": "巨蛇之牙",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "护甲穿透"
+    ],
+    "stats": "55攻击力 · 19穿甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "掠盾者\n对一名敌方英雄造成伤害时，会使其获得的任何护盾降低。当你对一名未被掠盾者影响的敌人造成伤害时，会使其身上的所有护盾降低。\n装备对近战携带者和远程携带者会有不同的性能。"
+  },
+  {
+    "id": 226696,
+    "name": "公理圆弧",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "45攻击力 · 18穿甲 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "格言\n你的终极技能造成20%提升伤害。"
+  },
+  {
+    "id": 226697,
+    "name": "狂妄",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "主动",
+      "冷却缩减",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "50攻击力 · 18穿甲 · 10技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "盛名\n如果一名在过去3秒内曾被你造成过伤害的英雄阵亡，则获得0攻击力，持续到回合结束，或被击杀为止。每当这个效果触发时，【盛名】的攻击力永久提升0。"
+  },
+  {
+    "id": 226698,
+    "name": "亵渎九头蛇",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "主动",
+      "冷却缩减",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "50攻击力 · 18穿甲 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "顺劈\n攻击会对附近的敌人们造成物理伤害。\n邪斩 (0秒)\n对你附近的敌人们造成0物理伤害。"
+  },
+  {
+    "id": 226699,
+    "name": "电震涡流剑",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "主动",
+      "冷却缩减",
+      "护甲穿透",
+      "技能急速"
+    ],
+    "stats": "60攻击力 · 20穿甲 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "通电\n用技能对一名敌人造成伤害会触发盈能(充能完毕时)。\n苍穹\n你的盈能攻击造成相当于0%目标当前生命值的额外物理伤害，并为你提供持续4秒的0穿甲。"
+  },
+  {
+    "id": 226701,
+    "name": "禁忌时机",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "攻击力",
+      "主动",
+      "移速",
+      "护甲穿透"
+    ],
+    "stats": "50攻击力 · 15穿甲",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "伺机待发\n在脱离与英雄的战斗状态8秒后获得穿甲。这个穿甲会在对英雄造成伤害后持续3秒。\n险境脱身\n如果一个英雄受到你伤害后3秒内阵亡，则你获得持续1.5秒的持续衰减的200移动速度。"
+  },
+  {
+    "id": 228001,
+    "name": "厌恨锁链",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "主动",
+      "冷却缩减",
+      "技能急速"
+    ],
+    "stats": "650生命值 · 20技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "复仇令：\n降低你所受的来自【仇敌】的伤害。你的【仇敌】在你附近时会降低韧性。\n主动效果的施放距离无限。\n“她曾发誓要用她的一生来毁灭他……”\n主动 - 起誓：选择一个仇敌(90秒)。"
+  },
+  {
+    "id": 228020,
+    "name": "深渊面具",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "魔抗",
+      "法术强度",
+      "冷却缩减",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "350生命值 · 50魔法抗性 · 15技能急速",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "损毁\n附近的敌方英雄受到的魔法伤害提升12%。"
+  },
+  {
+    "id": 447111,
+    "name": "霸王血铠",
+    "tier": "传说",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "攻击力"
+    ],
+    "stats": "40攻击力 · 400生命值",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "专横\n获得相当于你3%额外生命值的0攻击力。\n报复\n基于你的百分比已损失生命值获得至多17.5%攻击力提升。"
+  },
+  {
     "id": 663056,
     "name": "魔王之冕",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1000,
@@ -2681,6 +7530,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 663058,
     "name": "熔石之盾",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1000,
@@ -2698,6 +7550,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 663059,
     "name": "星夜斗篷",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1000,
@@ -2715,6 +7570,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 663060,
     "name": "神圣之剑",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1000,
@@ -2730,29 +7588,12 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "严厉斥责\n每次暴击造成随机的额外暴击伤害，至多受益于你的50%暴击几率。"
   },
   {
-    "id": 663146,
-    "name": "海克斯科技枪刃",
-    "tier": "传说",
-    "gold": 2500,
-    "baseGold": 2500,
-    "sellGold": 1250,
-    "tags": [
-      "攻击力",
-      "吸血",
-      "法术强度",
-      "主动",
-      "法术吸血"
-    ],
-    "stats": "90法术强度 · 45攻击力 · 15%全能吸血",
-    "from": [],
-    "into": [],
-    "plaintext": "",
-    "description": "主动 (0秒)\n闪电弹\n震击目标敌方英雄，造成0魔法伤害和持续2秒的40%减速。"
-  },
-  {
     "id": 663172,
     "name": "灵风",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1250,
@@ -2773,6 +7614,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 663193,
     "name": "石像鬼石板甲",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1000,
@@ -2793,6 +7637,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 664011,
     "name": "花晓之剑",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1250,
@@ -2813,6 +7660,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 664403,
     "name": "金铲铲",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1750,
@@ -2841,6 +7691,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 664644,
     "name": "破碎王后之冕",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1000,
@@ -2860,6 +7713,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 667101,
     "name": "投机者之刃",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 0,
@@ -2880,6 +7736,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 667109,
     "name": "残忍",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1000,
@@ -2898,6 +7757,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 667112,
     "name": "食肉斧剑",
     "tier": "传说",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1000,
@@ -2914,9 +7776,116 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "切肉\n造成伤害时会击碎3护甲和魔抗，持续5秒，可叠加至多10次。施加层数效果对每个技能有1秒冷却时间。\n食肉\n参与击杀英雄后，窃取其10%的各个属性，持续到回合结束。"
   },
   {
+    "id": 773087,
+    "name": "斯塔缇克电刃",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2500,
+    "baseGold": 525,
+    "sellGold": 1750,
+    "tags": [
+      "暴击",
+      "攻速",
+      "移速",
+      "攻击特效"
+    ],
+    "stats": "40%攻击速度 · 20%暴击几率 · 6%移动速度",
+    "from": [
+      773086,
+      773093
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "斯塔缇克剑柄：移动或攻击时获得静电充能。拥有100层充能时，攻击会消耗所有充能，对最多4个命中的目标造成100额外魔法伤害(该伤害可以暴击)。"
+  },
+  {
+    "id": 773115,
+    "name": "纳什之牙",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2500,
+    "baseGold": 430,
+    "sellGold": 1750,
+    "tags": [
+      "攻速",
+      "法术强度",
+      "冷却缩减"
+    ],
+    "stats": "65法术强度 · 50%攻击速度 · 20%冷却缩减",
+    "from": [
+      773101,
+      773108
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773222,
+    "name": "米凯尔的坩埚",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2500,
+    "baseGold": 920,
+    "sellGold": 1750,
+    "tags": [
+      "魔抗",
+      "生命回复",
+      "法力回复"
+    ],
+    "stats": "40魔法抗性 · 7生命回复/5秒 · 18法力回复/5秒",
+    "from": [
+      773096,
+      773028
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "法力源泉：每损失1%法力值，法力回复提升1%。主动 180秒\n移除一名友方英雄身上的所有晕眩、减速、嘲讽、恐惧、沉默、致盲和定身效果，并为该英雄治疗150 (+10%最大生命值)生命值。"
+  },
+  {
+    "id": 994403,
+    "name": "金铲铲",
+    "tier": "传说",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1750,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复",
+      "护甲",
+      "攻击力",
+      "暴击",
+      "攻速",
+      "吸血",
+      "法术强度",
+      "法力",
+      "法力回复",
+      "冷却缩减",
+      "移速"
+    ],
+    "stats": "90攻击力 · 110法术强度 · 40%攻击速度 · 15%暴击几率 · 200生命值 · 20护甲 · 20魔法抗性 · 200法力 · 20技能急速 · 10%移动速度 · 10%生命偷取 · 50%基础生命回复 · 100%基础法力回复",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "正在搞事\n你正处在永久的火力全开中！\n“它必须做点儿什么……”\n“错了，它什么都做得到！”"
+  },
+  {
     "id": 3075,
     "name": "荆棘之甲",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 2450,
     "baseGold": 450,
     "sellGold": 1715,
@@ -2938,6 +7907,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3002,
     "name": "引路者",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2400,
     "baseGold": 800,
     "sellGold": 1680,
@@ -2959,6 +7932,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3119,
     "name": "凛冬之临",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2400,
     "baseGold": 300,
     "sellGold": 1680,
@@ -2981,6 +7958,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3121,
     "name": "末日寒冬",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2400,
     "baseGold": 2400,
     "sellGold": 1680,
@@ -2999,6 +7980,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 4005,
     "name": "帝国指令",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2400,
     "baseGold": 700,
     "sellGold": 1680,
@@ -3019,71 +8004,90 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "控制\n你的带有定身效果的那些技能获得20技能急速。\n命令\n在定身一个敌方英雄时，为其打上标记，施加持续4秒的7%易损。"
   },
   {
-    "id": 323119,
-    "name": "凛冬之临",
+    "id": 773085,
+    "name": "卢安娜的飓风",
     "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
     "gold": 2400,
-    "baseGold": 300,
+    "baseGold": 700,
     "sellGold": 1680,
     "tags": [
+      "攻速",
+      "攻击特效"
+    ],
+    "stats": "70%攻击速度",
+    "from": [
+      771042,
+      771043,
+      771042
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "飓风齐射你的普通攻击会朝目标附近的至多2个敌人发射弩箭，每支弩箭造成0物理伤害。这些弩箭能够附带攻击特效。"
+  },
+  {
+    "id": 773060,
+    "name": "号令之旗",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2360,
+    "baseGold": 890,
+    "sellGold": 1652,
+    "tags": [
+      "生命回复",
+      "护甲",
+      "法术强度",
+      "冷却缩减",
+      "光环"
+    ],
+    "stats": "40法术强度 · 30护甲 · 10%冷却缩减",
+    "from": [
+      773108,
+      773052
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "光环 - 领导术：使附近的友军获得10生命回复/5秒。附近友方小兵造成的伤害提高15%。\n主动180秒\n强化附近的一名炮车或超级兵，使其获得额外0生命值、40护甲、50%攻击速度和75攻击距离，并获得该单位赚取的所有金币。"
+  },
+  {
+    "id": 124011,
+    "name": "花晓之剑",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2350,
+    "baseGold": 550,
+    "sellGold": 1645,
+    "tags": [
       "生命",
-      "法力",
+      "法术强度",
+      "冷却缩减",
+      "攻击特效",
       "技能急速"
     ],
-    "stats": "550生命值 · 500法力 · 15技能急速",
+    "stats": "45法术强度 · 200生命值 · 12%治疗和护盾强度 · 15技能急速",
     "from": [
-      323070,
-      1011,
+      3114,
+      1052,
       3067
     ],
     "into": [],
     "plaintext": "",
-    "description": "敬畏\n获得0生命值。\n法力流 (8秒，最大4层)\n普攻和技能在命中时会提供6.5最大法力值(对英雄时翻倍)。\n在360最大法力值时转变为末日寒冬。"
-  },
-  {
-    "id": 323121,
-    "name": "末日寒冬",
-    "tier": "进阶",
-    "gold": 2400,
-    "baseGold": 2400,
-    "sellGold": 1680,
-    "tags": [
-      "生命",
-      "法力",
-      "技能急速"
-    ],
-    "stats": "550生命值 · 1000法力 · 15技能急速",
-    "from": [],
-    "into": [],
-    "plaintext": "",
-    "description": "敬畏\n获得0生命值。\n永续(0秒)\n定身或减速 (仅限近战)一名敌方英雄时会提供一个持续3秒的护盾 。\n如果附近有1名以上的敌人，则护盾值会提升80%。"
-  },
-  {
-    "id": 324005,
-    "name": "帝国指令",
-    "tier": "进阶",
-    "gold": 2400,
-    "baseGold": 650,
-    "sellGold": 1680,
-    "tags": [
-      "法术强度",
-      "法力回复",
-      "冷却缩减",
-      "技能急速"
-    ],
-    "stats": "65法术强度 · 15技能急速 · 150%基础法力回复",
-    "from": [
-      1026,
-      4642
-    ],
-    "into": [],
-    "plaintext": "",
-    "description": "控制\n你的带有定身效果的那些技能获得20技能急速。\n命令\n在定身一个敌方英雄时，为其打上标记，施加持续4秒的7%易损。"
+    "description": "欢腾\n你每拥有1%治疗和护盾强度，就会获得+1.2%攻击速度。\n薄荷\n攻击特效，为你附近生命值最低的那个友方英雄治疗0生命值，优先治疗更低生命值的友军。"
   },
   {
     "id": 2524,
     "name": "班德尔音管",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2300,
     "baseGold": 800,
     "sellGold": 1610,
@@ -3109,6 +8113,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3107,
     "name": "救赎",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2300,
     "baseGold": 850,
     "sellGold": 1610,
@@ -3131,6 +8139,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3109,
     "name": "骑士之誓",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2300,
     "baseGold": 400,
     "sellGold": 1610,
@@ -3157,6 +8169,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3222,
     "name": "米凯尔的祝福",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2300,
     "baseGold": 900,
     "sellGold": 1610,
@@ -3178,32 +8194,109 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "纯化\n移除一名友方英雄身上的所有控制类减益效果(滞空和压制除外)并为其回复100 - 250生命值。"
   },
   {
-    "id": 323050,
-    "name": "基克的聚合",
+    "id": 773005,
+    "name": "阿塔玛之戟",
     "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
     "gold": 2300,
-    "baseGold": 800,
+    "baseGold": 780,
     "sellGold": 1610,
     "tags": [
-      "生命",
-      "魔抗",
       "护甲",
-      "技能急速"
+      "攻击力",
+      "暴击"
     ],
-    "stats": "350生命值 · 30护甲 · 30魔法抗性 · 10技能急速",
+    "stats": "45护甲 · 18%暴击几率",
     "from": [
-      1029,
-      3067,
-      1033
+      771031,
+      773093
     ],
     "into": [],
     "plaintext": "",
-    "description": "霜火风暴\n施放你的终极技能时会召唤一个风暴环绕于你5秒。这个风暴对敌方英雄们造成每秒30魔法伤害和30%减速。"
+    "description": "冲击：获得相当于2%最大生命值的额外攻击力。"
+  },
+  {
+    "id": 773035,
+    "name": "最后的轻语",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2300,
+    "baseGold": 1025,
+    "sellGold": 1610,
+    "tags": [
+      "攻击力",
+      "护甲穿透"
+    ],
+    "stats": "40攻击力",
+    "from": [
+      771036,
+      771037
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "穿刺齐射：你无视对手35%的护甲。"
+  },
+  {
+    "id": 773135,
+    "name": "虚空之杖",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2295,
+    "baseGold": 1000,
+    "sellGold": 1607,
+    "tags": [
+      "法术强度",
+      "法术穿透"
+    ],
+    "stats": "70法术强度",
+    "from": [
+      771026,
+      771052
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "虚空之触：魔法伤害无视目标35%的魔法抗性。"
+  },
+  {
+    "id": 773063,
+    "name": "灵魂法衣",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2285,
+    "baseGold": 660,
+    "sellGold": 1600,
+    "tags": [
+      "生命",
+      "法力回复",
+      "光环",
+      "冷却缩减"
+    ],
+    "stats": "520生命值",
+    "from": [
+      773037,
+      773067,
+      771028
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "亡者低语：附近的友方英雄获得10%冷却缩减和12法力回复/5秒。"
   },
   {
     "id": 2526,
     "name": "耳语头环",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2250,
     "baseGold": 850,
     "sellGold": 1575,
@@ -3228,6 +8321,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2530,
     "name": "歌之权冠",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2250,
     "baseGold": 2250,
     "sellGold": 1575,
@@ -3247,6 +8344,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6616,
     "name": "流水法杖",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2250,
     "baseGold": 800,
     "sellGold": 1575,
@@ -3266,52 +8367,189 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "湍流\n当你为一名友军提供治疗或护盾效果时，你和你的目标都会获得持续6秒的40法术强度和15技能急速。"
   },
   {
-    "id": 322526,
-    "name": "耳语头环",
+    "id": 220001,
+    "name": "传说级战士装备",
     "tier": "进阶",
-    "gold": 2250,
-    "baseGold": 850,
-    "sellGold": 1575,
-    "tags": [
-      "生命",
-      "法力",
-      "法力回复"
+    "modes": [
+      "arena"
     ],
-    "stats": "200生命值 · 8%治疗和护盾强度 · 75%基础法力回复 · 300法力",
-    "from": [
-      3114,
-      1028,
-      323070
-    ],
-    "into": [
-      322530
-    ],
-    "plaintext": "",
-    "description": "和谐\n获得0%治疗和护盾强度。\n法力流 (8秒，最大5层)\n技能在命中时会提供4最大法力值(对英雄时翻倍)。\n在360最大法力值时转变为歌之权冠。"
-  },
-  {
-    "id": 322530,
-    "name": "歌之权冠",
-    "tier": "进阶",
     "gold": 2250,
     "baseGold": 2250,
-    "sellGold": 1575,
-    "tags": [
-      "生命",
-      "法力",
-      "法力回复",
-      "技能急速"
-    ],
-    "stats": "200生命值 · 8%治疗和护盾强度 · 1000法力 · 100%基础法力回复",
+    "sellGold": 2250,
+    "tags": [],
+    "stats": "",
     "from": [],
     "into": [],
     "plaintext": "",
-    "description": "和谐\n获得0%治疗和护盾强度。\n和音\n当你或你在前3秒提供过治疗或护盾的任一友军处在与英雄的战斗状态时，每秒治疗附近生命值最低的那个友军。"
+    "description": "主动 - 消耗： 自动开启一次半随机的选择，以选取一件传说级战士装备。"
+  },
+  {
+    "id": 220002,
+    "name": "传说级射手装备",
+    "tier": "进阶",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2250,
+    "baseGold": 2250,
+    "sellGold": 2250,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 消耗： 自动开启一次半随机的选择，以选取一件传说级射手装备。"
+  },
+  {
+    "id": 220003,
+    "name": "传说级刺客装备",
+    "tier": "进阶",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2250,
+    "baseGold": 2250,
+    "sellGold": 2250,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 消耗： 自动开启一次半随机的选择，以选取一件传说级刺客装备。"
+  },
+  {
+    "id": 220004,
+    "name": "传说级法师装备",
+    "tier": "进阶",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2250,
+    "baseGold": 2250,
+    "sellGold": 2250,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 消耗： 自动开启一次半随机的选择，以选取一件传说级法师装备。"
+  },
+  {
+    "id": 220005,
+    "name": "传说级坦克装备",
+    "tier": "进阶",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2250,
+    "baseGold": 2250,
+    "sellGold": 2250,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 消耗： 自动开启一次半随机的选择，以选取一件传说级坦克装备。"
+  },
+  {
+    "id": 220006,
+    "name": "传说级辅助装备",
+    "tier": "进阶",
+    "modes": [
+      "arena"
+    ],
+    "gold": 2250,
+    "baseGold": 2250,
+    "sellGold": 2250,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 消耗： 自动开启一次半随机的选择，以选取一件传说级辅助装备。"
+  },
+  {
+    "id": 773084,
+    "name": "激发之匣",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2250,
+    "baseGold": 350,
+    "sellGold": 1575,
+    "tags": [
+      "生命",
+      "攻击力",
+      "法力"
+    ],
+    "stats": "500生命值 · 450法力 · 10%冷却缩减",
+    "from": [
+      773096,
+      773010
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "活力激发：每当你施放技能时，在2秒内为附近生命值最低的友方英雄持续回复60生命值和25法力值。活力激发有3秒的冷却时间。"
+  },
+  {
+    "id": 773515,
+    "name": "海克斯核心mk-2型",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2250,
+    "baseGold": 750,
+    "sellGold": 900,
+    "tags": [
+      "攻击力",
+      "法术强度",
+      "法力"
+    ],
+    "stats": "+10 魔法抗性 · +140 生命值 · +10 护甲",
+    "from": [
+      773514
+    ],
+    "into": [
+      773516
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773190,
+    "name": "钢铁烈阳之匣",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2225,
+    "baseGold": 750,
+    "sellGold": 1558,
+    "tags": [
+      "生命",
+      "生命回复",
+      "护甲",
+      "光环"
+    ],
+    "stats": "300生命值 · 35护甲",
+    "from": [
+      773052,
+      773132
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "烈阳之韧：使附近的友方英雄获得15生命回复/5秒。主动60秒\n为附近的友军提供持续5秒的护盾，可吸收最多0伤害。"
   },
   {
     "id": 2065,
     "name": "舒瑞娅的战歌",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2200,
     "baseGold": 400,
     "sellGold": 1540,
@@ -3336,6 +8574,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3050,
     "name": "基克的聚合",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2200,
     "baseGold": 700,
     "sellGold": 1540,
@@ -3359,6 +8601,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3190,
     "name": "钢铁烈阳之匣",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 2200,
     "baseGold": 700,
     "sellGold": 1540,
@@ -3385,6 +8630,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3504,
     "name": "炽热香炉",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 2200,
     "baseGold": 700,
     "sellGold": 1540,
@@ -3407,6 +8655,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6617,
     "name": "月石再生器",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2200,
     "baseGold": 500,
     "sellGold": 1540,
@@ -3430,6 +8682,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6620,
     "name": "海力亚的回响",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 2200,
     "baseGold": 500,
     "sellGold": 1540,
@@ -3450,9 +8706,386 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "灵魂吸取\n获得【灵魂充能】，数额相当于对英雄的30%折前伤害值。为一位友军提供治疗或护盾时，会消耗所有灵魂充能来回复生命值。"
   },
   {
+    "id": 773075,
+    "name": "荆棘之甲",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2200,
+    "baseGold": 1180,
+    "sellGold": 1540,
+    "tags": [
+      "护甲"
+    ],
+    "stats": "100护甲",
+    "from": [
+      771029,
+      771031
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "附魔尖刺：被普通攻击命中时，将即将到来的30%伤害(在被防御属性削减之前)以魔法伤害返还给攻击者。"
+  },
+  {
+    "id": 773165,
+    "name": "莫雷洛秘典",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2200,
+    "baseGold": 435,
+    "sellGold": 1540,
+    "tags": [
+      "法术强度",
+      "法力回复",
+      "冷却缩减"
+    ],
+    "stats": "75法术强度 · 12法力回复/5秒 · 20%冷却缩减",
+    "from": [
+      773098,
+      771004,
+      773108
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "莫雷洛的怨恨：对低于40%生命值的敌方英雄造成魔法伤害时会施加持续4秒的重伤。\n(重伤会使目标受到的治疗和生命回复效果降低50%。)"
+  },
+  {
+    "id": 773504,
+    "name": "炽热香炉",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2200,
+    "baseGold": 895,
+    "sellGold": 1540,
+    "tags": [
+      "攻速",
+      "法术强度",
+      "法力回复",
+      "移速",
+      "技能急速"
+    ],
+    "stats": "40法术强度 · 10%冷却缩减 · 10法力回复/5秒",
+    "from": [
+      771004,
+      771004,
+      771004,
+      773098
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "奉献： 8%移动速度\n热忱之雾：你为其他单位提供治疗或护盾时，会使其获得持续6秒的25%攻击速度。不包括持续回复效果或治疗自身的效果。"
+  },
+  {
+    "id": 773091,
+    "name": "智慧末刃",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2150,
+    "baseGold": 850,
+    "sellGold": 1505,
+    "tags": [
+      "魔抗",
+      "攻速",
+      "攻击特效"
+    ],
+    "stats": "40%攻击速度 · 25魔法抗性",
+    "from": [
+      771043,
+      771033
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "反馈回路：普通攻击命中时会造成42额外魔法伤害，并使你的魔法抗性提高5，持续5秒(最多叠加4层)。"
+  },
+  {
+    "id": 773105,
+    "name": "军团圣盾",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2150,
+    "baseGold": 625,
+    "sellGold": 1505,
+    "tags": [
+      "生命",
+      "魔抗",
+      "护甲",
+      "光环"
+    ],
+    "stats": "250生命值 · 20护甲 · 20魔法抗性",
+    "from": [
+      773132,
+      771029,
+      771033
+    ],
+    "into": [
+      773107
+    ],
+    "plaintext": "",
+    "description": "光环 - 军团：使附近的友军获得10护甲和15魔法抗性。该效果对友方小兵提升50%。"
+  },
+  {
+    "id": 773131,
+    "name": "神圣之剑",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2150,
+    "baseGold": 850,
+    "sellGold": 1505,
+    "tags": [
+      "暴击",
+      "攻速"
+    ],
+    "stats": "",
+    "from": [
+      771043,
+      771042
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "45%攻击速度。\n被遗忘：该装备在冷却时间内不会提供攻击速度。击杀英雄可使当前冷却时间缩短50%。 主动60秒\n提供100%攻击速度和100%暴击率，持续3秒或3次暴击。"
+  },
+  {
+    "id": 773004,
+    "name": "魔宗",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2100,
+    "baseGold": 1000,
+    "sellGold": 1470,
+    "tags": [
+      "攻击力",
+      "法力",
+      "法力回复",
+      "攻击特效"
+    ],
+    "stats": "250法力 · 20攻击力 · 7法力回复/5秒",
+    "from": [
+      773070,
+      771036
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "敬畏：获得相当于2%最大法力值的额外攻击力。\n法力积攒：每次发动普通攻击、施放技能和花费法力时获得4最大法力值(最多获得750法力值，每8秒最多触发2次)。\n法力值加成达到750时，该装备转变为【魔切】。"
+  },
+  {
+    "id": 773042,
+    "name": "魔切",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2100,
+    "baseGold": 2100,
+    "sellGold": 1470,
+    "tags": [
+      "攻击特效"
+    ],
+    "stats": "20攻击力 · 1000法力 · 7法力回复/5秒",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "敬畏：提供额外攻击力，相当于你的2%最大法力值。\n唯一切换效果：单体目标技能和攻击(命中时)会消耗当前法力值的3%，造成两倍于所消耗法力值的额外物理伤害。"
+  },
+  {
+    "id": 773069,
+    "name": "舒瑞娅的狂想曲",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2100,
+    "baseGold": 550,
+    "sellGold": 1470,
+    "tags": [
+      "生命",
+      "生命回复",
+      "法力回复",
+      "移速",
+      "冷却缩减"
+    ],
+    "stats": "250生命值 · 10生命回复/5秒 · 10法力回复/5秒 · 10%冷却缩减",
+    "from": [
+      773067,
+      773096
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "主动60秒\n为附近友军提供持续3秒的40%移动速度。"
+  },
+  {
+    "id": 773114,
+    "name": "腐蚀之刃",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2035,
+    "baseGold": 800,
+    "sellGold": 1425,
+    "tags": [
+      "攻速",
+      "法术强度",
+      "攻击特效",
+      "法术穿透"
+    ],
+    "stats": "25法术强度 · 45%攻击速度",
+    "from": [
+      771042,
+      771042,
+      771052
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "诅咒之刃：普通攻击命中时会造成0额外魔法伤害，并降低目标4魔法抗性，持续8秒(最多叠加7层)。"
+  },
+  {
+    "id": 773160,
+    "name": "烈焰之炬",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2000,
+    "baseGold": 2000,
+    "sellGold": 1400,
+    "tags": [
+      "护甲",
+      "攻击力",
+      "吸血",
+      "视野",
+      "攻击特效"
+    ],
+    "stats": "30%攻击速度 · 25护甲 · 15%生命偷取",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "野性标记：每参与击杀一名英雄后或击杀一只大型野怪时，获得一层野性。普通攻击命中时会造成25(+1x野性层数)额外魔法伤害。小兵和野怪有25%几率受到额外的425伤害。主动180秒\n放置一个隐形侦查守卫显示周围区域，持续180秒。"
+  },
+  {
+    "id": 773206,
+    "name": "破碎幽灵之精魄",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2000,
+    "baseGold": 100,
+    "sellGold": 1400,
+    "tags": [
+      "法术强度",
+      "法力回复",
+      "攻击特效",
+      "冷却缩减",
+      "法术吸血"
+    ],
+    "stats": "40法术强度 · 10法力回复/5秒 · 10%冷却缩减",
+    "from": [
+      771080,
+      773145
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "幽灵之触：\n· 20%法术吸血\n萦绕回忆：使惩戒的冷却时间缩短20%。\n屠夫：对野怪造成的伤害提高30%。"
+  },
+  {
+    "id": 773207,
+    "name": "远古魔像之精魄",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2000,
+    "baseGold": 450,
+    "sellGold": 1400,
+    "tags": [
+      "生命",
+      "生命回复",
+      "法力回复",
+      "攻击特效",
+      "冷却缩减",
+      "韧性"
+    ],
+    "stats": "500生命值 · 14生命回复/5秒 · 7法力回复/5秒 · 10%冷却缩减",
+    "from": [
+      771080,
+      773067
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "屠夫：对野怪造成的伤害提高30%。\n韧性：所受的晕眩、减速、嘲讽、恐惧、沉默、致盲和定身的持续时长缩短35%。"
+  },
+  {
+    "id": 773209,
+    "name": "蜥蜴长老之精魄",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2000,
+    "baseGold": 500,
+    "sellGold": 1400,
+    "tags": [
+      "生命回复",
+      "攻击力",
+      "法力回复",
+      "攻击特效",
+      "冷却缩减"
+    ],
+    "stats": "35攻击力 · 14生命回复/5秒 · 7法力回复/5秒 · 10%冷却缩减",
+    "from": [
+      771080,
+      771036,
+      771036
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "屠夫：对野怪造成的伤害提高30%。\n烈焰之触：普通攻击和非持续伤害的技能命中时，在3秒内持续造成0额外真实伤害。"
+  },
+  {
+    "id": 773178,
+    "name": "离子火花",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1950,
+    "baseGold": 575,
+    "sellGold": 1365,
+    "tags": [
+      "生命",
+      "攻速",
+      "攻击特效"
+    ],
+    "stats": "50%攻击速度 · 250生命值",
+    "from": [
+      771043,
+      771028
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "离子电荷：每第4次普攻会释放一道闪电链，对最多4个彼此处于400码内的目标造成125魔法伤害。同一道闪电不会命中同一目标两次。"
+  },
+  {
     "id": 3011,
     "name": "炼金科技纯化器",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1900,
     "baseGold": 500,
     "sellGold": 1330,
@@ -3471,9 +9104,113 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "· 芙顶之毒：对英雄们造成伤害时会施加40%重伤效果，持续3秒。\n重伤会降低治疗效果和生命回复的效能。"
   },
   {
+    "id": 223011,
+    "name": "炼金科技纯化器",
+    "tier": "进阶",
+    "modes": [
+      "arena"
+    ],
+    "gold": 1900,
+    "baseGold": 500,
+    "sellGold": 1330,
+    "tags": [
+      "法术强度",
+      "法力回复",
+      "技能急速"
+    ],
+    "stats": "35法术强度 · 10%治疗和护盾强度 · 75%基础法力回复 · 15技能急速",
+    "from": [
+      3916,
+      3114
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "芙顶之毒\n对英雄们造成伤害时会施加40%重伤效果，持续3秒。\n如果一个敌人在持续被重伤效果影响下治疗的生命值超过其80%最大生命值，那么此效果提升至60%重伤。\n重伤会降低治疗效果和生命回复的效能。"
+  },
+  {
+    "id": 773023,
+    "name": "双生暗影",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1900,
+    "baseGold": 735,
+    "sellGold": 1330,
+    "tags": [
+      "魔抗",
+      "法术强度",
+      "移速",
+      "减速"
+    ],
+    "stats": "40法术强度 · 40魔法抗性 · 6%移动速度",
+    "from": [
+      773098,
+      771033
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "主动120秒\n召唤最多2个免疫伤害的幽灵去追踪相距最近的两名敌方英雄，持续6秒。如果幽灵触碰到它的目标，则它会显形该目标并使其移动速度降低40%，持续2.5秒(120秒冷却时间)。"
+  },
+  {
+    "id": 773077,
+    "name": "提亚马特",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1900,
+    "baseGold": 265,
+    "sellGold": 1330,
+    "tags": [
+      "生命回复",
+      "攻击力",
+      "攻击特效"
+    ],
+    "stats": "40攻击力 · 15生命回复/5秒",
+    "from": [
+      771037,
+      771036,
+      771006,
+      771006
+    ],
+    "into": [
+      773074
+    ],
+    "plaintext": "",
+    "description": "顺劈：普通攻击命中时会对目标附近的敌人造成20%至60%总攻击力的额外物理伤害(与目标相距最近的敌人受到的伤害最高)。 主动10秒\n对附近的敌方单位造成60%至100%总攻击力的物理伤害(相距最近的敌人受到的伤害最高)。"
+  },
+  {
+    "id": 773123,
+    "name": "死刑宣告",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1900,
+    "baseGold": 700,
+    "sellGold": 1330,
+    "tags": [
+      "攻击力",
+      "暴击",
+      "攻击特效"
+    ],
+    "stats": "25攻击力 · 20%暴击几率",
+    "from": [
+      773093,
+      771036
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "撕裂打击：普通攻击命中敌方英雄时会施加持续1.5秒的重伤。\n(重伤会使目标受到的治疗和生命回复效果降低50%。)"
+  },
+  {
     "id": 2420,
     "name": "探索者的护臂",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1600,
     "baseGold": 500,
     "sellGold": 640,
@@ -3498,6 +9235,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2421,
     "name": "碎裂的护臂",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1600,
     "baseGold": 500,
     "sellGold": 640,
@@ -3515,9 +9256,39 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "支离破碎的时间\n【护臂】目前是破碎状态，但仍然可以用于升级。\n在打破一个【护臂】后，商店主人就只会卖给你碎裂的护臂了。"
   },
   {
+    "id": 4003,
+    "name": "救生索",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1600,
+    "baseGold": 475,
+    "sellGold": 1120,
+    "tags": [
+      "攻击力",
+      "移速",
+      "护甲穿透"
+    ],
+    "stats": "25攻击力 · 5穿甲 · 4%移动速度",
+    "from": [
+      6690,
+      1036
+    ],
+    "into": [
+      4004
+    ],
+    "plaintext": "标记地面，然后在一段时间后让你返回该位置。",
+    "description": "主动 - 灵魂之锚 (0秒)\n标记你的当前位置。在4秒后，回到被标记的位置。 你可以在灵魂之锚期间的任一时间点进行重新施放以提前回到你标记的位置。"
+  },
+  {
     "id": 4632,
     "name": "翠绿屏障",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1600,
     "baseGold": 400,
     "sellGold": 1120,
@@ -3538,9 +9309,107 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "废除\n提供一层法术护盾来格挡下一个敌方技能。"
   },
   {
+    "id": 771058,
+    "name": "无用大棒",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1600,
+    "baseGold": 1600,
+    "sellGold": 1120,
+    "tags": [
+      "法术强度"
+    ],
+    "stats": "80法术强度",
+    "from": [],
+    "into": [
+      773128,
+      773089,
+      773157
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773092,
+    "name": "极冰碎片",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1600,
+    "baseGold": 535,
+    "sellGold": 640,
+    "tags": [
+      "法术强度",
+      "法力回复",
+      "光环",
+      "减速",
+      "金币收入"
+    ],
+    "stats": "45法术强度",
+    "from": [
+      773098,
+      773037
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "幸运黑影：4金币/10秒\n法力灌注：为附近的友方英雄提供5法力回复/5秒。主动60秒\n在一名友军周围召唤持续4秒的暴风雪，使附近敌人减速，移动速度降低30%。"
+  },
+  {
+    "id": 771038,
+    "name": "暴风之剑",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1550,
+    "baseGold": 1550,
+    "sellGold": 1085,
+    "tags": [
+      "攻击力"
+    ],
+    "stats": "45攻击力",
+    "from": [],
+    "into": [
+      773031,
+      773072,
+      773139
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773140,
+    "name": "水银饰带",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1550,
+    "baseGold": 830,
+    "sellGold": 1085,
+    "tags": [
+      "魔抗"
+    ],
+    "stats": "45魔法抗性",
+    "from": [
+      771057
+    ],
+    "into": [
+      773139
+    ],
+    "plaintext": "",
+    "description": "主动90秒\n移除所有减益效果。"
+  },
+  {
     "id": 3041,
     "name": "梅贾的窃魂卷",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1500,
     "baseGold": 1150,
     "sellGold": 1050,
@@ -3558,9 +9427,63 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "荣耀\n参与击杀后提供荣耀层数，至多至25层。阵亡时损失10层荣耀。\n每层荣耀提供5法术强度，并在10层或以上荣耀时提供10%移动速度。"
   },
   {
+    "id": 773514,
+    "name": "海克斯核心mk-1型",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1500,
+    "baseGold": 750,
+    "sellGold": 600,
+    "tags": [
+      "攻击力",
+      "法术强度",
+      "法力"
+    ],
+    "stats": "+10 魔法抗性 · +140 生命值 · +10 护甲",
+    "from": [
+      773513
+    ],
+    "into": [
+      773515
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773136,
+    "name": "幽魂面具",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1485,
+    "baseGold": 575,
+    "sellGold": 1040,
+    "tags": [
+      "生命",
+      "法术强度",
+      "法术穿透"
+    ],
+    "stats": "25法术强度 · 200生命值",
+    "from": [
+      771028,
+      771052
+    ],
+    "into": [
+      773151
+    ],
+    "plaintext": "",
+    "description": "痛苦之眼：15法术穿透"
+  },
+  {
     "id": 3035,
     "name": "最后的轻语",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1450,
     "baseGold": 750,
     "sellGold": 1015,
@@ -3582,9 +9505,118 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 773144,
+    "name": "比尔吉沃特弯刀",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1400,
+    "baseGold": 200,
+    "sellGold": 980,
+    "tags": [
+      "攻击力",
+      "吸血",
+      "减速"
+    ],
+    "stats": "25攻击力 · 12%生命偷取",
+    "from": [
+      771053,
+      771036
+    ],
+    "into": [
+      773153,
+      773146
+    ],
+    "plaintext": "",
+    "description": "主动90秒\n对目标英雄造成100魔法伤害和持续2秒的25%移动速度减缓。"
+  },
+  {
+    "id": 773211,
+    "name": "幽魂斗篷",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1400,
+    "baseGold": 205,
+    "sellGold": 980,
+    "tags": [
+      "生命",
+      "魔抗",
+      "生命回复"
+    ],
+    "stats": "200生命值 · 45魔法抗性",
+    "from": [
+      771028,
+      771057
+    ],
+    "into": [
+      773102,
+      773065
+    ],
+    "plaintext": "",
+    "description": "黑影治愈：在受到敌方英雄伤害后，提供15生命回复/5秒，最多可持续10秒。"
+  },
+  {
+    "id": 773024,
+    "name": "冰川护甲",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1350,
+    "baseGold": 230,
+    "sellGold": 945,
+    "tags": [
+      "护甲",
+      "法力",
+      "冷却缩减"
+    ],
+    "stats": "45护甲 · 300法力",
+    "from": [
+      771031,
+      771027
+    ],
+    "into": [
+      773025,
+      773110
+    ],
+    "plaintext": "",
+    "description": "冷静头脑：10%冷却缩减"
+  },
+  {
+    "id": 773155,
+    "name": "海克斯饮魔刀",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1350,
+    "baseGold": 550,
+    "sellGold": 945,
+    "tags": [
+      "魔抗",
+      "攻击力"
+    ],
+    "stats": "25攻击力 · 25魔法抗性",
+    "from": [
+      771036,
+      771033
+    ],
+    "into": [
+      773156
+    ],
+    "plaintext": "",
+    "description": "救主灵刃：在受到将使你的生命值跌到30%以下的魔法伤害时，提供可吸收250魔法伤害的护盾，持续5秒(90秒冷却时间)。"
+  },
+  {
     "id": 2020,
     "name": "残暴之力",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1337,
     "baseGold": 212,
     "sellGold": 936,
@@ -3608,9 +9640,39 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 773134,
+    "name": "残暴之力",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1337,
+    "baseGold": 537,
+    "sellGold": 936,
+    "tags": [
+      "攻击力",
+      "冷却缩减",
+      "护甲穿透"
+    ],
+    "stats": "25攻击力",
+    "from": [
+      771036,
+      771036
+    ],
+    "into": [
+      773071,
+      773142
+    ],
+    "plaintext": "",
+    "description": "猛攻：10%冷却缩减\n粉碎打击：10穿甲"
+  },
+  {
     "id": 1038,
     "name": "暴风之剑",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1300,
     "baseGold": 1300,
     "sellGold": 910,
@@ -3633,6 +9695,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3140,
     "name": "水银饰带",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1300,
     "baseGold": 900,
     "sellGold": 910,
@@ -3654,6 +9719,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3147,
     "name": "幽魂面具",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1300,
     "baseGold": 500,
     "sellGold": 910,
@@ -3678,6 +9746,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3155,
     "name": "海克斯饮魔刀",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1300,
     "baseGold": 200,
     "sellGold": 910,
@@ -3701,6 +9772,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3803,
     "name": "万世催化石",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1300,
     "baseGold": 200,
     "sellGold": 910,
@@ -3717,7 +9792,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       1027
     ],
     "into": [
-      326657,
       6657
     ],
     "plaintext": "",
@@ -3727,6 +9801,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6670,
     "name": "正午箭袋",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1300,
     "baseGold": 350,
     "sellGold": 910,
@@ -3748,9 +9826,34 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 773138,
+    "name": "利维坦之甲",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1275,
+    "baseGold": 800,
+    "sellGold": 893,
+    "tags": [
+      "生命"
+    ],
+    "stats": "180生命值",
+    "from": [
+      771028
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "巨无霸：每层提供32生命值。击杀可获得2层，助攻可获得1层(最多20层)。阵亡时会失去三分之一的层数。达到20层时，受到的所有伤害降低15%。"
+  },
+  {
     "id": 4635,
     "name": "榨血睥睨",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1265,
     "baseGold": 465,
     "sellGold": 886,
@@ -3772,6 +9875,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3211,
     "name": "幽魂斗篷",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1250,
     "baseGold": 150,
     "sellGold": 875,
@@ -3795,9 +9901,85 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 773044,
+    "name": "净蚀",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1250,
+    "baseGold": 375,
+    "sellGold": 875,
+    "tags": [
+      "生命",
+      "攻击力",
+      "攻击特效"
+    ],
+    "stats": "200生命值 · 20攻击力",
+    "from": [
+      771028,
+      771036
+    ],
+    "into": [
+      773078
+    ],
+    "plaintext": "",
+    "description": "狂怒：普通攻击命中时提供持续2秒的20移动速度。\n击杀提供持续2秒的60移动速度。"
+  },
+  {
+    "id": 773101,
+    "name": "蜂刺",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1250,
+    "baseGold": 450,
+    "sellGold": 875,
+    "tags": [
+      "攻速",
+      "冷却缩减"
+    ],
+    "stats": "40%攻击速度",
+    "from": [
+      771042,
+      771042
+    ],
+    "into": [
+      773172,
+      773115
+    ],
+    "plaintext": "",
+    "description": "轻如鸿毛：10%冷却缩减"
+  },
+  {
+    "id": 773041,
+    "name": "梅贾的窃魂卷",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1235,
+    "baseGold": 800,
+    "sellGold": 865,
+    "tags": [
+      "法术强度"
+    ],
+    "stats": "20法术强度",
+    "from": [
+      771052
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "灵魂摄取：每层可提供8法术强度。击杀可获得2层，助攻可获得1层(最多20层)。阵亡时会失去三分之一的层数。达到20层时获得15%冷却缩减。"
+  },
+  {
     "id": 1058,
     "name": "无用大棒",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1200,
     "baseGold": 1200,
     "sellGold": 840,
@@ -3819,6 +10001,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3051,
     "name": "缚炉之斧",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1200,
     "baseGold": 250,
     "sellGold": 840,
@@ -3844,6 +10030,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3077,
     "name": "提亚马特",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1200,
     "baseGold": 500,
     "sellGold": 840,
@@ -3869,6 +10058,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3086,
     "name": "狂热",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1200,
     "baseGold": 350,
     "sellGold": 840,
@@ -3896,6 +10088,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3802,
     "name": "遗失的章节",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1200,
     "baseGold": 250,
     "sellGold": 840,
@@ -3914,7 +10110,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     ],
     "into": [
       2522,
-      323003,
       3003,
       6655,
       2503,
@@ -3924,9 +10119,168 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "启蒙\n升级时会在3秒里持续回复共20%最大法力值。"
   },
   {
+    "id": 773010,
+    "name": "催化神石",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1200,
+    "baseGold": 325,
+    "sellGold": 840,
+    "tags": [
+      "生命",
+      "法力"
+    ],
+    "stats": "200生命值 · 300法力",
+    "from": [
+      771028,
+      771027
+    ],
+    "into": [
+      773027,
+      773084
+    ],
+    "plaintext": "",
+    "description": "沉思：每当升级时，在8秒内回复150生命值和200法力值。"
+  },
+  {
+    "id": 773057,
+    "name": "耀光",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1200,
+    "baseGold": 365,
+    "sellGold": 840,
+    "tags": [
+      "法术强度",
+      "法力"
+    ],
+    "stats": "200法力 · 25法术强度",
+    "from": [
+      771052,
+      771027
+    ],
+    "into": [
+      773025,
+      773078,
+      773100
+    ],
+    "plaintext": "",
+    "description": "咒刃：施放技能后，你的下一次普通攻击命中时会造成相当于你基础攻击力的额外物理伤害(2秒冷却时间)。"
+  },
+  {
+    "id": 773141,
+    "name": "神秘之剑",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1200,
+    "baseGold": 800,
+    "sellGold": 840,
+    "tags": [
+      "攻击力"
+    ],
+    "stats": "10攻击力",
+    "from": [
+      771036
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "恶魔契约：每层提供5攻击力。击杀可获得2层，助攻可获得1层(最多20层)。阵亡时会失去三分之一的层数。达到20层时，获得15额外移动速度。"
+  },
+  {
+    "id": 773145,
+    "name": "海克斯科技左轮枪",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1200,
+    "baseGold": 330,
+    "sellGold": 840,
+    "tags": [
+      "法术强度",
+      "法术吸血"
+    ],
+    "stats": "40法术强度",
+    "from": [
+      771052,
+      771052
+    ],
+    "into": [
+      773206,
+      773146,
+      773152
+    ],
+    "plaintext": "",
+    "description": "海克斯子弹：\n· 12%法术吸血"
+  },
+  {
+    "id": 773086,
+    "name": "狂热",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1175,
+    "baseGold": 375,
+    "sellGold": 823,
+    "tags": [
+      "暴击",
+      "攻速",
+      "移速"
+    ],
+    "stats": "18%攻击速度 · 10%暴击几率 · 5%移动速度",
+    "from": [
+      771051,
+      771042
+    ],
+    "into": [
+      773046,
+      773087,
+      773078
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773191,
+    "name": "探索者的护臂",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1160,
+    "baseGold": 125,
+    "sellGold": 812,
+    "tags": [
+      "护甲",
+      "法术强度"
+    ],
+    "stats": "30护甲 · 20法术强度",
+    "from": [
+      771029,
+      771052,
+      771029
+    ],
+    "into": [
+      773157
+    ],
+    "plaintext": "",
+    "description": "探索者的洞悉：击杀单位可获得0.5额外护甲和法术强度。该加成最多可叠加30层。"
+  },
+  {
     "id": 2021,
     "name": "掘道钻头",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1150,
     "baseGold": 400,
     "sellGold": 805,
@@ -3956,6 +10310,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2019,
     "name": "钢铁印章",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1100,
     "baseGold": 150,
     "sellGold": 770,
@@ -3980,6 +10338,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3044,
     "name": "净蚀",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1100,
     "baseGold": 350,
     "sellGold": 770,
@@ -4006,6 +10367,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3145,
     "name": "海克斯科技发电机",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1100,
     "baseGold": 300,
     "sellGold": 770,
@@ -4032,6 +10397,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3172,
     "name": "炮铜胫甲",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1100,
     "baseGold": 0,
     "sellGold": 770,
@@ -4052,6 +10420,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 4630,
     "name": "枯萎珠宝",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1100,
     "baseGold": 700,
     "sellGold": 770,
@@ -4071,9 +10443,35 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 773173,
+    "name": "艾莉莎的奇迹",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1100,
+    "baseGold": 400,
+    "sellGold": 440,
+    "tags": [
+      "生命回复",
+      "法力回复"
+    ],
+    "stats": "10生命回复/5秒 · 15法力回复/5秒",
+    "from": [
+      773096
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "援助：召唤师技能治疗术、洞察和清晰术的冷却时间缩短30%。\n艾莉莎的祝福：携带此装备提升3级后，该装备的所有效果将永久生效，并消耗该装备。"
+  },
+  {
     "id": 3133,
     "name": "考尔菲德的战锤",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1050,
     "baseGold": 100,
     "sellGold": 735,
@@ -4090,10 +10488,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     ],
     "into": [
       6333,
+      126697,
       6697,
       3156,
       2517,
-      323004,
       6693,
       3004,
       3508,
@@ -4112,6 +10510,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3082,
     "name": "守望者铠甲",
     "tier": "进阶",
+    "modes": [
+      "classic"
+    ],
     "gold": 1000,
     "baseGold": 400,
     "sellGold": 700,
@@ -4124,7 +10525,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       1029
     ],
     "into": [
-      323110,
       3110,
       3143
     ],
@@ -4135,6 +10535,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3134,
     "name": "锯齿短匕",
     "tier": "进阶",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1000,
     "baseGold": 300,
     "sellGold": 700,
@@ -4149,11 +10553,12 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     ],
     "into": [
       3142,
-      667666,
+      126697,
       6697,
       6701,
       6693,
       2520,
+      4004,
       6695,
       3814,
       3179,
@@ -4163,9 +10568,62 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 771011,
+    "name": "巨人腰带",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1000,
+    "baseGold": 1000,
+    "sellGold": 700,
+    "tags": [
+      "生命"
+    ],
+    "stats": "380生命值",
+    "from": [],
+    "into": [
+      773116,
+      773022,
+      773068,
+      773083
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773082,
+    "name": "守望者铠甲",
+    "tier": "进阶",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1000,
+    "baseGold": 400,
+    "sellGold": 700,
+    "tags": [
+      "护甲",
+      "减速"
+    ],
+    "stats": "50护甲",
+    "from": [
+      771029,
+      771029
+    ],
+    "into": [
+      773143,
+      773110
+    ],
+    "plaintext": "",
+    "description": "寒铁：被普通攻击击中时，对攻击者造成持续1秒的15%攻速削减。"
+  },
+  {
     "id": 1011,
     "name": "巨人腰带",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 900,
     "baseGold": 500,
     "sellGold": 630,
@@ -4180,11 +10638,11 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       4637,
       3084,
       2525,
+      3039,
       3083,
       3116,
       3119,
       3143,
-      323119,
       3748,
       6665,
       6609,
@@ -4197,6 +10655,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1053,
     "name": "吸血鬼节杖",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 900,
     "baseGold": 550,
     "sellGold": 630,
@@ -4222,6 +10683,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2508,
     "name": "命定灰烬",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 900,
     "baseGold": 500,
     "sellGold": 630,
@@ -4243,6 +10708,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3024,
     "name": "冰川圆盾",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 900,
     "baseGold": 50,
     "sellGold": 630,
@@ -4259,7 +10728,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       2022
     ],
     "into": [
-      323110,
       3110
     ],
     "plaintext": "提升护甲和冷却缩减",
@@ -4269,6 +10737,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3057,
     "name": "耀光",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 900,
     "baseGold": 650,
     "sellGold": 630,
@@ -4294,6 +10765,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3113,
     "name": "以太精魂",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 900,
     "baseGold": 500,
     "sellGold": 630,
@@ -4306,11 +10781,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       1052
     ],
     "into": [
+      123430,
       3100,
       2065,
-      322065,
       3087,
-      323504,
       3504,
       4629,
       4646
@@ -4322,6 +10796,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 4642,
     "name": "班德尔玻璃镜",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 900,
     "baseGold": 50,
     "sellGold": 630,
@@ -4339,13 +10817,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     ],
     "into": [
       2065,
-      322065,
       6620,
-      326617,
-      324005,
       4005,
-      6617,
-      326620
+      6617
     ],
     "plaintext": "",
     "description": ""
@@ -4354,6 +10828,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 6660,
     "name": "斑比的熔渣",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 900,
     "baseGold": 250,
     "sellGold": 630,
@@ -4377,6 +10855,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 663064,
     "name": "维迦的飞升护符",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 900,
     "baseGold": 900,
     "sellGold": 0,
@@ -4388,9 +10869,65 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "获得100%额外经验值\n既不提供属性，也无法被出售……\n……但是当你到达30级时它绝对会物有所值的。"
   },
   {
+    "id": 771043,
+    "name": "反曲之弓",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 900,
+    "baseGold": 900,
+    "sellGold": 630,
+    "tags": [
+      "攻速"
+    ],
+    "stats": "30%攻击速度",
+    "from": [],
+    "into": [
+      773154,
+      773178,
+      773131,
+      773085,
+      773091,
+      773109
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773028,
+    "name": "和谐圣杯",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 880,
+    "baseGold": 120,
+    "sellGold": 616,
+    "tags": [
+      "魔抗",
+      "法力回复"
+    ],
+    "stats": "25魔法抗性 · 7法力回复/5秒",
+    "from": [
+      771004,
+      771033,
+      771004
+    ],
+    "into": [
+      773174,
+      773222
+    ],
+    "plaintext": "",
+    "description": "法力源泉：每损失1%法力值，法力回复提升1%。"
+  },
+  {
     "id": 1037,
     "name": "十字镐",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 875,
     "baseGold": 875,
     "sellGold": 613,
@@ -4400,7 +10937,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "stats": "25攻击力",
     "from": [],
     "into": [
-      667666,
       3071,
       6333,
       3031,
@@ -4425,9 +10961,69 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 771037,
+    "name": "十字镐",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 875,
+    "baseGold": 875,
+    "sellGold": 613,
+    "tags": [
+      "攻击力"
+    ],
+    "stats": "25攻击力",
+    "from": [],
+    "into": [
+      773124,
+      773172,
+      773031,
+      773022,
+      773035,
+      773077,
+      773109,
+      773156
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771026,
+    "name": "爆裂魔杖",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 860,
+    "baseGold": 860,
+    "sellGold": 602,
+    "tags": [
+      "法术强度"
+    ],
+    "stats": "40法术强度",
+    "from": [],
+    "into": [
+      773056,
+      773124,
+      773027,
+      773003,
+      773116,
+      773001,
+      773089,
+      773100,
+      773135
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
     "id": 1026,
     "name": "爆裂魔杖",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 850,
     "baseGold": 850,
     "sellGold": 595,
@@ -4439,16 +11035,13 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "into": [
       2522,
       3100,
-      326621,
       4637,
       3135,
       3165,
       3115,
-      324005,
       2510,
       3116,
       3118,
-      326657,
       6621,
       6657
     ],
@@ -4459,6 +11052,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1057,
     "name": "负极斗篷",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 850,
     "baseGold": 450,
     "sellGold": 595,
@@ -4472,7 +11068,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "into": [
       2504,
       8020,
-      328020,
       3091,
       6665,
       4401
@@ -4484,6 +11079,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3108,
     "name": "恶魔法典",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 850,
     "baseGold": 200,
     "sellGold": 595,
@@ -4498,11 +11096,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       2022
     ],
     "into": [
+      123430,
       4636,
-      323003,
       3115,
       3003,
-      326616,
       3107,
       3137,
       8010,
@@ -4515,9 +11112,95 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 773067,
+    "name": "燃烧宝石",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 850,
+    "baseGold": 375,
+    "sellGold": 595,
+    "tags": [
+      "生命",
+      "冷却缩减"
+    ],
+    "stats": "200生命值",
+    "from": [
+      771028
+    ],
+    "into": [
+      773050,
+      773063,
+      773065,
+      773069,
+      773207
+    ],
+    "plaintext": "",
+    "description": "炽热火花：10%冷却缩减"
+  },
+  {
+    "id": 773132,
+    "name": "黄金之心",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 825,
+    "baseGold": 350,
+    "sellGold": 413,
+    "tags": [
+      "生命",
+      "金币收入"
+    ],
+    "stats": "200生命值",
+    "from": [
+      771028
+    ],
+    "into": [
+      773143,
+      773083,
+      773105,
+      773190
+    ],
+    "plaintext": "",
+    "description": "壳中淘金：5金币/10秒。"
+  },
+  {
+    "id": 773108,
+    "name": "恶魔法典",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 820,
+    "baseGold": 385,
+    "sellGold": 574,
+    "tags": [
+      "法术强度",
+      "冷却缩减"
+    ],
+    "stats": "30法术强度",
+    "from": [
+      771052
+    ],
+    "into": [
+      773128,
+      773060,
+      773174,
+      773115,
+      773165
+    ],
+    "plaintext": "",
+    "description": "恶魔回想：10%冷却缩减"
+  },
+  {
     "id": 1031,
     "name": "锁子甲",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 800,
     "baseGold": 500,
     "sellGold": 560,
@@ -4531,13 +11214,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "into": [
       3742,
       3068,
-      323002,
       3109,
-      323075,
       2502,
       3002,
       3075,
-      323109,
       6665,
       6662
     ],
@@ -4548,6 +11228,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3066,
     "name": "带翼的月板甲",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 800,
     "baseGold": 400,
     "sellGold": 560,
@@ -4561,7 +11245,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     ],
     "into": [
       3742,
-      323002,
       3002,
       3181,
       4401
@@ -4573,6 +11256,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3067,
     "name": "燃烧宝石",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 800,
     "baseGold": 150,
     "sellGold": 560,
@@ -4589,16 +11275,11 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "into": [
       3071,
       8020,
-      323050,
-      328020,
-      323190,
-      323222,
+      124011,
       3165,
       6620,
       3050,
       3109,
-      326617,
-      323107,
       2502,
       2510,
       2524,
@@ -4607,11 +11288,8 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       3065,
       3152,
       3119,
-      326620,
       3190,
       3222,
-      323109,
-      323119,
       4629,
       8001
     ],
@@ -4622,6 +11300,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3076,
     "name": "棘刺背心",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 800,
     "baseGold": 200,
     "sellGold": 560,
@@ -4634,7 +11316,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       1029
     ],
     "into": [
-      323075,
       3075
     ],
     "plaintext": "",
@@ -4644,6 +11325,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3123,
     "name": "死刑宣告",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 800,
     "baseGold": 450,
     "sellGold": 560,
@@ -4665,6 +11349,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3801,
     "name": "晶体护腕",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 800,
     "baseGold": 100,
     "sellGold": 560,
@@ -4688,6 +11376,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3916,
     "name": "湮灭宝珠",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 800,
     "baseGold": 400,
     "sellGold": 560,
@@ -4699,6 +11391,7 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       1052
     ],
     "into": [
+      223011,
       3165,
       3011
     ],
@@ -4706,9 +11399,67 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "重伤\n对敌方英雄造成魔法伤害时会施加持续3秒的40%重伤效果。"
   },
   {
+    "id": 771053,
+    "name": "吸血鬼节杖",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 800,
+    "baseGold": 400,
+    "sellGold": 560,
+    "tags": [
+      "攻击力",
+      "吸血"
+    ],
+    "stats": "10攻击力 · 10%生命偷取",
+    "from": [
+      771036
+    ],
+    "into": [
+      773074,
+      773144,
+      773072,
+      773050
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773093,
+    "name": "贪婪之刃",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 800,
+    "baseGold": 400,
+    "sellGold": 320,
+    "tags": [
+      "暴击",
+      "金币收入"
+    ],
+    "stats": "10%暴击几率",
+    "from": [
+      771051
+    ],
+    "into": [
+      773123,
+      773087,
+      773005,
+      773142
+    ],
+    "plaintext": "",
+    "description": "贪财：3金币/10秒\n贪婪：击杀一个单位时获得2金币。"
+  },
+  {
     "id": 6690,
     "name": "剑翎",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 775,
     "baseGold": 425,
     "sellGold": 543,
@@ -4721,8 +11472,202 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       1036
     ],
     "into": [
+      4003,
       6672,
       3142
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 773098,
+    "name": "幸运手",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 765,
+    "baseGold": 330,
+    "sellGold": 536,
+    "tags": [
+      "法术强度"
+    ],
+    "stats": "25法术强度",
+    "from": [
+      771052
+    ],
+    "into": [
+      773504,
+      773023,
+      773092,
+      773152,
+      773165
+    ],
+    "plaintext": "",
+    "description": "幸运黑影：4金币/10秒"
+  },
+  {
+    "id": 220008,
+    "name": "锻造器兑换券",
+    "tier": "基础",
+    "modes": [
+      "aram",
+      "arena"
+    ],
+    "gold": 750,
+    "baseGold": 750,
+    "sellGold": 0,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "在购物环节期间兑换，以获得一个属性锻造器！"
+  },
+  {
+    "id": 220009,
+    "name": "黄金阶属性锻造器兑换券",
+    "tier": "基础",
+    "modes": [
+      "arena"
+    ],
+    "gold": 750,
+    "baseGold": 750,
+    "sellGold": 0,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "在购物环节期间兑换，以获得一个属性锻造器！"
+  },
+  {
+    "id": 220010,
+    "name": "棱彩阶属性锻造器兑换券",
+    "tier": "基础",
+    "modes": [
+      "arena"
+    ],
+    "gold": 750,
+    "baseGold": 750,
+    "sellGold": 0,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "在购物环节期间兑换，以获得一个属性锻造器！"
+  },
+  {
+    "id": 220011,
+    "name": "勇敢举动兑换券",
+    "tier": "基础",
+    "modes": [
+      "arena"
+    ],
+    "gold": 750,
+    "baseGold": 750,
+    "sellGold": 0,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "在购物环节期间兑换，以获得一个属性锻造器和1次额外刷新！"
+  },
+  {
+    "id": 773513,
+    "name": "海克斯核心原型",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 750,
+    "baseGold": 750,
+    "sellGold": 300,
+    "tags": [
+      "攻击力",
+      "法术强度",
+      "法力"
+    ],
+    "stats": "+10 魔法抗性 · +140 生命值 · +10 护甲",
+    "from": [],
+    "into": [
+      773514
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771018,
+    "name": "灵巧披风",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 730,
+    "baseGold": 730,
+    "sellGold": 511,
+    "tags": [
+      "暴击"
+    ],
+    "stats": "15%暴击几率",
+    "from": [],
+    "into": [
+      773046,
+      773031
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771031,
+    "name": "锁子甲",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 720,
+    "baseGold": 720,
+    "sellGold": 504,
+    "tags": [
+      "护甲"
+    ],
+    "stats": "40护甲",
+    "from": [],
+    "into": [
+      773026,
+      773005,
+      773024,
+      773068,
+      773075,
+      773512
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771057,
+    "name": "负极斗篷",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 720,
+    "baseGold": 720,
+    "sellGold": 504,
+    "tags": [
+      "魔抗"
+    ],
+    "stats": "40魔法抗性",
+    "from": [],
+    "into": [
+      773140,
+      773064,
+      773026,
+      773001,
+      773211,
+      773512
     ],
     "plaintext": "",
     "description": ""
@@ -4731,6 +11676,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1043,
     "name": "反曲之弓",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 700,
     "baseGold": 450,
     "sellGold": 490,
@@ -4754,9 +11702,123 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "叮刺\n攻击附带15额外物理伤害 攻击特效。"
   },
   {
+    "id": 771080,
+    "name": "精魄之石",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 700,
+    "baseGold": 40,
+    "sellGold": 490,
+    "tags": [
+      "生命回复",
+      "法力回复",
+      "攻击特效"
+    ],
+    "stats": "14生命回复/5秒 · 7法力回复/5秒",
+    "from": [
+      771039,
+      771006,
+      771004
+    ],
+    "into": [
+      773209,
+      773206,
+      773207
+    ],
+    "plaintext": "",
+    "description": "被动：普攻对野怪附带10魔法伤害。\n屠夫：对野怪造成的伤害提升20%。"
+  },
+  {
+    "id": 773070,
+    "name": "女神之泪",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 700,
+    "baseGold": 120,
+    "sellGold": 490,
+    "tags": [
+      "法力",
+      "法力回复"
+    ],
+    "stats": "250法力 · 7法力回复/5秒",
+    "from": [
+      771027,
+      771004
+    ],
+    "into": [
+      773003,
+      773004
+    ],
+    "plaintext": "",
+    "description": "法力积攒：每次施放技能和花费法力时获得4最大法力值(最多获得750法力值，每4秒最多触发2次)。"
+  },
+  {
+    "id": 773096,
+    "name": "贤者之石",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 700,
+    "baseGold": 340,
+    "sellGold": 280,
+    "tags": [
+      "生命回复",
+      "法力回复",
+      "金币收入"
+    ],
+    "stats": "7生命回复/5秒 · 9法力回复/5秒",
+    "from": [
+      771004,
+      771006
+    ],
+    "into": [
+      773056,
+      773222,
+      773084,
+      773069,
+      773173
+    ],
+    "plaintext": "",
+    "description": "质变：5金币/10秒。"
+  },
+  {
+    "id": 773052,
+    "name": "英勇纹章",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 650,
+    "baseGold": 170,
+    "sellGold": 455,
+    "tags": [
+      "生命",
+      "护甲"
+    ],
+    "stats": "20护甲",
+    "from": [
+      771029,
+      771006
+    ],
+    "into": [
+      773060,
+      773190
+    ],
+    "plaintext": "",
+    "description": "光环 - 英勇：使附近的友方英雄获得7生命回复/5秒。"
+  },
+  {
     "id": 1018,
     "name": "灵巧披风",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 600,
     "baseGold": 600,
     "sellGold": 420,
@@ -4766,11 +11828,12 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "stats": "15%暴击几率",
     "from": [],
     "into": [
-      667666,
+      123430,
       3031,
       3086,
       6670,
       3033,
+      3039,
       3508,
       3095,
       6676
@@ -4782,6 +11845,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3114,
     "name": "禁忌雕像",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 600,
     "baseGold": 400,
     "sellGold": 420,
@@ -4793,16 +11860,12 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       1004
     ],
     "into": [
-      326621,
-      323222,
-      323107,
-      322526,
+      124011,
+      223011,
       2526,
       3011,
-      326616,
       3107,
       3222,
-      323504,
       3504,
       6616,
       6621
@@ -4814,6 +11877,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3144,
     "name": "斥候弹弓",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 600,
     "baseGold": 100,
     "sellGold": 420,
@@ -4837,9 +11904,156 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "靶心\n对一名敌方英雄造成伤害时会造成额外魔法伤害。\n攻击可使这个冷却时间缩减1秒。"
   },
   {
+    "id": 221026,
+    "name": "爆裂魔杖",
+    "tier": "基础",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 350,
+    "tags": [
+      "法术强度"
+    ],
+    "stats": "45法术强度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 221058,
+    "name": "无用大棒",
+    "tier": "基础",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 0,
+    "tags": [
+      "法术强度"
+    ],
+    "stats": "120法术强度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771028,
+    "name": "红水晶",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 475,
+    "baseGold": 475,
+    "sellGold": 333,
+    "tags": [
+      "生命"
+    ],
+    "stats": "180生命值",
+    "from": [],
+    "into": [
+      773056,
+      773010,
+      773132,
+      773178,
+      773067,
+      773102,
+      773071,
+      773022,
+      773044,
+      773063,
+      773136,
+      773138,
+      773211
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771055,
+    "name": "多兰之刃",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 475,
+    "baseGold": 475,
+    "sellGold": 190,
+    "tags": [
+      "生命",
+      "攻击力",
+      "吸血",
+      "攻击特效"
+    ],
+    "stats": "80生命值 · 10攻击力",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "被动：普通攻击命中时回复5生命值。"
+  },
+  {
+    "id": 771054,
+    "name": "多兰之盾",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 440,
+    "baseGold": 440,
+    "sellGold": 176,
+    "tags": [
+      "生命",
+      "生命回复"
+    ],
+    "stats": "100生命值 · 10生命回复/5秒",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "盾墙：格挡来自英雄普通攻击的8伤害。"
+  },
+  {
+    "id": 771052,
+    "name": "增幅典籍",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 435,
+    "baseGold": 435,
+    "sellGold": 305,
+    "tags": [
+      "法术强度"
+    ],
+    "stats": "20法术强度",
+    "from": [],
+    "into": [
+      773114,
+      773191,
+      773116,
+      773057,
+      773041,
+      773098,
+      773108,
+      773135,
+      773136,
+      773145,
+      773151
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
     "id": 1028,
     "name": "红水晶",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 280,
@@ -4853,15 +12067,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       1011,
       3068,
       2021,
-      323222,
-      323075,
-      326617,
-      323107,
       3147,
       3067,
       3211,
       2502,
-      322526,
       2526,
       3044,
       3053,
@@ -4883,6 +12092,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1033,
     "name": "抗魔斗篷",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 280,
@@ -4894,8 +12106,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "into": [
       1057,
       3140,
-      323050,
-      323190,
       3050,
       3211,
       2524,
@@ -4911,6 +12121,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1052,
     "name": "增幅典籍",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 280,
@@ -4924,6 +12137,7 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       2421,
       2420,
       3145,
+      124011,
       4637,
       3916,
       3147,
@@ -4931,12 +12145,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       3802,
       4005,
       2508,
-      326616,
       3108,
       3116,
       3124,
       4630,
-      323504,
       4628,
       4632,
       4635,
@@ -4949,6 +12161,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3070,
     "name": "女神之泪",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 280,
@@ -4968,33 +12183,166 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "法力流 (8秒，最大4层)\n技能在命中时会提供3最大法力值(对英雄时翻倍)，至多至360。\n帮助之手\n攻击会对小兵造成额外的5物理伤害。"
   },
   {
-    "id": 323070,
-    "name": "女神之泪",
+    "id": 771027,
+    "name": "蓝水晶",
     "tier": "基础",
+    "modes": [
+      "aram"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 280,
     "tags": [
-      "法力",
-      "法力回复"
+      "法力"
     ],
-    "stats": "240法力",
+    "stats": "200法力",
     "from": [],
     "into": [
-      3003,
-      3004,
-      323003,
-      323004,
-      322526,
-      323119
+      773010,
+      773070,
+      773057,
+      773024
     ],
     "plaintext": "",
-    "description": "法力流 (8秒，最大4层)\n技能在命中时会提供6.5最大法力值(对英雄时翻倍)，至多至360。\n帮助之手\n攻击会对小兵造成额外的5物理伤害。"
+    "description": "“有人说，蓝宝石是古典魔法最初的源泉。”"
+  },
+  {
+    "id": 771033,
+    "name": "抗魔斗篷",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 400,
+    "baseGold": 400,
+    "sellGold": 280,
+    "tags": [
+      "魔抗"
+    ],
+    "stats": "20魔法抗性",
+    "from": [],
+    "into": [
+      773111,
+      773064,
+      773023,
+      773028,
+      773091,
+      773105,
+      773107,
+      773155
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771036,
+    "name": "长剑",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 400,
+    "baseGold": 400,
+    "sellGold": 280,
+    "tags": [
+      "攻击力"
+    ],
+    "stats": "10攻击力",
+    "from": [],
+    "into": [
+      773209,
+      773123,
+      773134,
+      773144,
+      771053,
+      773004,
+      773035,
+      773044,
+      773077,
+      773141,
+      773155
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771042,
+    "name": "短剑",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 400,
+    "baseGold": 400,
+    "sellGold": 280,
+    "tags": [
+      "攻速"
+    ],
+    "stats": "12%攻击速度",
+    "from": [],
+    "into": [
+      773114,
+      773153,
+      773046,
+      773131,
+      773006,
+      773085,
+      773086,
+      773101
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771051,
+    "name": "格斗手套",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 400,
+    "baseGold": 400,
+    "sellGold": 280,
+    "tags": [
+      "暴击"
+    ],
+    "stats": "8%暴击几率",
+    "from": [],
+    "into": [
+      773093,
+      773086
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771056,
+    "name": "多兰之戒",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 400,
+    "baseGold": 400,
+    "sellGold": 160,
+    "tags": [
+      "生命",
+      "法术强度",
+      "法力回复"
+    ],
+    "stats": "60生命值 · 15法术强度 · 3法力回复/5秒",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "被动：击杀单位时回复4法力值。"
   },
   {
     "id": 1006,
     "name": "治疗宝珠",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 300,
     "baseGold": 300,
     "sellGold": 120,
@@ -5006,7 +12354,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "into": [
       3109,
       3211,
-      323109,
       3801
     ],
     "plaintext": "略微提升生命回复",
@@ -5016,6 +12363,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1027,
     "name": "蓝水晶",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 300,
     "baseGold": 300,
     "sellGold": 210,
@@ -5036,6 +12386,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1029,
     "name": "布甲",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 300,
     "baseGold": 300,
     "sellGold": 210,
@@ -5048,8 +12401,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       2421,
       2420,
       1031,
-      323050,
-      323190,
       2019,
       3047,
       3024,
@@ -5063,9 +12414,88 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 771029,
+    "name": "布甲",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 300,
+    "baseGold": 300,
+    "sellGold": 210,
+    "tags": [
+      "护甲"
+    ],
+    "stats": "15护甲",
+    "from": [],
+    "into": [
+      773082,
+      773191,
+      773052,
+      773143,
+      773047,
+      773075,
+      773105,
+      773106
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771039,
+    "name": "猎人的宽刃刀",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 300,
+    "baseGold": 300,
+    "sellGold": 120,
+    "tags": [
+      "攻击力",
+      "攻击特效"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [
+      771080,
+      773106
+    ],
+    "plaintext": "",
+    "description": "被动：普通攻击对野怪造成附带的10魔法伤害。\n屠夫：对野怪造成的伤害提高10%。"
+  },
+  {
+    "id": 773037,
+    "name": "御魔之器",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 300,
+    "baseGold": 120,
+    "sellGold": 210,
+    "tags": [
+      "法力回复",
+      "光环"
+    ],
+    "stats": "",
+    "from": [
+      771004
+    ],
+    "into": [
+      773063,
+      773092
+    ],
+    "plaintext": "",
+    "description": "光环 - 法力扭曲：为附近的友方英雄提供5法力回复/5秒。"
+  },
+  {
     "id": 1042,
     "name": "短剑",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 250,
     "baseGold": 250,
     "sellGold": 175,
@@ -5093,6 +12523,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2022,
     "name": "荧尘",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 250,
     "baseGold": 250,
     "sellGold": 175,
@@ -5120,6 +12554,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1004,
     "name": "仙女护符",
     "tier": "基础",
+    "modes": [
+      "classic"
+    ],
     "gold": 200,
     "baseGold": 200,
     "sellGold": 140,
@@ -5136,9 +12573,67 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 771004,
+    "name": "仙女护符",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 180,
+    "baseGold": 180,
+    "sellGold": 126,
+    "tags": [
+      "法力回复"
+    ],
+    "stats": "3法力回复/5秒",
+    "from": [],
+    "into": [
+      773070,
+      773504,
+      773037,
+      771080,
+      773028,
+      773096,
+      773165
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 771006,
+    "name": "治疗宝珠",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
+    "gold": 180,
+    "baseGold": 180,
+    "sellGold": 126,
+    "tags": [
+      "生命回复"
+    ],
+    "stats": "5生命回复/5秒",
+    "from": [],
+    "into": [
+      771080,
+      773052,
+      773064,
+      773077,
+      773083,
+      773096,
+      773512
+    ],
+    "plaintext": "",
+    "description": ""
+  },
+  {
     "id": 2001,
     "name": "回城",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "arena"
+    ],
     "gold": 60,
     "baseGold": 60,
     "sellGold": 42,
@@ -5153,6 +12648,28 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2007,
     "name": "禁用回城",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram",
+      "arena"
+    ],
+    "gold": 60,
+    "baseGold": 60,
+    "sellGold": 42,
+    "tags": [],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 772001,
+    "name": "回城",
+    "tier": "基础",
+    "modes": [
+      "aram"
+    ],
     "gold": 60,
     "baseGold": 60,
     "sellGold": 42,
@@ -5167,6 +12684,11 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2010,
     "name": "永续意志夹心饼干",
     "tier": "基础",
+    "modes": [
+      "classic",
+      "aram",
+      "arena"
+    ],
     "gold": 50,
     "baseGold": 50,
     "sellGold": 5,
@@ -5181,6 +12703,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3111,
     "name": "水银之靴",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1250,
     "baseGold": 550,
     "sellGold": 875,
@@ -5204,6 +12729,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3173,
     "name": "带链碾碎者",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1250,
     "baseGold": 0,
     "sellGold": 875,
@@ -5225,6 +12753,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3047,
     "name": "铁板靴",
     "tier": "鞋类",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1200,
     "baseGold": 600,
     "sellGold": 840,
@@ -5247,6 +12779,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3174,
     "name": "装甲战靴",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1200,
     "baseGold": 0,
     "sellGold": 840,
@@ -5263,9 +12798,36 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "镀板\n使即将到来的攻击伤害降低10%。\n诺克萨斯的耐久 (0秒)\n在受到来自英雄的物理伤害后，获得一个持续5秒的0物理护盾。"
   },
   {
+    "id": 773111,
+    "name": "水银之靴",
+    "tier": "鞋类",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1200,
+    "baseGold": 475,
+    "sellGold": 840,
+    "tags": [
+      "魔抗",
+      "鞋类",
+      "韧性"
+    ],
+    "stats": "25魔法抗性",
+    "from": [
+      771001,
+      771033
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "强化移动：45移动速度\n韧性：受到晕眩、减速、嘲讽、恐惧、沉默、致盲和定身的持续时间减少35%。"
+  },
+  {
     "id": 3006,
     "name": "狂战士胫甲",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1100,
     "baseGold": 300,
     "sellGold": 770,
@@ -5289,6 +12851,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3008,
     "name": "暴食胫甲",
     "tier": "鞋类",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 1100,
     "baseGold": 800,
     "sellGold": 770,
@@ -5311,6 +12877,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3020,
     "name": "法师之靴",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1100,
     "baseGold": 800,
     "sellGold": 770,
@@ -5332,6 +12901,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3168,
     "name": "不朽之路",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1100,
     "baseGold": 0,
     "sellGold": 770,
@@ -5352,6 +12924,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3175,
     "name": "灵能使之靴",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1100,
     "baseGold": 0,
     "sellGold": 770,
@@ -5368,9 +12943,34 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 773020,
+    "name": "法师之靴",
+    "tier": "鞋类",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1100,
+    "baseGold": 775,
+    "sellGold": 770,
+    "tags": [
+      "鞋类",
+      "法术穿透"
+    ],
+    "stats": "15法术穿透",
+    "from": [
+      771001
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "强化移动：45移动速度"
+  },
+  {
     "id": 3009,
     "name": "轻灵之靴",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1000,
     "baseGold": 700,
     "sellGold": 700,
@@ -5391,6 +12991,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3117,
     "name": "疾行之靴",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1000,
     "baseGold": 700,
     "sellGold": 700,
@@ -5409,6 +13012,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3170,
     "name": "迅速进军",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 1000,
     "baseGold": 0,
     "sellGold": 700,
@@ -5424,9 +13030,99 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "迅捷步\n将减速效果的效能降低25%。\n诺克萨斯的狂热\n获得相当于你5%移动速度的适应之力。"
   },
   {
+    "id": 773009,
+    "name": "轻灵之靴",
+    "tier": "鞋类",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1000,
+    "baseGold": 675,
+    "sellGold": 700,
+    "tags": [
+      "鞋类"
+    ],
+    "stats": "",
+    "from": [
+      771001
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "强化移动：60移动速度\n减速抗性：受到的减速效果降低25%。"
+  },
+  {
+    "id": 773047,
+    "name": "忍者足具",
+    "tier": "鞋类",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1000,
+    "baseGold": 375,
+    "sellGold": 700,
+    "tags": [
+      "护甲",
+      "鞋类"
+    ],
+    "stats": "25护甲",
+    "from": [
+      771001,
+      771029
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "忍者步法：格挡来自普通攻击的10%伤害。\n强化移动：45移动速度"
+  },
+  {
+    "id": 773117,
+    "name": "疾行之靴",
+    "tier": "鞋类",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1000,
+    "baseGold": 675,
+    "sellGold": 700,
+    "tags": [
+      "鞋类"
+    ],
+    "stats": "",
+    "from": [
+      771001
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "强化移动：45移动速度脱离战斗5秒后，该加成提升至105移动速度。"
+  },
+  {
+    "id": 773158,
+    "name": "明朗之靴",
+    "tier": "鞋类",
+    "modes": [
+      "aram"
+    ],
+    "gold": 1000,
+    "baseGold": 675,
+    "sellGold": 700,
+    "tags": [
+      "鞋类",
+      "冷却缩减"
+    ],
+    "stats": "",
+    "from": [
+      771001
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "轻盈步伐：15%冷却缩减\n强化移动：45移动速度\n“这个物品是为了庆祝在2010年12月10日艾欧尼亚和诺克萨斯的重赛中，艾欧尼亚取得胜利。”"
+  },
+  {
     "id": 3010,
     "name": "共生鞋鱼",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 900,
     "baseGold": 600,
     "sellGold": 630,
@@ -5447,6 +13143,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3013,
     "name": "灵犀众魂",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 900,
     "baseGold": 0,
     "sellGold": 630,
@@ -5467,6 +13166,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3158,
     "name": "明朗之靴",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 900,
     "baseGold": 350,
     "sellGold": 630,
@@ -5489,6 +13191,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3171,
     "name": "猩红明朗",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 900,
     "baseGold": 0,
     "sellGold": 630,
@@ -5508,6 +13213,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3176,
     "name": "永远前进",
     "tier": "鞋类",
+    "modes": [
+      "classic"
+    ],
     "gold": 900,
     "baseGold": 0,
     "sellGold": 630,
@@ -5523,9 +13231,223 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "无所不在\n获得一个新的主动效果：传送。\n虚空生物\n获得强化回城\n诺克萨斯的同步\n获得45移动速度和脱离战斗时8%总移动速度。"
   },
   {
+    "id": 773006,
+    "name": "狂战士胫甲",
+    "tier": "鞋类",
+    "modes": [
+      "aram"
+    ],
+    "gold": 900,
+    "baseGold": 175,
+    "sellGold": 630,
+    "tags": [
+      "攻速",
+      "鞋类"
+    ],
+    "stats": "20%攻击速度",
+    "from": [
+      771001,
+      771042
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "强化移动：45移动速度"
+  },
+  {
+    "id": 223005,
+    "name": "鬼蟹",
+    "tier": "鞋类",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 350,
+    "tags": [
+      "鞋类"
+    ],
+    "stats": "70移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "墙体行走 (0秒)\n获得持续6秒的穿越墙体能力。在墙体内时，获得300移动速度。施放一个技能或进行攻击将结束这个效果."
+  },
+  {
+    "id": 223006,
+    "name": "狂战士胫甲",
+    "tier": "鞋类",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 350,
+    "tags": [
+      "攻速",
+      "鞋类"
+    ],
+    "stats": "35%攻击速度 · 55移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 223008,
+    "name": "暴食胫甲",
+    "tier": "鞋类",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 350,
+    "tags": [
+      "吸血",
+      "法术吸血",
+      "鞋类"
+    ],
+    "stats": "45移动速度 · 4%全能吸血",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "杀戮\n参与击杀英雄后获得0.6%全能吸血，可叠加至多10次。"
+  },
+  {
+    "id": 223009,
+    "name": "轻灵之靴",
+    "tier": "鞋类",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 350,
+    "tags": [
+      "鞋类"
+    ],
+    "stats": "70移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "所受的移动减速效果的强度降低40%。"
+  },
+  {
+    "id": 223020,
+    "name": "法师之靴",
+    "tier": "鞋类",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 350,
+    "tags": [
+      "鞋类",
+      "法术穿透"
+    ],
+    "stats": "20法术穿透 · 55移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 223047,
+    "name": "铁板靴",
+    "tier": "鞋类",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 350,
+    "tags": [
+      "护甲",
+      "鞋类"
+    ],
+    "stats": "25护甲 · 30移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "使即将到来的攻击伤害降低14%。"
+  },
+  {
+    "id": 223111,
+    "name": "水银之靴",
+    "tier": "鞋类",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 350,
+    "tags": [
+      "鞋类",
+      "魔抗",
+      "韧性"
+    ],
+    "stats": "30魔法抗性 · 30移动速度 · 30%韧性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": ""
+  },
+  {
+    "id": 223158,
+    "name": "明朗之靴",
+    "tier": "鞋类",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 350,
+    "tags": [
+      "鞋类",
+      "冷却缩减"
+    ],
+    "stats": "40技能急速 · 45移动速度",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "获得10召唤师技能急速。"
+  },
+  {
+    "id": 771001,
+    "name": "速度之靴",
+    "tier": "鞋类",
+    "modes": [
+      "aram"
+    ],
+    "gold": 325,
+    "baseGold": 325,
+    "sellGold": 228,
+    "tags": [
+      "鞋类"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [
+      773020,
+      773117,
+      773111,
+      773006,
+      773009,
+      773047,
+      773158
+    ],
+    "plaintext": "",
+    "description": "限持1件。\n强化移动：25移动速度"
+  },
+  {
     "id": 1001,
     "name": "鞋子",
     "tier": "鞋类",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 300,
     "baseGold": 300,
     "sellGold": 210,
@@ -5549,9 +13471,38 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": ""
   },
   {
+    "id": 1111,
+    "name": "嘉文一世之靴",
+    "tier": "鞋类",
+    "modes": [
+      "aram"
+    ],
+    "gold": 300,
+    "baseGold": 300,
+    "sellGold": 210,
+    "tags": [
+      "护甲",
+      "攻速",
+      "鞋类",
+      "韧性",
+      "法术穿透",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "25%攻击速度 · 100移动速度 · 10技能急速 · 12法术穿透 · 25护甲 · 20魔法抗性 · 30%韧性",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "嘉文一世\n为你提供了所有靴子的属性和被动。\n所需强化符文：任务：王中王，靴中靴"
+  },
+  {
     "id": 2422,
     "name": "有点神奇之鞋",
     "tier": "鞋类",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 300,
     "baseGold": 300,
     "sellGold": 90,
@@ -5574,9 +13525,67 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "提供额外的10移动速度。通过【有点神奇之鞋】合成的鞋类装备都会保持这个移动速度加成。"
   },
   {
+    "id": 773154,
+    "name": "瑞格之灯",
+    "tier": "打野",
+    "modes": [
+      "aram"
+    ],
+    "gold": 2000,
+    "baseGold": 400,
+    "sellGold": 1400,
+    "tags": [
+      "护甲",
+      "攻击力",
+      "吸血",
+      "视野",
+      "主动",
+      "攻击特效",
+      "打野"
+    ],
+    "stats": "30%攻击速度 · 25护甲 · 15%生命偷取",
+    "from": [
+      773106,
+      771043
+    ],
+    "into": [],
+    "plaintext": "",
+    "description": "被动：普通攻击有25%几率在命中时对小兵和野怪造成500额外魔法伤害。\n击杀大型野怪或参与击杀英雄总计达到30次时转变为烈焰之炬。主动180秒\n放置一个隐形侦查守卫显示周围区域，持续180秒。"
+  },
+  {
+    "id": 773106,
+    "name": "麦瑞德之爪",
+    "tier": "打野",
+    "modes": [
+      "aram"
+    ],
+    "gold": 700,
+    "baseGold": 100,
+    "sellGold": 490,
+    "tags": [
+      "护甲",
+      "攻击特效",
+      "打野"
+    ],
+    "stats": "25护甲",
+    "from": [
+      771039,
+      771029
+    ],
+    "into": [
+      773154,
+      773109
+    ],
+    "plaintext": "",
+    "description": "被动：普通攻击有25%几率在命中时对小兵和野怪造成300额外魔法伤害。"
+  },
+  {
     "id": 1101,
     "name": "焰爪猫幼崽",
     "tier": "打野",
+    "modes": [
+      "classic"
+    ],
     "gold": 450,
     "baseGold": 450,
     "sellGold": 0,
@@ -5593,6 +13602,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1102,
     "name": "风行狐幼体",
     "tier": "打野",
+    "modes": [
+      "classic"
+    ],
     "gold": 450,
     "baseGold": 450,
     "sellGold": 0,
@@ -5609,6 +13621,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1103,
     "name": "踏苔蜥幼苗",
     "tier": "打野",
+    "modes": [
+      "classic"
+    ],
     "gold": 450,
     "baseGold": 450,
     "sellGold": 0,
@@ -5622,57 +13637,33 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "灵兽同伴\n召唤一个踏苔蜥来协助你对抗野怪。\n这个灵兽同伴会随着你狩猎野怪而成长，从而强化你的惩戒。在完全成长时，它会完成你的打野任务并且在脱离战斗时和击杀野怪后提供一个护盾。"
   },
   {
-    "id": 1105,
-    "name": "踏苔蜥幼苗",
-    "tier": "打野",
-    "gold": 450,
-    "baseGold": 450,
-    "sellGold": 180,
-    "tags": [
-      "打野"
+    "id": 223039,
+    "name": "阿塔玛的清算",
+    "tier": "对线",
+    "modes": [
+      "arena"
     ],
-    "stats": "",
+    "gold": 2500,
+    "baseGold": 2500,
+    "sellGold": 1250,
+    "tags": [
+      "生命",
+      "暴击",
+      "对线"
+    ],
+    "stats": "700生命值 · 20%暴击几率",
     "from": [],
     "into": [],
     "plaintext": "",
-    "description": "灵兽同伴\n召唤一个踏苔蜥来协助你对抗野怪。\n这个灵兽同伴会随着你狩猎野怪而成长，从而强化你的惩戒。在完全成长时，它会完成你的打野任务并且在脱离战斗时和击杀野怪后提供一个护盾。"
-  },
-  {
-    "id": 1106,
-    "name": "风行狐幼体",
-    "tier": "打野",
-    "gold": 450,
-    "baseGold": 450,
-    "sellGold": 180,
-    "tags": [
-      "打野"
-    ],
-    "stats": "",
-    "from": [],
-    "into": [],
-    "plaintext": "",
-    "description": "灵兽同伴\n召唤一个风行狐来协助你对抗野怪。\n这个灵兽同伴会随着你狩猎野怪而成长，从而强化你的惩戒。在完全成长时，它会完成你的打野任务并且在进入草丛的同时提供移动速度，移动速度的数额会在击杀大型野怪后提升。"
-  },
-  {
-    "id": 1107,
-    "name": "焰爪猫幼崽",
-    "tier": "打野",
-    "gold": 450,
-    "baseGold": 450,
-    "sellGold": 180,
-    "tags": [
-      "打野"
-    ],
-    "stats": "",
-    "from": [],
-    "into": [],
-    "plaintext": "",
-    "description": "灵兽同伴\n召唤一个焰爪猫来协助你对抗野怪。\n这个灵兽同伴会随着你狩猎野怪而成长，从而强化你的惩戒。在完全成长时，它会完成你的打野任务并且周期性地为你的下一个攻击或技能进行注魔，以对敌人造成灼烧和减速效果。击杀大型野怪后会让这个效果立刻就绪。"
+    "description": "大手\n获得0-30%暴击几率，受益于你的额外生命值。"
   },
   {
     "id": 663039,
     "name": "阿塔玛的清算",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 2500,
     "baseGold": 2500,
     "sellGold": 1250,
@@ -5691,6 +13682,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2051,
     "name": "守护者号角",
     "tier": "对线",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 950,
     "baseGold": 950,
     "sellGold": 665,
@@ -5709,6 +13704,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3112,
     "name": "守护者法球",
     "tier": "对线",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 950,
     "baseGold": 950,
     "sellGold": 665,
@@ -5728,6 +13727,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3177,
     "name": "守护者之刃",
     "tier": "对线",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 950,
     "baseGold": 950,
     "sellGold": 665,
@@ -5747,6 +13750,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3184,
     "name": "守护者战锤",
     "tier": "对线",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 950,
     "baseGold": 950,
     "sellGold": 665,
@@ -5766,6 +13773,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1054,
     "name": "多兰之盾",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 450,
     "baseGold": 450,
     "sellGold": 180,
@@ -5784,6 +13794,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1055,
     "name": "多兰之刃",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 450,
     "baseGold": 450,
     "sellGold": 180,
@@ -5804,6 +13817,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1083,
     "name": "萃取",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 450,
     "baseGold": 450,
     "sellGold": 180,
@@ -5822,6 +13838,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1120,
     "name": "多兰之盔",
     "tier": "对线",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 450,
     "baseGold": 450,
     "sellGold": 180,
@@ -5841,6 +13861,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1056,
     "name": "多兰之戒",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 160,
@@ -5860,6 +13883,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1086,
     "name": "多兰之弓",
     "tier": "对线",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 160,
@@ -5879,6 +13906,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3865,
     "name": "云游图鉴",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 160,
@@ -5899,6 +13929,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3866,
     "name": "符文罗盘",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 160,
@@ -5919,6 +13952,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3867,
     "name": "异世珍藏",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 400,
     "sellGold": 160,
@@ -5945,6 +13981,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3869,
     "name": "星界据守",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 0,
     "sellGold": 160,
@@ -5968,6 +14007,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3870,
     "name": "圆梦使者",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 0,
     "sellGold": 160,
@@ -5991,6 +14033,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3871,
     "name": "扎兹沙克的溃口",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 0,
     "sellGold": 160,
@@ -6014,6 +14059,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3876,
     "name": "摩天雪橇",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 0,
     "sellGold": 160,
@@ -6037,6 +14085,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 3877,
     "name": "血鸣",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 400,
     "baseGold": 0,
     "sellGold": 160,
@@ -6060,6 +14111,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1036,
     "name": "长剑",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 350,
     "baseGold": 350,
     "sellGold": 245,
@@ -6071,6 +14125,7 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "from": [],
     "into": [
       1053,
+      4003,
       6701,
       2019,
       2021,
@@ -6078,7 +14133,6 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       6670,
       3133,
       2517,
-      323004,
       3142,
       3004,
       2523,
@@ -6100,6 +14154,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 1082,
     "name": "黑暗封印",
     "tier": "对线",
+    "modes": [
+      "classic"
+    ],
     "gold": 350,
     "baseGold": 350,
     "sellGold": 140,
@@ -6117,9 +14174,101 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "荣耀\n参与击杀后提供荣耀层数，至多至10层。阵亡时损失5层荣耀。\n每层荣耀提供4法术强度。"
   },
   {
+    "id": 220007,
+    "name": "棱彩装备",
+    "tier": "消耗品",
+    "modes": [
+      "arena"
+    ],
+    "gold": 4000,
+    "baseGold": 4000,
+    "sellGold": 4000,
+    "tags": [
+      "消耗品"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 消耗： 自动开启一次半随机的选择，以选取一件棱彩装备。"
+  },
+  {
+    "id": 6032,
+    "name": "属性加成",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 750,
+    "baseGold": 750,
+    "sellGold": 375,
+    "tags": [
+      "生命",
+      "魔抗",
+      "护甲",
+      "攻击力",
+      "暴击",
+      "攻速",
+      "法术强度",
+      "法力",
+      "消耗品",
+      "冷却缩减",
+      "法术吸血",
+      "移速",
+      "韧性",
+      "法术穿透",
+      "护甲穿透",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 消耗： 自动开启一次半随机的选择，用来获得一个永久属性加成。以及一顶帽子！"
+  },
+  {
+    "id": 220000,
+    "name": "属性加成",
+    "tier": "消耗品",
+    "modes": [
+      "arena"
+    ],
+    "gold": 750,
+    "baseGold": 750,
+    "sellGold": 375,
+    "tags": [
+      "生命",
+      "魔抗",
+      "护甲",
+      "攻击力",
+      "暴击",
+      "攻速",
+      "法术强度",
+      "法力",
+      "消耗品",
+      "冷却缩减",
+      "法术吸血",
+      "移速",
+      "韧性",
+      "法术穿透",
+      "护甲穿透",
+      "魔法抗性",
+      "技能急速"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "主动 - 消耗： 自动开启一次半随机的选择，用来获得一个永久属性加成。"
+  },
+  {
     "id": 2033,
     "name": "腐败药水",
     "tier": "消耗品",
+    "modes": [
+      "classic"
+    ],
     "gold": 500,
     "baseGold": 350,
     "sellGold": 200,
@@ -6142,6 +14291,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2138,
     "name": "钢铁合剂",
     "tier": "消耗品",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 500,
     "baseGold": 500,
     "sellGold": 200,
@@ -6161,6 +14314,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2139,
     "name": "巫术合剂",
     "tier": "消耗品",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 500,
     "baseGold": 500,
     "sellGold": 200,
@@ -6179,6 +14336,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2140,
     "name": "愤怒合剂",
     "tier": "消耗品",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 500,
     "baseGold": 500,
     "sellGold": 200,
@@ -6195,9 +14356,157 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "消耗\n获得30攻击力和\n· 12%物理吸血(对英雄)，持续3分钟。"
   },
   {
+    "id": 2142,
+    "name": "威能饮品",
+    "tier": "消耗品",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 500,
+    "tags": [
+      "法术强度",
+      "消耗品"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "饮品不会自我叠加，但你可以同时激活多个不同的饮品。主动 - 消耗：在战斗开始时自动激活。饮用以在下一个回合获得 30+ 10%额外法术强度或18+ 10%额外攻击力。\n原料是100%真樱桃。警告：可能会导致饮用者造成成吨的伤害。"
+  },
+  {
+    "id": 2143,
+    "name": "活力饮品",
+    "tier": "消耗品",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 500,
+    "tags": [
+      "生命",
+      "消耗品"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "饮品不会自我叠加，但你可以同时激活多个不同的饮品。主动 - 消耗：在战斗开始时自动激活。饮用以在下一个回合获得300+ 10%生命值。\n事实证明，我们专门配制的蔬菜调制饮品可以硬化您的皮肤，甚至能抵御最强烈的攻击！"
+  },
+  {
+    "id": 2144,
+    "name": "急速饮品",
+    "tier": "消耗品",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 500,
+    "tags": [
+      "消耗品",
+      "冷却缩减"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "饮品不会自我叠加，但你可以同时激活多个不同的饮品。主动 - 消耗：在战斗开始时自动激活。饮用以在下一个回合获得20+ 15%技能急速 。\n适合那些需要快速行动的人。用闪电制成。真正的闪电！"
+  },
+  {
+    "id": 222141,
+    "name": "帽子饮品",
+    "tier": "消耗品",
+    "modes": [
+      "arena"
+    ],
+    "gold": 500,
+    "baseGold": 500,
+    "sellGold": 500,
+    "tags": [
+      "消耗品"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "帮助你出人头地。主动 - 消耗：这个饮品什么也不做。"
+  },
+  {
+    "id": 772042,
+    "name": "先知药剂",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 400,
+    "baseGold": 400,
+    "sellGold": 160,
+    "tags": [
+      "消耗品",
+      "视野",
+      "潜行"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击使用：你的英雄将拥有侦测身边隐形单位的能力，最多持续4分钟。用这种方式侦测到敌方守卫的话，会在该敌方守卫被摧毁时获得一部分金币奖励。"
+  },
+  {
+    "id": 772037,
+    "name": "坚韧合剂",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 350,
+    "baseGold": 350,
+    "sellGold": 140,
+    "tags": [
+      "生命",
+      "攻击力",
+      "消耗品"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击饮用：提供0生命值和15攻击力，持续180秒。"
+  },
+  {
+    "id": 772041,
+    "name": "水晶瓶",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 345,
+    "baseGold": 345,
+    "sellGold": 138,
+    "tags": [
+      "生命回复",
+      "法力回复",
+      "消耗品",
+      "对线",
+      "打野"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "可补充：持有3层充能，并在访问商店时补满。\n主动\n消耗一层充能，以在12秒里持续回复共120生命值和60法力值。"
+  },
+  {
     "id": 2141,
     "name": "帽子饮品",
     "tier": "消耗品",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 300,
     "baseGold": 300,
     "sellGold": 300,
@@ -6212,9 +14521,55 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "description": "帮助你出人头地。主动 - 消耗：这个饮品什么也不做。"
   },
   {
+    "id": 772038,
+    "name": "灵巧合剂",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 250,
+    "baseGold": 250,
+    "sellGold": 100,
+    "tags": [
+      "暴击",
+      "攻速",
+      "消耗品"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击饮用：提供0攻击速度和15%暴击率，持续180秒。"
+  },
+  {
+    "id": 772039,
+    "name": "智慧合剂",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 250,
+    "baseGold": 250,
+    "sellGold": 100,
+    "tags": [
+      "法术强度",
+      "消耗品",
+      "冷却缩减"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击饮用：提供0法术强度和10%冷却缩减，持续180秒。"
+  },
+  {
     "id": 2031,
     "name": "复用型药水",
     "tier": "消耗品",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 150,
     "baseGold": 150,
     "sellGold": 60,
@@ -6237,6 +14592,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2055,
     "name": "控制守卫",
     "tier": "消耗品",
+    "modes": [
+      "classic"
+    ],
     "gold": 75,
     "baseGold": 75,
     "sellGold": 30,
@@ -6256,6 +14614,9 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2003,
     "name": "生命药水",
     "tier": "消耗品",
+    "modes": [
+      "classic"
+    ],
     "gold": 50,
     "baseGold": 50,
     "sellGold": 20,
@@ -6275,6 +14636,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2151,
     "name": "贪财合剂",
     "tier": "消耗品",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 50,
     "baseGold": 50,
     "sellGold": 20,
@@ -6293,6 +14658,10 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "id": 2152,
     "name": "原力合剂",
     "tier": "消耗品",
+    "modes": [
+      "classic",
+      "aram"
+    ],
     "gold": 50,
     "baseGold": 50,
     "sellGold": 20,
@@ -6305,5 +14674,131 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
     "into": [],
     "plaintext": "",
     "description": "消耗\n提供25适应之力，持续60秒。"
+  },
+  {
+    "id": 772004,
+    "name": "法力药水",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 35,
+    "baseGold": 35,
+    "sellGold": 14,
+    "tags": [
+      "消耗品"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击饮用：在15秒里持续回复共100法力值。"
+  },
+  {
+    "id": 772009,
+    "name": "活力夹心饼干",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 35,
+    "baseGold": 35,
+    "sellGold": 2,
+    "tags": [
+      "消耗品"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击饮用：在10秒里持续回复共80生命值和50法力值。"
+  },
+  {
+    "id": 773517,
+    "name": "蛋酒",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 35,
+    "baseGold": 35,
+    "sellGold": 14,
+    "tags": [
+      "生命回复",
+      "消耗品",
+      "对线",
+      "打野"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击饮用：在15秒里持续回复共150生命值。\n限持5瓶。"
+  },
+  {
+    "id": 773518,
+    "name": "茶袋",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 35,
+    "baseGold": 35,
+    "sellGold": 14,
+    "tags": [
+      "生命回复",
+      "消耗品",
+      "对线",
+      "打野"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击饮用：在15秒里持续回复共150生命值。\n限持5瓶。"
+  },
+  {
+    "id": 773519,
+    "name": "玉米糖",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 35,
+    "baseGold": 35,
+    "sellGold": 14,
+    "tags": [
+      "生命回复",
+      "消耗品",
+      "对线",
+      "打野"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击饮用：在15秒里持续回复共150生命值。\n限持5瓶。"
+  },
+  {
+    "id": 773521,
+    "name": "生命药水",
+    "tier": "消耗品",
+    "modes": [
+      "aram"
+    ],
+    "gold": 35,
+    "baseGold": 35,
+    "sellGold": 4,
+    "tags": [
+      "生命回复",
+      "消耗品",
+      "对线",
+      "打野"
+    ],
+    "stats": "",
+    "from": [],
+    "into": [],
+    "plaintext": "",
+    "description": "点击饮用：在15秒里持续回复共150生命值。"
   }
 ];

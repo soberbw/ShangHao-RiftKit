@@ -1,3 +1,5 @@
+import { INLINE_AUGMENT_ICONS } from "@/data/augmentIconInline";
+
 type Bounds = { width:number; height:number; draft:boolean };
 type Anchor = { centerX:number; centerY:number };
 type Spec = {x:number; y:number; w:number; h:number; first:string; color:string};
@@ -531,6 +533,7 @@ type HudIconWaiter = () => void;
 interface HudIconEntry {
   img: HTMLImageElement;
   ok: boolean;
+  failed: boolean;
   waiters: Set<HudIconWaiter>;
 }
 const hudIconCache = new Map<string, HudIconEntry>();
@@ -544,6 +547,7 @@ function drawHudIcon(
   size: number,
   radius: number,
   onReady?: () => void,
+  fallbackText?: string,
 ): boolean {
   ctx.save();
   ctx.beginPath();
@@ -554,25 +558,54 @@ function drawHudIcon(
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.restore();
-  if (!url) return false;
-  let entry = hudIconCache.get(url);
+  const drawFallback = () => {
+    const ch = Array.from((fallbackText ?? "").trim())[0];
+    if (!ch) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(240, 230, 210, 0.92)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `700 ${Math.max(10, Math.round(size * 0.5))}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
+    ctx.fillText(ch, x + size / 2, y + size * 0.54);
+    ctx.restore();
+  };
+  // 海克斯图标优先用内联 data URL：隐藏 WebView 里异步加载 /lol-assets 偶发失败时
+  // 画布就只剩占位空框；内联后不依赖资源服务，且加载完成仍会触发重绘。
+  const resolved = url ? (INLINE_AUGMENT_ICONS[url] ?? url) : null;
+  if (!resolved) {
+    drawFallback();
+    return false;
+  }
+  let entry = hudIconCache.get(resolved);
+  if (entry?.failed) {
+    // 上一次加载失败：允许重新加载一次，不把失败状态死死缓存住
+    hudIconCache.delete(resolved);
+    entry = undefined;
+  }
   if (!entry) {
     const img = new Image();
-    const created: HudIconEntry = { img, ok: false, waiters: new Set() };
+    const created: HudIconEntry = { img, ok: false, failed: false, waiters: new Set() };
     entry = created;
-    hudIconCache.set(url, created);
+    hudIconCache.set(resolved, created);
     img.onload = () => {
       created.ok = true;
       for (const fn of created.waiters) fn();
       created.waiters.clear();
     };
     img.onerror = () => {
+      created.failed = true;
+      const waiters = [...created.waiters];
       created.waiters.clear();
+      for (const fn of waiters) fn();
     };
-    img.src = url;
+    img.src = resolved;
   }
   if (!entry.ok || entry.img.naturalWidth <= 0) {
-    if (onReady) entry.waiters.add(onReady);
+    if (entry.failed) {
+      drawFallback();
+    } else if (onReady) {
+      entry.waiters.add(onReady);
+    }
     return false;
   }
   ctx.save();
@@ -630,7 +663,7 @@ function fitWrappedBlock(
 
 /**
  * 选人皮肤展示区的英雄简要说明浮层（参考对局助手在皮肤名两侧的提示布局，并做了更易读的底板）：
- * 左侧「玩法 / 层级 · 胜率 / 完整一句话」，右侧「高选取率海克斯（或主推符文）」逐项带图标。
+ * 左侧「T 级 · 胜率 + 英雄通用对局建议」，右侧「高选取率海克斯（或主推符文）」逐项带图标。
  * 固定居中于皮肤名上方区域。
  */
 export function skinInfoBox(bounds: { width: number; height: number }) {
@@ -647,16 +680,16 @@ export function skinInfoBox(bounds: { width: number; height: number }) {
 
 export function champSkinInfoLabel(spec: {
   x: number; y: number; w: number; h: number;
-  title: string;
   tier: string;
   winRate?: number;
   picksLabel: string;
   picks: Array<{ name: string; iconUrl?: string | null }>;
-  summary?: string;
+  /** 这个英雄的通用对局建议（不绑定出装） */
+  advice?: string;
   /** 图标异步加载完成后回调，触发调用方重绘 */
   onIconReady?: () => void;
 }) {
-  const { x, y, w, h, title, tier, winRate, picksLabel, picks, summary, onIconReady } = spec;
+  const { x, y, w, h, tier, winRate, picksLabel, picks, advice, onIconReady } = spec;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -696,30 +729,32 @@ export function champSkinInfoLabel(spec: {
   ctx.lineTo(mid, h - pad);
   ctx.stroke();
 
-  // 左列（右对齐）：玩法 + 层级/胜率 + 完整简介（自动换行/缩字号，不截断）
-  const headSize = Math.max(13, Math.round(h * 0.16));
-  const subSize = Math.max(10, Math.round(h * 0.11));
-  const tinySize = Math.max(10, Math.round(h * 0.088));
+  // 左列（右对齐）：T 级 · 胜率（简洁概括）+ 对局建议（不绑定出装、不讲「玩法/层级/核心装」）
+  const headSize = Math.max(14, Math.round(h * 0.17));
+  const labelSize = Math.max(9, Math.round(h * 0.085));
+  const adviceSize = Math.max(12, Math.round(h * 0.09));
   const leftX = leftRight;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
-  ctx.font = font(headSize, 700);
-  ctx.fillStyle = ink("ink");
-  ctx.fillText(fitText(ctx, `玩法：${title}`, leftW), leftX, Math.round(h * 0.24));
-  ctx.font = font(subSize, 600);
-  const tierColor = tier === "T1" ? ink("gold") : tier === "T2" ? ink("aqua") : ink("sub");
+  ctx.font = font(headSize, 800);
+  const tierColor = tier === "T1" ? ink("gold") : tier === "T2" ? ink("aqua") : ink("ink");
   const rateText =
     typeof winRate === "number" && Number.isFinite(winRate)
-      ? `层级：${tier}  胜率 ${winRate.toFixed(2)}%`
-      : `层级：${tier}`;
+      ? `${tier} · 胜率 ${winRate.toFixed(2)}%`
+      : tier;
   ctx.fillStyle = tierColor;
-  ctx.fillText(fitText(ctx, rateText, leftW), leftX, Math.round(h * 0.46));
-  if (summary) {
-    const fitted = fitWrappedBlock(ctx, summary, leftW, 1, (size) => font(size, 500), tinySize, 9);
+  ctx.fillText(fitText(ctx, rateText, leftW), leftX, Math.round(h * 0.23));
+  if (advice) {
+    ctx.font = font(labelSize, 600);
+    ctx.fillStyle = ink("aqua");
+    ctx.fillText("对局建议", leftX, Math.round(h * 0.45));
+    // 预留一个字的余量，给行尾标点「悬挂」用，避免文字顶到左边框
+    const adviceMaxW = Math.max(60, leftW - Math.ceil(adviceSize * 1.1) - 2);
+    const fitted = fitWrappedBlock(ctx, advice, adviceMaxW, 3, (size) => font(size, 500), adviceSize, 10);
     ctx.font = font(fitted.size, 500);
-    ctx.fillStyle = ink("sub");
-    const lineH = Math.round(fitted.size * 1.26);
-    const blockCenter = Math.round(h * 0.77);
+    ctx.fillStyle = ink("ink");
+    const lineH = Math.round(fitted.size * 1.28);
+    const blockCenter = Math.round(h * 0.74);
     const startY = blockCenter - ((fitted.lines.length - 1) * lineH) / 2;
     fitted.lines.forEach((line, i) => ctx.fillText(line, leftX, Math.round(startY + i * lineH)));
   }
@@ -749,6 +784,7 @@ export function champSkinInfoLabel(spec: {
         iconSize,
         Math.max(4, Math.round(iconSize * 0.24)),
         onIconReady,
+        item.name,
       );
       ctx.font = font(pickSize, 600);
       ctx.fillStyle = ink("ink");
