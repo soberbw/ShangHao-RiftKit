@@ -1104,6 +1104,13 @@ impl LcuService {
     /// 近期战绩缓存有效期：同一批玩家数分钟内反复进选人不必重复拉详情。
     const MATCH_CACHE_TTL: Duration = Duration::from_secs(180);
 
+    /// 过期缓存兜底：刷新失败时退回旧数据，避免大厅/选人里的胜率突然变空。
+    async fn cached_recent_matches_stale(&self, puuid: &str, limit: usize) -> Option<Vec<Value>> {
+        let cache_key = format!("{puuid}#{limit}");
+        let cache = self.match_ttl_cache.lock().await;
+        cache.get(&cache_key).map(|(_, items)| items.clone())
+    }
+
     async fn cached_recent_matches(&self, puuid: &str, limit: usize) -> Option<Vec<Value>> {
         let cache_key = format!("{puuid}#{limit}");
         let cache = self.match_ttl_cache.lock().await;
@@ -1365,8 +1372,28 @@ impl LcuService {
         })
     }
 
+    /// 从 ranked-stats 响应里同时取出单双 / 灵活两套段位。
+    /// `primary` 保持主段位口径：单双优先，其次灵活；两者都没有时为 None（调用方补「未定级」）。
+    fn rank_info_from_stats(ranked: &Value) -> (Option<String>, Option<String>, Option<String>) {
+        let solo = Self::parse_queue_tier(ranked, "RANKED_SOLO_5x5");
+        let flex = Self::parse_queue_tier(ranked, "RANKED_FLEX_SR");
+        let primary = solo.clone().or_else(|| flex.clone());
+        (primary, solo, flex)
+    }
+
     /// 拉取一名玩家的单双 / 灵活两套段位。
-    /// `primary` 保持原展示口径：单双优先，其次灵活；两者都没有时为 None（调用方补「未定级」）。
+    async fn fetch_rank_info_from_stats(
+        &self,
+        cred: &LcuLockfile,
+        path: &str,
+    ) -> Result<(Option<String>, Option<String>, Option<String>), String> {
+        let ranked = self
+            .lcu_request(cred, reqwest::Method::GET, path, None)
+            .await
+            .map_err(|e| e.to_string())?;
+        Ok(Self::rank_info_from_stats(&ranked))
+    }
+
     async fn fetch_rank_info_by_puuid(
         &self,
         cred: &LcuLockfile,
@@ -1376,14 +1403,25 @@ impl LcuService {
             return Ok((None, None, None));
         }
         let path = format!("/lol-ranked/v1/ranked-stats/{puuid}");
-        let ranked = self
-            .lcu_request(cred, reqwest::Method::GET, &path, None)
+        self.fetch_rank_info_from_stats(cred, &path).await
+    }
+
+    /// 本人的段位优先走 `/lol-ranked/v1/current-ranked-stats`：和客户端个人资料同源，
+    /// 避免 `/ranked-stats/{puuid}` 偶发返回旧分段数据时把自己显示成别的段位。
+    async fn fetch_self_rank_info(
+        &self,
+        cred: &LcuLockfile,
+        puuid: &str,
+    ) -> Result<(Option<String>, Option<String>, Option<String>), String> {
+        match self
+            .fetch_rank_info_from_stats(cred, "/lol-ranked/v1/current-ranked-stats")
             .await
-            .map_err(|e| e.to_string())?;
-        let solo = Self::parse_queue_tier(&ranked, "RANKED_SOLO_5x5");
-        let flex = Self::parse_queue_tier(&ranked, "RANKED_FLEX_SR");
-        let primary = solo.clone().or_else(|| flex.clone());
-        Ok((primary, solo, flex))
+        {
+            Ok((primary, solo, flex)) if primary.is_some() || solo.is_some() || flex.is_some() => {
+                Ok((primary, solo, flex))
+            }
+            _ => self.fetch_rank_info_by_puuid(cred, puuid).await,
+        }
     }
 
     /// 构建单个席位快照。`rank_lookup` 为 false 时绝不请求 `/lol-ranked/v1/ranked-stats`。
@@ -1479,7 +1517,12 @@ impl LcuService {
             } else if !rank_lookup {
                 ("未查询".to_string(), None, None)
             } else {
-                match self.fetch_rank_info_by_puuid(cred, &puuid).await {
+                let fetched = if is_self {
+                    self.fetch_self_rank_info(cred, &puuid).await
+                } else {
+                    self.fetch_rank_info_by_puuid(cred, &puuid).await
+                };
+                match fetched {
                     Ok((primary, solo, flex)) => {
                         (primary.unwrap_or_else(|| "未定级".into()), solo, flex)
                     }
@@ -1513,7 +1556,7 @@ impl LcuService {
         let ((rank_tier, rank_solo, rank_flex), (mut raw_games, need_enrich)) =
             tokio::join!(rank_task, history_task);
 
-        let build_slot = |games: &[Value]| -> Value {
+        let build_slot = |games: &[Value], detail_ready: bool| -> Value {
             let parsed_matches = Self::parse_lcu_match_list(
                 games,
                 &puuid,
@@ -1541,6 +1584,8 @@ impl LcuService {
                 "summonerSpells": [spell1, spell2],
                 "keystoneRune": 8112,
                 "matches": parsed_matches,
+                // 详情是否已经补拉完成：自动战报要等全队都变 true 再发，避免把没查完的半成品码出去
+                "detailReady": detail_ready,
                 "noDataReason": if hidden {
                     Some("排位选人保护：尊重匿名机制")
                 } else if !rank_lookup {
@@ -1551,7 +1596,7 @@ impl LcuService {
             })
         };
 
-        let mut slot = build_slot(&raw_games);
+        let mut slot = build_slot(&raw_games, !need_enrich || raw_games.is_empty());
         // 先推送只有本人统计的列表版：名字下方的场次 / 胜率 / KDA 不用等 10 人详情补拉。
         if let Some(notify) = emit.as_ref() {
             notify(slot.clone());
@@ -1560,7 +1605,7 @@ impl LcuService {
             self.enrich_match_details(cred, &mut raw_games).await;
             self.store_recent_matches_cache(&puuid, SCOUT_MATCH_SAMPLE, &raw_games)
                 .await;
-            slot = build_slot(&raw_games);
+            slot = build_slot(&raw_games, true);
             if let Some(notify) = emit.as_ref() {
                 notify(slot.clone());
             }
@@ -1654,7 +1699,7 @@ impl LcuService {
         }
     }
 
-    fn sort_scout_slots(out: &mut [Value]) {
+    pub(crate) fn sort_scout_slots(out: &mut [Value]) {
         out.sort_by(|a, b| {
             let ka = (
                 a.get("team")
@@ -1962,7 +2007,7 @@ impl LcuService {
     /// 大厅玩家卡片数据：当前匹配大厅里所有成员（本人 + 好友）的近期战绩。
     /// 返回 `{ queueId, members: [{ puuid, summonerId, displayName, isSelf, matches }] }`，
     /// 按当前队列筛选由前端做。不在大厅 / 不支持的大厅类型 / 拿不到召唤师时返回 None。
-    pub async fn fetch_lobby_card_scout(&self) -> Option<Value> {
+    pub async fn fetch_lobby_card_scout(self: &Arc<Self>) -> Option<Value> {
         let (cred_opt, _, _) = self.discover_credentials_with_diag(None).await;
         let (_dir, cred) = cred_opt?;
         let lobby = self
@@ -2070,27 +2115,55 @@ impl LcuService {
                 true,
             ));
         }
-        let mut members = Vec::with_capacity(rows.len());
-        for (puuid, summoner_id, display_name, is_self) in rows {
-            let raw_games = self
-                .fetch_recent_matches_by_puuid(&cred, &puuid, SCOUT_MATCH_SAMPLE)
-                .await
-                .unwrap_or_default();
-            let matches = Self::parse_lcu_match_list(
-                &raw_games,
-                &puuid,
-                &display_name,
-                "FLEX",
-                100,
-                SCOUT_MATCH_SAMPLE,
-            );
-            members.push(json!({
-                "puuid": puuid,
-                "summonerId": summoner_id,
-                "displayName": display_name,
-                "isSelf": is_self,
-                "matches": matches,
-            }));
+        // 5 名成员并发拉取：串行时一个人慢就拖住整排，缓存过期时更容易出现空窗
+        let row_count = rows.len();
+        let mut set = tokio::task::JoinSet::new();
+        for (idx, (puuid, summoner_id, display_name, is_self)) in rows.into_iter().enumerate() {
+            let svc = Arc::clone(self);
+            let cred_c = cred.clone();
+            set.spawn(async move {
+                let raw_games = match svc
+                    .fetch_recent_matches_by_puuid(&cred_c, &puuid, SCOUT_MATCH_SAMPLE)
+                    .await
+                {
+                    Ok(games) => games,
+                    // 刷新失败（含并发限流）时退回旧缓存，宁可数据老一点也不要整格突然变空
+                    Err(_) => svc
+                        .cached_recent_matches_stale(&puuid, SCOUT_MATCH_SAMPLE)
+                        .await
+                        .unwrap_or_default(),
+                };
+                let matches = LcuService::parse_lcu_match_list(
+                    &raw_games,
+                    &puuid,
+                    &display_name,
+                    "FLEX",
+                    100,
+                    SCOUT_MATCH_SAMPLE,
+                );
+                (
+                    idx,
+                    json!({
+                        "puuid": puuid,
+                        "summonerId": summoner_id,
+                        "displayName": display_name,
+                        "isSelf": is_self,
+                        "matches": matches,
+                    }),
+                )
+            });
+        }
+        let mut slots: Vec<Option<Value>> = (0..row_count).map(|_| None).collect();
+        while let Some(res) = set.join_next().await {
+            if let Ok((idx, member)) = res {
+                if idx < slots.len() {
+                    slots[idx] = Some(member);
+                }
+            }
+        }
+        let members: Vec<Value> = slots.into_iter().flatten().collect();
+        if members.is_empty() {
+            return None;
         }
         Some(json!({ "queueId": queue_id, "members": members }))
     }

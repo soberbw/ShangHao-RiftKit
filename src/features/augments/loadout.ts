@@ -1,10 +1,12 @@
 import type { ChampionMeta } from "@/types/domain";
-import { RUNES_DB } from "@/data/knowledgeBase";
+import { ITEMS_DB, RUNES_DB } from "@/data/knowledgeBase";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
 import {
+  buildPresets,
   ITEM_SET_TITLE,
   shopBlocks,
+  type BuildPreset,
 } from "./shop";
 
 const secondary: Record<string, string[]> = {
@@ -188,6 +190,48 @@ const CURATED_ALT_RUNES: Record<number, Omit<RuneSpec, "id">[]> = {
       subRunes: ["气定神闲", "传说：急速", "恩赐解脱"],
       secondaryTree: "启迪",
       shards: ["攻速", "适应之力", "固定生命"],
+    },
+    {
+      label: "巫术 · 奥术彗星（AP 消耗）",
+      styleTag: "AP 消耗",
+      primaryTree: "巫术",
+      keystone: "奥术彗星",
+      subRunes: ["法力流系带", "超然", "焦灼"],
+      secondaryTree: "启迪",
+      shards: ["技能急速", "适应之力", "固定生命"],
+    },
+  ],
+  96: [
+    {
+      label: "巫术 · 奥术彗星（AP 消耗）",
+      styleTag: "AP 消耗",
+      primaryTree: "巫术",
+      keystone: "奥术彗星",
+      subRunes: ["法力流系带", "超然", "焦灼"],
+      secondaryTree: "启迪",
+      shards: ["技能急速", "适应之力", "固定生命"],
+    },
+  ],
+  24: [
+    {
+      label: "主宰 · 电刑（AP 爆发）",
+      styleTag: "AP 爆发",
+      primaryTree: "主宰",
+      keystone: "电刑",
+      subRunes: ["猛然冲击", "可怖纪念品", "终极猎人"],
+      secondaryTree: "精密",
+      shards: ["适应之力", "适应之力", "固定生命"],
+    },
+  ],
+  57: [
+    {
+      label: "巫术 · 奥术彗星（AP 消耗）",
+      styleTag: "AP 消耗",
+      primaryTree: "巫术",
+      keystone: "奥术彗星",
+      subRunes: ["法力流系带", "超然", "焦灼"],
+      secondaryTree: "启迪",
+      shards: ["技能急速", "适应之力", "固定生命"],
     },
   ],
   157: [
@@ -450,27 +494,391 @@ export async function importRunes(
   }
 }
 
-const BUILD_RUNE_HINTS: Array<[RegExp, RegExp]> = [
-  [/\bAP\b|法爆|核爆|秒杀|法刺/i, /\bAP\b|电刑|彗星|黑暗收割|爆发|消耗/i],
-  [/\bAD\b|特效|走A|攻速/i, /\bAD\b|征服者|致命节奏|强攻|持续/i],
-  [/穿甲|Poke|消耗/i, /穿甲|彗星|电刑|先攻|消耗/i],
-  [/软辅|保排|护盾/i, /艾黎|守护者|保排|消耗/i],
-  [/半肉|坦|前排/i, /不灭|余震|征服者|坦度/i],
-];
+// ---------------------------------------------------------------------------
+// 符文 ↔ 出装流派 双向联动
+//
+// 以前两者基本各选各的：切出装只是用几个正则碰运气匹配符文，绝大多数「常规出装」根本匹配不到，
+// 切符文也完全不会动出装。这里按「伤害类型 + 打法风格」给符文页和流派打同一套标签，
+// 再做双向配对：切出装时若当前符文不属于这套流派就跟着换（电刑↔AP 爆发、征服者↔AD 特效/战士）；
+// 切符文时若当前出装不属于这套符文就跟着换；同流派内（比如只是换分路但出装风格一致）保持不动。
+// ---------------------------------------------------------------------------
 
-/** 切换出装流派时，若存在风格一致的符文页则联动选中，强化「选流派 = 定主思路」 */
-export function matchRunePlanForBuild(
-  build: { label: string; tag: string } | null | undefined,
-  runePlans: CompiledRunePlan[],
-): CompiledRunePlan | null {
-  if (!build || runePlans.length <= 1) return null;
-  const buildText = `${build.label} ${build.tag}`;
-  for (const [buildPattern, runePattern] of BUILD_RUNE_HINTS) {
-    if (!buildPattern.test(buildText)) continue;
-    const hit = runePlans.find((plan) => runePattern.test(`${plan.label} ${plan.styleTag ?? ""} ${plan.keystone}`));
-    if (hit) return hit;
+type LoadoutDamage = "AP" | "AD" | "TANK" | "SUPPORT" | "MIXED";
+
+interface LoadoutStyle {
+  damage: LoadoutDamage;
+  /** 穿甲 */
+  lethality: boolean;
+  /** 特效/攻速/暴击类普攻输出 */
+  attack: boolean;
+  /** 爆发（电刑/法刺/秒杀等） */
+  burst: boolean;
+  /** 远程消耗/Poke */
+  poke: boolean;
+  /** 坦克/半肉/前排 */
+  tank: boolean;
+  /** 辅助/保排 */
+  support: boolean;
+  /** 战士/持续作战 */
+  fighter: boolean;
+  /** 流派粗粒度签名：只取「伤害类型 + 明确的打法关键词」，用来判断是不是同一类流派 */
+  key: string;
+}
+
+const ITEM_TAG_MAP: Map<string, string[]> = new Map(
+  ITEMS_DB.map((item) => [item.name, item.tags ?? []]),
+);
+
+function itemCounts(items: string[] | undefined) {
+  const counts = { ap: 0, ad: 0, tank: 0, attack: 0, support: 0 };
+  for (const raw of items ?? []) {
+    const name = raw.replace(/\s*[xX×]\s*\d+$/, "");
+    const tags = ITEM_TAG_MAP.get(name) ?? [];
+    if (tags.some((t) => t.includes("法术强度"))) counts.ap += 1;
+    if (tags.some((t) => t.includes("攻击力"))) counts.ad += 1;
+    if (tags.some((t) => /生命|护甲|魔抗/.test(t))) counts.tank += 1;
+    if (tags.some((t) => /攻速|暴击|攻击特效/.test(t))) counts.attack += 1;
+    if (tags.some((t) => /治疗和护盾|护盾|光环/.test(t))) counts.support += 1;
   }
-  return null;
+  return counts;
+}
+
+function isGenericBuildTag(tag: string): boolean {
+  return /^(峡谷|大乱斗|海斗|常规|通用参考|本地精选)$/.test(tag.trim()) || /OP\.GG/i.test(tag);
+}
+
+function styleKeyOf(
+  damage: LoadoutDamage,
+  flags: { lethality: boolean; attackText: boolean; burst: boolean; poke: boolean; tank: boolean; support: boolean; fighter: boolean },
+): string {
+  return [
+    damage,
+    flags.lethality ? "L" : "",
+    flags.attackText ? "A" : "",
+    flags.burst ? "B" : "",
+    flags.poke ? "P" : "",
+    flags.tank ? "T" : "",
+    flags.support ? "S" : "",
+    flags.fighter ? "F" : "",
+  ].join("|");
+}
+
+function buildStyleOf(
+  build: { label: string; tag?: string; title?: string; summary?: string; isSea?: boolean; items?: string[] },
+  champ: ChampionMeta,
+): LoadoutStyle {
+  const label = build.label.replace(/^(?:峡谷|极地大乱斗|海斗)\s*·\s*/, "");
+  const tag = build.tag && !isGenericBuildTag(build.tag) ? build.tag : "";
+  const text = `${build.title ?? ""} ${label} ${tag}`.trim();
+  const support = /辅助|软辅|保排|护盾|治疗/.test(text);
+  const tank = /坦克|半肉|前排|坦度|重装|肉盾/.test(text);
+  const lethality = /穿甲/.test(text);
+  const poke = /Poke|消耗|远程/i.test(text);
+  const burst = /爆发|法刺|秒杀|核爆|法爆|刺客/.test(text);
+  const attackText = /特效|走A|攻速|暴击|持续输出/.test(text);
+  const fighter = /战士|半肉|重装|持续/.test(text);
+  const explicitAp = /\bAP\b|法爆|法刺|法核|法坦|法术/i.test(text);
+  const explicitAd = /\bAD\b|物理|射手|穿甲/i.test(text) || attackText;
+  const counts = itemCounts(build.items);
+
+  let damage: LoadoutDamage;
+  if (support) {
+    // 辅助位流派按装备判断实际伤害类型：软辅/法辅是 AP，硬辅是坦克，AD 辅助是 AD
+    if (counts.ap >= 2 && counts.ap >= counts.tank) damage = "AP";
+    else if (counts.tank >= 3) damage = "TANK";
+    else if (counts.ad >= 2) damage = "AD";
+    else damage = "SUPPORT";
+  } else if (explicitAp && !explicitAd) damage = "AP";
+  else if (explicitAd && !explicitAp) damage = "AD";
+  else if (tank) damage = "TANK";
+  else if (counts.support >= 2 && counts.ap <= 1 && counts.ad <= 1 && counts.tank < 3) damage = "SUPPORT";
+  else if (counts.ap >= 2 && counts.ad <= 1) damage = "AP";
+  else if (counts.ad >= 2 && counts.ap <= 1) damage = "AD";
+  else if (counts.tank >= 3 && counts.ap <= 1 && counts.ad <= 1) damage = "TANK";
+  else damage = champ.damageType === "AP" ? "AP" : champ.damageType === "AD" ? "AD" : "MIXED";
+
+  const tanky = tank || damage === "TANK" || counts.tank >= 3;
+  const supporty = support || damage === "SUPPORT";
+  return {
+    damage,
+    lethality,
+    attack: attackText || counts.attack >= 2,
+    burst,
+    poke,
+    tank: tanky,
+    support: supporty,
+    fighter,
+    // 签名只用「伤害类型 + 标题/标签里明确的打法词」：同一分路的多套出装不会被装备小差异拆成不同流派
+    key: styleKeyOf(damage, {
+      lethality,
+      attackText,
+      burst,
+      poke,
+      tank,
+      support,
+      fighter,
+    }),
+  };
+}
+
+function runeStyleOf(plan: CompiledRunePlan, champ: ChampionMeta): LoadoutStyle {
+  const text = `${plan.label} ${plan.styleTag ?? ""} ${plan.keystone}`;
+  const keystone = plan.keystone;
+  const lethality =
+    /穿甲/.test(text) || (/穿甲/.test(plan.styleTag ?? "") && /电刑/.test(keystone));
+  const support = /保排|软辅|辅助/.test(text);
+  const tank = /坦度|开团|续航|坦克|重装/.test(text);
+  const poke =
+    /Poke|消耗|远程/i.test(text) ||
+    /奥术彗星|冥火之触|风暴掠袭者的狂涌|先攻/.test(keystone);
+  const burst =
+    /爆发|法刺|核爆|法爆|秒杀/.test(text) || /电刑|黑暗收割|丛刃/.test(keystone);
+  const attackText =
+    /特效|走A|攻速|暴击/.test(text) || /致命节奏|强攻|迅捷步法/.test(keystone);
+  const fighter = /持续|对拼|换血|战士/.test(text) || keystone === "征服者";
+
+  let damage: LoadoutDamage;
+  if (lethality) damage = "AD";
+  else if (/\bAP\b|法爆|核爆|法刺|法术|AP 消耗|AP 爆发/i.test(text)) damage = "AP";
+  else if (/\bAD\b|物理|持续收割/i.test(text)) damage = "AD";
+  else if (support) damage = "SUPPORT";
+  else if (tank || /不灭之握|余震|冰川增幅/.test(keystone)) damage = "TANK";
+  else if (keystone === "守护者") damage = "SUPPORT";
+  else if (keystone === "召唤：艾黎") damage = champ.archetype === "support" ? "SUPPORT" : "AP";
+  else if (/电刑|黑暗收割|奥术彗星|冥火之触|风暴掠袭者的狂涌|先攻/.test(keystone)) {
+    damage = champ.damageType === "AD" ? "AD" : "AP";
+  } else {
+    // 征服者 / 致命节奏 / 强攻 / 丛刃 / 迅捷步法 等攻击系：按英雄主伤害走，混伤保留 MIXED 由出装决定
+    damage = champ.damageType === "AP" ? "AP" : champ.damageType === "AD" ? "AD" : "MIXED";
+  }
+
+  const flags = {
+    lethality,
+    attackText,
+    burst,
+    poke,
+    tank: tank || /不灭之握|余震|冰川增幅/.test(keystone),
+    support: support || damage === "SUPPORT",
+    fighter,
+  };
+  return {
+    damage,
+    lethality,
+    attack: attackText,
+    burst,
+    poke,
+    tank: flags.tank,
+    support: flags.support,
+    fighter,
+    key: styleKeyOf(damage, flags),
+  };
+}
+
+function styleScore(rune: LoadoutStyle, build: LoadoutStyle, supportChampion = false): number {
+  let score = 0;
+  // 伤害类型：同类最匹配，跨 AP/AD 直接判冲突；其余组合（AP↔坦克/辅助等）保持弱匹配
+  if (rune.damage === "MIXED") {
+    score += build.damage === "MIXED" ? 6 : build.attack ? 4 : 1;
+  } else if (rune.damage === build.damage) {
+    score += 6;
+  } else if (build.damage === "MIXED") {
+    score += 2;
+  } else if (
+    (rune.damage === "AP" && build.damage === "AD") ||
+    (rune.damage === "AD" && build.damage === "AP")
+  ) {
+    score -= 4;
+  } else if (rune.damage === "TANK" && build.damage === "AD" && build.tank) {
+    // 不灭/余震这类坦克符文配半肉战士装（上单常规出装）也算强匹配
+    score += 3;
+  } else {
+    score += 2;
+  }
+
+  if (rune.lethality && build.lethality) score += 5;
+  if (rune.burst && build.burst) score += 2;
+  // 黑暗收割 / 电刑这类爆发系 AD 符文更贴刺客穿甲流
+  if (rune.burst && rune.damage === "AD" && build.lethality) score += 2;
+  if (rune.poke && build.poke) score += 2;
+  if (rune.attack && build.attack) score += 2;
+  if (rune.tank && build.tank) score += 3;
+  if (rune.support && build.support) score += 5;
+  if (rune.fighter && build.fighter) score += 1;
+  // 同伤害类型的辅助位出装，只有辅助向符文或辅助英雄的符文才优先，避免把中单/上单的出装带偏
+  if (
+    build.support &&
+    !rune.support &&
+    !supportChampion &&
+    rune.damage === build.damage
+  ) {
+    score -= 3;
+  }
+  return score;
+}
+
+function championRoleWord(role: string | undefined, words: Record<string, string>): string {
+  if (!role) return "";
+  if (role === "MIDDLE") return words.MID;
+  if (role === "BOTTOM") return words.ADC;
+  if (role === "UTILITY") return words.SUPPORT;
+  return words[role] ?? "";
+}
+
+interface RuneBuildPairing {
+  /** 选了这套出装时配套的符文页 id；没有明显对应（如海斗 / 全不匹配）返回 null */
+  runeForBuild(buildId: string): string | null;
+  /** 选了这套符文时配套的出装流派 id；没有明显对应返回 null */
+  buildForRune(runeId: string): string | null;
+  /** 这套符文与这套出装是否属于同一流派（切过去后不需要再联动切换） */
+  fits(runeId: string, buildId: string): boolean;
+}
+
+/**
+ * 为某个英雄建立符文页 ↔ 出装流派 的双向配对。
+ * 只在同一模式（峡谷）的流派里配对；海斗流派不参与。
+ */
+export function pairRunesAndBuilds(
+  champ: ChampionMeta,
+  runePlans: CompiledRunePlan[],
+  builds: BuildPreset[],
+): RuneBuildPairing {
+  const canyonBuilds = builds.filter((b) => !b.isSea);
+  if (runePlans.length === 0 || canyonBuilds.length === 0) {
+    return { runeForBuild: () => null, buildForRune: () => null, fits: () => false };
+  }
+  const runeStyles = runePlans.map((plan) => runeStyleOf(plan, champ));
+  const buildStyles = canyonBuilds.map((build) => buildStyleOf(build, champ));
+  const roleWord: Record<string, string> = {
+    TOP: "上单",
+    JUNGLE: "打野",
+    MID: "中单",
+    ADC: "下路",
+    SUPPORT: "辅助",
+  };
+  const mainRoleWord = championRoleWord(champ.roles[0], roleWord);
+  const isMainRoleBuild = canyonBuilds.map((build) => {
+    if (!mainRoleWord) return false;
+    const title = `${build.title ?? ""} ${build.label}`;
+    return title.includes(mainRoleWord);
+  });
+  const supportChampion = champ.archetype === "support";
+  const scoreAt = (r: number, b: number) =>
+    styleScore(runeStyles[r], buildStyles[b], supportChampion);
+  const buildIndex = new Map(canyonBuilds.map((b, i) => [b.id, i]));
+  const runeIndex = new Map(runePlans.map((r, i) => [r.id, i]));
+
+  // 每套符文的最高分（及其对应出装签名 / 最佳出装）、每套出装的最高分
+  const runePeak = runePlans.map((_, r) => {
+    let best = 0;
+    let bestBuildIdx = -1;
+    for (let b = 0; b < canyonBuilds.length; b++) {
+      const s = scoreAt(r, b);
+      const betterTie =
+        s === best &&
+        s > 0 &&
+        bestBuildIdx >= 0 &&
+        isMainRoleBuild[b] &&
+        !isMainRoleBuild[bestBuildIdx];
+      if (s > best || betterTie) {
+        best = s;
+        bestBuildIdx = b;
+      }
+    }
+    return {
+      score: best,
+      buildIdx: bestBuildIdx,
+      key: bestBuildIdx >= 0 ? buildStyles[bestBuildIdx].key : "",
+    };
+  });
+  const buildPeak = canyonBuilds.map((_, b) => {
+    let best = 0;
+    let bestRuneIdx = -1;
+    for (let r = 0; r < runePlans.length; r++) {
+      const s = scoreAt(r, b);
+      if (s > best) {
+        best = s;
+        bestRuneIdx = r;
+      }
+    }
+    return { score: best, runeIdx: bestRuneIdx };
+  });
+
+  return {
+    runeForBuild(buildId) {
+      const b = buildIndex.get(buildId);
+      if (b === undefined) return null;
+      const peak = buildPeak[b];
+      return peak.runeIdx >= 0 ? runePlans[peak.runeIdx].id : null;
+    },
+    buildForRune(runeId) {
+      const r = runeIndex.get(runeId);
+      if (r === undefined) return null;
+      const peak = runePeak[r];
+      return peak.buildIdx >= 0 ? canyonBuilds[peak.buildIdx].id : null;
+    },
+    fits(runeId, buildId) {
+      const r = runeIndex.get(runeId);
+      const b = buildIndex.get(buildId);
+      if (r === undefined || b === undefined) return false;
+      const score = scoreAt(r, b);
+      if (score <= 0) return false;
+      const rp = runePeak[r];
+      const bp = buildPeak[b];
+      // 同一流派签名（换分路但出装风格一致）保持不动；
+      // 或这套符文本来就是这套出装的最佳符文 / 这套出装本来就是这套符文的最佳出装
+      return (
+        buildStyles[b].key === rp.key ||
+        score === rp.score ||
+        bp.runeIdx === r ||
+        rp.buildIdx === b
+      );
+    },
+  };
+}
+
+/**
+ * 解析「选人自动导入」要写入的配装与符文：
+ * - 海斗只导海斗流派（无符文），保存的峡谷流派不会被误判为有效；
+ * - 峡谷优先用保存的流派与符文，但若两者已错配（旧数据/手动改过），按双向联动规则把符文换成
+ *   与这套出装配套的那一套；只保存了符文没保存出装时，出装跟着符文走；
+ * - 什么都没保存时，用默认首套出装 + 与它配套的符文。
+ */
+export function resolveAutoLoadout(
+  hero: ChampionMeta,
+  saved: { buildId?: string; runeId?: string } | undefined,
+  preferSea: boolean,
+): { preferSea: boolean; buildPresetId?: string; runePlan?: CompiledRunePlan } {
+  const modeBuilds = buildPresets(hero, preferSea).filter((b) => b.isSea === preferSea);
+  const savedBuildId =
+    saved?.buildId && modeBuilds.some((b) => b.id === saved.buildId) ? saved.buildId : undefined;
+  if (preferSea) {
+    return { preferSea: true, buildPresetId: savedBuildId, runePlan: undefined };
+  }
+  const runePlans = buildRunePresets(hero);
+  const pairing = pairRunesAndBuilds(hero, runePlans, modeBuilds);
+  const findRune = (id: string | null | undefined) =>
+    id ? runePlans.find((r) => r.id === id) : undefined;
+  const savedRune = findRune(saved?.runeId);
+  const buildPresetId =
+    savedBuildId ?? (savedRune ? (pairing.buildForRune(savedRune.id) ?? undefined) : undefined);
+  let runePlan: CompiledRunePlan | undefined;
+  if (buildPresetId) {
+    runePlan =
+      savedRune && pairing.fits(savedRune.id, buildPresetId)
+        ? savedRune
+        : findRune(pairing.runeForBuild(buildPresetId));
+  }
+  if (!runePlan) {
+    runePlan = savedRune;
+    if (!runePlan) {
+      const fallbackBuild = buildPresetId ?? modeBuilds[0]?.id;
+      runePlan =
+        (fallbackBuild ? findRune(pairing.runeForBuild(fallbackBuild)) : undefined) ??
+        buildRunes(hero) ??
+        undefined;
+    }
+  }
+  return { preferSea: false, buildPresetId, runePlan };
 }
 
 export async function importLoadout(
@@ -496,7 +904,12 @@ export async function importLoadout(
       hero.id,
       shopBlocks(champOrHero(hero), options?.buildPresetId, options?.preferSea ?? false),
     );
-    results.push(res ? "全流派配装已导入" : "装备未确认");
+    if (res) {
+      results.push("全流派配装已导入");
+    } else {
+      hasError = true;
+      results.push("装备未确认");
+    }
   } catch (error) {
     hasError = true;
     results.push("装备失败：" + String(error));

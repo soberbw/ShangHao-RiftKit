@@ -4,7 +4,7 @@ import {
   buildRunePresets,
   buildRunes,
   dedupeRunePresetsByKeystone,
-  matchRunePlanForBuild,
+  pairRunesAndBuilds,
   spellPair,
 } from "@/features/augments/loadout";
 import {
@@ -149,10 +149,66 @@ it("峡谷出门装置顶；海斗不再有出门装，只按流派列成装大�
   expect(seaBlocks.every((b) => b.items.every((it) => !starterIds.has(it.id)))).toBe(true);
 
   const runePlans = buildRunePresets(kata);
-  expect(matchRunePlanForBuild(adPreset, runePlans)?.keystone).toBe("征服者");
-  expect(
-    matchRunePlanForBuild({ label: "AP 爆发秒杀流", tag: "AP" }, runePlans)?.keystone,
-  ).toBe("电刑");
+  const pairing = pairRunesAndBuilds(
+    kata,
+    runePlans,
+    presets.filter((p) => !p.isSea),
+  );
+  expect(runePlans.find((r) => r.id === pairing.runeForBuild(adPreset.id))?.keystone).toBe("征服者");
+  const apPreset = presets.find((p) => !p.isSea && p.tag === "AP")!;
+  expect(runePlans.find((r) => r.id === pairing.runeForBuild(apPreset.id))?.keystone).toBe("电刑");
+});
+
+it("符文与出装双向联动：电刑配 AP 爆发、征服者配 AD 输出，任意一侧切换都会带上配套的另一侧", () => {
+  const kata = CHAMPIONS_DB.find((c) => c.id === 55)!;
+  const runes = buildRunePresets(kata);
+  const builds = buildPresets(kata, false).filter((b) => !b.isSea);
+  const pairing = pairRunesAndBuilds(kata, runes, builds);
+  const elec = runes.find((r) => r.keystone === "电刑")!;
+  const conq = runes.find((r) => r.keystone === "征服者")!;
+  const apBuild = builds.find((b) => b.tag === "AP")!;
+  const adBuild = builds.find((b) => b.tag === "AD")!;
+
+  // 切出装 → 符文跟着换
+  expect(pairing.runeForBuild(apBuild.id)).toBe(elec.id);
+  expect(pairing.runeForBuild(adBuild.id)).toBe(conq.id);
+  // 切符文 → 出装跟着换
+  expect(pairing.buildForRune(elec.id)).toBe(apBuild.id);
+  expect(pairing.buildForRune(conq.id)).toBe(adBuild.id);
+  // 本来配套的不动，错配的才联动
+  expect(pairing.fits(elec.id, apBuild.id)).toBe(true);
+  expect(pairing.fits(conq.id, adBuild.id)).toBe(true);
+  expect(pairing.fits(elec.id, adBuild.id)).toBe(false);
+  expect(pairing.fits(conq.id, apBuild.id)).toBe(false);
+
+  // 盲僧：电刑配穿甲爆发，征服者配战士常规
+  const lee = CHAMPIONS_DB.find((c) => c.id === 64)!;
+  const leeRunes = buildRunePresets(lee);
+  const leeBuilds = buildPresets(lee, false).filter((b) => !b.isSea);
+  const leePair = pairRunesAndBuilds(lee, leeRunes, leeBuilds);
+  const lethality = leeBuilds.find((b) => /穿甲/.test(`${b.title ?? ""} ${b.label} ${b.tag}`));
+  const leeElec = leeRunes.find((r) => r.keystone === "电刑");
+  expect(lethality).toBeTruthy();
+  expect(leeElec).toBeTruthy();
+  expect(leePair.runeForBuild(lethality!.id)).toBe(leeElec!.id);
+  expect(leePair.buildForRune(leeElec!.id)).toBe(lethality!.id);
+
+  // 每套峡谷出装都有配套符文，且配对结果自身自洽（fits 为真）
+  for (const hero of CHAMPIONS_DB) {
+    const heroRunes = buildRunePresets(hero);
+    const heroBuilds = buildPresets(hero, false).filter((b) => !b.isSea);
+    if (!heroBuilds.length) continue;
+    const heroPair = pairRunesAndBuilds(hero, heroRunes, heroBuilds);
+    for (const build of heroBuilds) {
+      const runeId = heroPair.runeForBuild(build.id);
+      expect(runeId, `${hero.name}-${build.title ?? build.label}`).toBeTruthy();
+      if (runeId) expect(heroPair.fits(runeId, build.id), `${hero.name}-${build.title ?? build.label}`).toBe(true);
+    }
+    for (const rune of heroRunes) {
+      const buildId = heroPair.buildForRune(rune.id);
+      if (buildId) expect(heroPair.fits(rune.id, buildId), `${hero.name}-${rune.keystone}`).toBe(true);
+    }
+  }
 });
 
 it("阵容伤害失衡时会建议互补流派，且能记住并归一化每个英雄的首选流派", () => {

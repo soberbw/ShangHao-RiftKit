@@ -5,6 +5,7 @@ use crate::{
     state::GameStateService,
 };
 use base64::{engine::general_purpose::STANDARD, Engine};
+use std::collections::VecDeque;
 use std::{cell::RefCell, sync::Mutex, time::Instant};
 use std::{sync::Arc, time::Duration};
 use tauri::{Emitter, Manager, WebviewWindow};
@@ -57,6 +58,44 @@ fn clear_badges() {
     });
 }
 
+/// 延迟收起徽章的令牌：新内容重新上屏时递增它即可取消尚未执行的收起。
+static BADGE_CLEAR_GEN: AtomicU64 = AtomicU64::new(0);
+
+fn cancel_pending_clear() {
+    BADGE_CLEAR_GEN.fetch_add(1, Ordering::SeqCst);
+}
+
+/// 延迟收起原生徽章：给前台切换 / 窗口尺寸瞬时抖动留缓冲，
+/// 期间只要新内容重新上屏就会取消，不会出现「整片消失再弹出来」的闪烁。
+fn schedule_clear_badges(app: &tauri::AppHandle, delay_ms: u64) {
+    let gen = BADGE_CLEAR_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(delay_ms)).await;
+        if BADGE_CLEAR_GEN.load(Ordering::SeqCst) == gen {
+            let _ = app.run_on_main_thread(clear_badges);
+        }
+    });
+}
+
+/// 延迟收起徽章并顺带隐藏战绩详情窗（帧真的离开时用）。
+fn schedule_dismiss(app: &tauri::AppHandle, delay_ms: u64) {
+    let gen = BADGE_CLEAR_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(delay_ms)).await;
+        if BADGE_CLEAR_GEN.load(Ordering::SeqCst) == gen {
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || {
+                clear_badges();
+                if let Some(win) = handle.get_webview_window("augment-overlay") {
+                    hide_history(&win);
+                }
+            });
+        }
+    });
+}
+
 #[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Frame {
     x: i32,
@@ -79,7 +118,7 @@ pub struct Frame {
 
 // ---- 低级键盘钩子：游戏以管理员运行时，普通权限进程的 GetAsyncKeyState 读不到它的按键（UIPI 拦截） ----
 // 低级钩子由 win32k 直接投递到钩子线程消息队列，不受目标窗口完整性级别影响，所以用它判断计分板键是否按住。
-use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
 
 static HOOK_VK: AtomicI32 = AtomicI32::new(0x09);
 static HOOK_TAB_DOWN: AtomicBool = AtomicBool::new(false);
@@ -87,9 +126,6 @@ static HOOK_STARTED: AtomicBool = AtomicBool::new(false);
 /// F8：呼出/收起「出装跟随」浮窗（边沿触发，消费一次置回 false）
 static HOOK_BUILD_TOGGLE: AtomicBool = AtomicBool::new(false);
 static HOOK_F8_DOWN: AtomicBool = AtomicBool::new(false);
-/// F9：显示/隐藏局内顶部「技能计时」条（边沿触发，消费一次置回 false）
-static HOOK_CD_TOGGLE: AtomicBool = AtomicBool::new(false);
-static HOOK_CD_DOWN: AtomicBool = AtomicBool::new(false);
 /// 商店开关（evtOpenShop，默认 P）：按下沿触发，用来让出装面板跟着商店一起出现/收起
 static HOOK_SHOP_VK: AtomicI32 = AtomicI32::new(0x50);
 static HOOK_SHOP_TOGGLE: AtomicBool = AtomicBool::new(false);
@@ -106,8 +142,6 @@ static GAME_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsiz
 static TACTICS_VISIBLE: AtomicBool = AtomicBool::new(false);
 /// 出装跟随浮窗是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在「同步中」
 static BUILD_VISIBLE: AtomicBool = AtomicBool::new(false);
-/// 局内顶部技能计时条是否可见
-static CD_VISIBLE: AtomicBool = AtomicBool::new(false);
 /// 泉水提示是否该显示（复活/回城后在泉水待满 5 秒且未移动离开时置位）
 static BUILD_FOUNTAIN_HINT: AtomicBool = AtomicBool::new(false);
 /// 当前玩家是否阵亡（由主循环轮询 live client 数据写入；出装跟随在阵亡期间自动显示）
@@ -141,6 +175,320 @@ fn fountain_hint_due(present: bool, dead: bool, since: Option<Instant>, now: Ins
 
 const FOUNTAIN_HINT_AFTER: Duration = Duration::from_secs(5);
 
+// ---------------------------------------------------------------------------
+// 敌方召唤师技能计时（放在 Tab 战况面板里）+ 「快好了」单行提醒
+// ---------------------------------------------------------------------------
+
+/// 剩余时间 ≤ 5 秒时提醒一次（与前端 SPELL_WARN_MS 保持一致）
+const SPELL_WARN_MS: u64 = 5_000;
+/// 单行提醒在屏幕上停留的时长
+const SPELL_ALERT_SHOW_MS: u64 = 2_700;
+
+#[derive(Clone)]
+struct SpellTimer {
+    key: String,
+    champion: String,
+    spell_id: u32,
+    spell_name: String,
+    ends_at: Instant,
+    warned: bool,
+}
+
+#[derive(Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SpellTimerStatus {
+    key: String,
+    remaining_ms: u64,
+    warning: bool,
+}
+
+#[derive(Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SpellAlert {
+    champion: String,
+    spell_name: String,
+    spell_id: u32,
+    seconds: u32,
+}
+
+static SPELL_TIMERS: Mutex<Vec<SpellTimer>> = Mutex::new(Vec::new());
+static SPELL_ALERT_EPOCH: AtomicU64 = AtomicU64::new(0);
+static SPELL_ALERT_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
+static SPELL_ALERT_VISIBLE: AtomicBool = AtomicBool::new(false);
+static LAST_SPELL_ALERT: Mutex<Option<(u64, SpellAlert)>> = Mutex::new(None);
+/// 敌方技能计时显示模式：false = 直接浮现（默认，热键收起/展开），true = 跟随 Tab 显示
+static SPELL_TIMER_TAB_MODE: AtomicBool = AtomicBool::new(false);
+/// 直接浮现模式下收起/展开计时栏的按键（默认 F9），以及给前端显示的键名
+static USER_SPELL_VK: AtomicI32 = AtomicI32::new(0x78);
+static SPELL_TIMER_KEY_LABEL: Mutex<String> = Mutex::new(String::new());
+static SPELL_DOCK_VISIBLE: AtomicBool = AtomicBool::new(false);
+/// 键盘钩子记录的计时栏开关按下状态（边沿触发）
+static HOOK_SPELL_TOGGLE: AtomicBool = AtomicBool::new(false);
+static HOOK_SPELL_DOWN: AtomicBool = AtomicBool::new(false);
+
+/// 技能计时侧栏的尺寸（逻辑像素）：窄竖条，停在小地图正上方，避开击杀播报和聊天框。
+const SPELL_DOCK_W: f64 = 162.0;
+const SPELL_DOCK_H: f64 = 282.0;
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SpellDockInfo {
+    /// true = 跟随 Tab 显示；false = 直接浮现（按 key_label 收起/展开）
+    tab_mode: bool,
+    key_label: String,
+}
+
+/// 供计时栏前端轮询：当前显示模式 + 收起/展开按键名（显示在计时栏顶部）。
+pub fn spell_dock_info() -> SpellDockInfo {
+    let label = SPELL_TIMER_KEY_LABEL
+        .lock()
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+    SpellDockInfo {
+        tab_mode: SPELL_TIMER_TAB_MODE.load(Ordering::Relaxed),
+        key_label: if label.is_empty() { "F9".into() } else { label },
+    }
+}
+
+/// 在 Tab 面板点敌方技能图标：记录一个倒计时（同一 key 重置）。
+pub fn start_spell_timer(key: &str, champion: &str, spell_id: u32, spell_name: &str, seconds: u32) {
+    let key = key.trim();
+    if key.is_empty() {
+        return;
+    }
+    let seconds = seconds.clamp(1, 900);
+    let ends_at = Instant::now() + Duration::from_secs(u64::from(seconds));
+    let mut timers = SPELL_TIMERS.lock().unwrap();
+    timers.retain(|t| t.key != key);
+    timers.push(SpellTimer {
+        key: key.to_string(),
+        champion: champion.trim().to_string(),
+        spell_id,
+        spell_name: spell_name.trim().to_string(),
+        ends_at,
+        warned: false,
+    });
+}
+
+/// 右键取消某个技能计时。
+pub fn cancel_spell_timer(key: &str) {
+    if let Ok(mut timers) = SPELL_TIMERS.lock() {
+        timers.retain(|t| t.key != key);
+    }
+}
+
+/// 离开对局 / 关闭快捷键时清空全部计时和待播提醒。
+pub fn clear_spell_timers() {
+    let had_timers = SPELL_TIMERS
+        .lock()
+        .map(|mut timers| {
+            let had = !timers.is_empty();
+            timers.clear();
+            had
+        })
+        .unwrap_or(false);
+    let had_alert = LAST_SPELL_ALERT
+        .lock()
+        .map(|mut last| last.take().is_some())
+        .unwrap_or(false);
+    if had_timers || had_alert || SPELL_ALERT_VISIBLE.load(Ordering::Relaxed) {
+        // 让还没执行的前端 ready / 140ms 兜底显示失效
+        SPELL_ALERT_EPOCH.fetch_add(1, Ordering::SeqCst);
+    }
+}
+
+/// 供 Tab 面板轮询：当前还在倒计时的技能、剩余毫秒数与是否进入 5 秒提醒区。
+pub fn spell_timers_state() -> Vec<SpellTimerStatus> {
+    let now = Instant::now();
+    let Ok(timers) = SPELL_TIMERS.lock() else {
+        return Vec::new();
+    };
+    timers
+        .iter()
+        .filter_map(|t| {
+            let remaining_ms = t.ends_at.saturating_duration_since(now).as_millis() as u64;
+            (remaining_ms > 0).then(|| SpellTimerStatus {
+                key: t.key.clone(),
+                remaining_ms,
+                warning: remaining_ms <= SPELL_WARN_MS,
+            })
+        })
+        .collect()
+}
+
+/// 轮询计时器：清掉已结束的，把首次进入 ≤5 秒的塞进提醒队列（每个计时只提醒一次）。
+fn collect_due_alerts(timers: &mut Vec<SpellTimer>, now: Instant, out: &mut VecDeque<SpellAlert>) {
+    timers.retain(|t| t.ends_at > now);
+    for t in timers.iter_mut() {
+        if t.warned {
+            continue;
+        }
+        let remain_ms = t.ends_at.duration_since(now).as_millis() as u64;
+        if remain_ms <= SPELL_WARN_MS {
+            t.warned = true;
+            let seconds = remain_ms.div_ceil(1000).max(1) as u32;
+            out.push_back(SpellAlert {
+                champion: t.champion.clone(),
+                spell_name: t.spell_name.clone(),
+                spell_id: t.spell_id,
+                seconds,
+            });
+        }
+    }
+}
+
+/// 敌方技能计时侧栏的矩形：贴右缘、停在小地图正上方，避开顶部击杀播报和左下聊天。
+fn spell_dock_rect(x: i32, y: i32, w: i32, h: i32, scale: f64) -> (i32, i32, i32, i32) {
+    let dw = (SPELL_DOCK_W * scale).round() as i32;
+    let dh = (SPELL_DOCK_H * scale).round() as i32;
+    let margin = (14.0 * scale).round() as i32;
+    let px = (x + w - dw - margin).max(x);
+    let py = (y + (h as f64 * 0.78).round() as i32 - dh).max(y);
+    (px, py, dw, dh)
+}
+
+/// 单行提醒窗口的矩形：贴在技能计时侧栏正上方（右侧靠边），不再占顶部击杀播报的位置。
+fn spell_alert_rect(x: i32, y: i32, w: i32, h: i32, scale: f64) -> (i32, i32, i32, i32) {
+    let (dx, dy, dw, _dh) = spell_dock_rect(x, y, w, h, scale);
+    let pw = (360.0 * scale).round() as i32;
+    let ph = (48.0 * scale).round() as i32;
+    let gap = (8.0 * scale).round() as i32;
+    let px = (dx + dw - pw).max(x);
+    let py = (dy - ph - gap).max(y);
+    (px, py, pw, ph)
+}
+
+/// 定位并显示/隐藏敌方技能计时侧栏；显示时通知前端立刻刷新对局数据与计时状态。
+fn place_spell_dock(app: &tauri::AppHandle, f: Option<&Frame>, visible: bool) {
+    let app2 = app.clone();
+    let rect = f.map(|fr| (fr.x, fr.y, fr.width, fr.height));
+    let _ = app.run_on_main_thread(move || {
+        let Some(win) = app2.get_webview_window("spell-dock") else {
+            SPELL_DOCK_VISIBLE.store(false, Ordering::Relaxed);
+            return;
+        };
+        let Ok(hwnd) = win.hwnd() else {
+            return;
+        };
+        if !visible {
+            SPELL_DOCK_VISIBLE.store(false, Ordering::Relaxed);
+            hide_hwnd(hwnd);
+            let _ = app2.emit_to(
+                "spell-dock",
+                "riftkit://spell-dock",
+                serde_json::json!({ "visible": false }),
+            );
+            return;
+        }
+        let Some((x, y, w, h)) = rect else {
+            return;
+        };
+        let scale = win.scale_factor().unwrap_or(1.0);
+        let (px, py, pw, ph) = spell_dock_rect(x, y, w, h, scale);
+        SPELL_DOCK_VISIBLE.store(true, Ordering::Relaxed);
+        unsafe {
+            let _ = SetWindowPos(
+                hwnd,
+                Some(HWND_TOPMOST),
+                px,
+                py,
+                pw,
+                ph,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            );
+        }
+        let _ = app2.emit_to(
+            "spell-dock",
+            "riftkit://spell-dock",
+            serde_json::json!({ "visible": true }),
+        );
+    });
+}
+
+/// 供提醒窗轮询兜底：最近一条提醒 + 序号（隐藏 WebView 漏事件时也能补上）。
+pub fn latest_spell_alert() -> Option<(u64, SpellAlert)> {
+    LAST_SPELL_ALERT.lock().ok()?.clone()
+}
+
+fn reveal_spell_alert_now(app: &tauri::AppHandle, epoch: u64) {
+    if SPELL_ALERT_EPOCH.load(Ordering::SeqCst) != epoch {
+        return;
+    }
+    let Some(rect) = *SPELL_ALERT_RECT.lock().unwrap() else {
+        return;
+    };
+    let Some(win) = app.get_webview_window("spell-alert") else {
+        return;
+    };
+    let Ok(hwnd) = win.hwnd() else {
+        return;
+    };
+    let [px, py, pw, ph] = rect;
+    SPELL_ALERT_VISIBLE.store(true, Ordering::Relaxed);
+    unsafe {
+        let _ = SetWindowPos(
+            hwnd,
+            Some(HWND_TOPMOST),
+            px,
+            py,
+            pw,
+            ph,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW,
+        );
+    }
+}
+
+fn reveal_spell_alert(app: &tauri::AppHandle, epoch: u64) {
+    let app2 = app.clone();
+    let _ = app.run_on_main_thread(move || reveal_spell_alert_now(&app2, epoch));
+}
+
+/// 前端把提醒内容画好后回调：确认序号未过期再真正显示窗口。
+pub fn spell_alert_ready(app: &tauri::AppHandle, epoch: u64) {
+    reveal_spell_alert(app, epoch);
+}
+
+fn hide_spell_alert(app: &tauri::AppHandle) {
+    if !SPELL_ALERT_VISIBLE.swap(false, Ordering::Relaxed) {
+        return;
+    }
+    let app2 = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        SPELL_ALERT_VISIBLE.store(false, Ordering::Relaxed);
+        if let Some(win) = app2.get_webview_window("spell-alert") {
+            if let Ok(hwnd) = win.hwnd() {
+                hide_hwnd(hwnd);
+            }
+        }
+    });
+}
+
+fn show_spell_alert(app: &tauri::AppHandle, alert: SpellAlert) {
+    let epoch = SPELL_ALERT_EPOCH.fetch_add(1, Ordering::SeqCst) + 1;
+    if let Ok(mut last) = LAST_SPELL_ALERT.lock() {
+        *last = Some((epoch, alert.clone()));
+    }
+    let _ = app.emit_to(
+        "spell-alert",
+        "riftkit://spell-alert",
+        serde_json::json!({
+            "epoch": epoch,
+            "champion": alert.champion,
+            "spellName": alert.spell_name,
+            "spellId": alert.spell_id,
+            "seconds": alert.seconds,
+        }),
+    );
+    // 隐藏 WebView 偶发漏事件时兜底显示；正常情况下前端 ready 回调会先把它亮出来
+    let fallback = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(140)).await;
+        if SPELL_ALERT_EPOCH.load(Ordering::SeqCst) == epoch {
+            reveal_spell_alert(&fallback, epoch);
+        }
+    });
+}
+
 fn game_in_foreground() -> bool {
     let game = GAME_HWND.load(Ordering::Relaxed);
     game != 0 && unsafe { GetForegroundWindow().0 as usize == game }
@@ -153,10 +501,22 @@ static USER_SCOREBOARD_VK: AtomicI32 = AtomicI32::new(0);
 static USER_BUILD_VK: AtomicI32 = AtomicI32::new(0x77);
 
 /// 由前端设置页调用。只改原子状态，不注入按键、不改游戏配置。
-pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, build_vk: i32) {
+pub fn set_hotkeys(
+    enabled: bool,
+    scoreboard_vk: i32,
+    build_vk: i32,
+    spell_timer_vk: i32,
+    spell_timer_tab_mode: bool,
+    spell_timer_key_label: &str,
+) {
     HOTKEYS_ENABLED.store(enabled, Ordering::Relaxed);
     USER_SCOREBOARD_VK.store(scoreboard_vk.clamp(0, 255), Ordering::Relaxed);
     USER_BUILD_VK.store(build_vk.clamp(1, 255), Ordering::Relaxed);
+    USER_SPELL_VK.store(spell_timer_vk.clamp(1, 255), Ordering::Relaxed);
+    SPELL_TIMER_TAB_MODE.store(spell_timer_tab_mode, Ordering::Relaxed);
+    if let Ok(mut label) = SPELL_TIMER_KEY_LABEL.lock() {
+        *label = spell_timer_key_label.trim().chars().take(12).collect();
+    }
     // 改键时清掉按住状态，避免上一次的按键残留到新键位上
     HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
     HOOK_F8_DOWN.store(false, Ordering::Relaxed);
@@ -167,14 +527,15 @@ pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, build_vk: i32) {
     HOOK_BUILD_TOGGLE.store(false, Ordering::Relaxed);
     HOOK_SHOP_TOGGLE.store(false, Ordering::Relaxed);
     HOOK_BUILD_CLOSE.store(false, Ordering::Relaxed);
-    HOOK_CD_TOGGLE.store(false, Ordering::Relaxed);
-    HOOK_CD_DOWN.store(false, Ordering::Relaxed);
+    HOOK_SPELL_TOGGLE.store(false, Ordering::Relaxed);
+    HOOK_SPELL_DOWN.store(false, Ordering::Relaxed);
     crate::game_ui::diag(
         "keys",
         &format!(
-            "hotkeys updated enabled={enabled} scoreboard=0x{:X} build=0x{:X}",
+            "hotkeys updated enabled={enabled} scoreboard=0x{:X} build=0x{:X} spell=0x{:X} tab_mode={spell_timer_tab_mode}",
             USER_SCOREBOARD_VK.load(Ordering::Relaxed),
-            USER_BUILD_VK.load(Ordering::Relaxed)
+            USER_BUILD_VK.load(Ordering::Relaxed),
+            USER_SPELL_VK.load(Ordering::Relaxed)
         ),
     );
 }
@@ -183,7 +544,9 @@ pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, build_vk: i32) {
 pub fn hide_panels(app: &tauri::AppHandle) {
     TACTICS_VISIBLE.store(false, Ordering::Relaxed);
     BUILD_VISIBLE.store(false, Ordering::Relaxed);
-    CD_VISIBLE.store(false, Ordering::Relaxed);
+    clear_spell_timers();
+    hide_spell_alert(app);
+    place_spell_dock(app, None, false);
     push_tab_state(app, &crate::game_ui::GameUiPrefs::default(), false, false);
     let app2 = app.clone();
     let _ = app.run_on_main_thread(move || {
@@ -206,11 +569,6 @@ pub fn hide_panels(app: &tauri::AppHandle) {
                 "riftkit://build-show",
                 serde_json::json!({ "show": false }),
             );
-        }
-        if let Some(win) = app2.get_webview_window("cooldown-overlay") {
-            if let Ok(hwnd) = win.hwnd() {
-                hide_hwnd(hwnd);
-            }
         }
     });
 }
@@ -258,14 +616,14 @@ unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARA
             } else if up {
                 HOOK_RECALL_DOWN.store(false, Ordering::Relaxed);
             }
-        } else if vk == 0x78 {
-            // F9：显示/隐藏局内顶部技能计时条
+        } else if vk == USER_SPELL_VK.load(Ordering::Relaxed) {
+            // 技能计时栏收起/展开键（默认 F9，仅直接浮现模式生效）
             if down {
-                if !HOOK_CD_DOWN.swap(true, Ordering::Relaxed) {
-                    HOOK_CD_TOGGLE.store(true, Ordering::Relaxed);
+                if !HOOK_SPELL_DOWN.swap(true, Ordering::Relaxed) {
+                    HOOK_SPELL_TOGGLE.store(true, Ordering::Relaxed);
                 }
             } else if up {
-                HOOK_CD_DOWN.store(false, Ordering::Relaxed);
+                HOOK_SPELL_DOWN.store(false, Ordering::Relaxed);
             }
         } else if vk == 0x1B {
             // Esc 关闭商店时，出装面板跟着收起
@@ -314,7 +672,6 @@ fn ensure_key_hook() {
 
 static TACTICS_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
 static BUILD_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
-static CD_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
 
 /// 主线程内把已排好位置的战况面板显示出来（等前端把内容画好后再调用，避免先亮空窗）。
 fn reveal_tactics_now(app: &tauri::AppHandle) {
@@ -571,54 +928,6 @@ fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
     });
 }
 
-/// 局内顶部「技能计时」条的矩形：屏幕/对局窗口顶部居中、避开最上方计分条。
-fn cd_panel_rect(x: i32, y: i32, w: i32, h: i32, scale: f64) -> (i32, i32, i32, i32) {
-    let pw = ((660.0 * scale).round() as i32).min(w);
-    let ph = (92.0 * scale).round() as i32;
-    let px = x + (w - pw) / 2;
-    let py = y + (h as f64 * 0.075).round() as i32;
-    (px.max(x), py, pw, ph)
-}
-
-/// 定位并显示/隐藏顶部技能计时条；窗口本身可点击，但不抢游戏焦点（focusable=false）。
-fn place_cd_panel(app: &tauri::AppHandle, f: Option<&Frame>, visible: bool) {
-    let app2 = app.clone();
-    let rect = f.map(|fr| (fr.x, fr.y, fr.width, fr.height));
-    let _ = app.run_on_main_thread(move || {
-        let Some(win) = app2.get_webview_window("cooldown-overlay") else {
-            CD_VISIBLE.store(false, Ordering::Relaxed);
-            return;
-        };
-        let Ok(hwnd) = win.hwnd() else {
-            return;
-        };
-        if !visible {
-            CD_VISIBLE.store(false, Ordering::Relaxed);
-            *CD_RECT.lock().unwrap() = None;
-            hide_hwnd(hwnd);
-            return;
-        }
-        let Some((x, y, w, h)) = rect else {
-            return;
-        };
-        let scale = win.scale_factor().unwrap_or(1.0);
-        let (px, py, pw, ph) = cd_panel_rect(x, y, w, h, scale);
-        CD_VISIBLE.store(true, Ordering::Relaxed);
-        *CD_RECT.lock().unwrap() = Some([px, py, pw, ph]);
-        unsafe {
-            let _ = SetWindowPos(
-                hwnd,
-                Some(HWND_TOPMOST),
-                px,
-                py,
-                pw,
-                ph,
-                SWP_NOACTIVATE | SWP_SHOWWINDOW,
-            );
-        }
-    });
-}
-
 /// 客户端是否真的停在房间页面：房间底部中央常驻「寻找对局 / 取消」按钮。
 ///
 /// 只看 gameflow 的 Lobby/Matchmaking 不够：人在房间里点开个人资料页、或在页面切换
@@ -717,6 +1026,136 @@ pub fn foreground(draft: bool) -> Option<[i32; 4]> {
     }
 }
 
+/// 当前前台是不是我们自己的窗口（点「战局洞察」悬浮窗 / 浮层面板时会出现）。
+#[cfg(windows)]
+fn foreground_is_own_process() -> bool {
+    let Ok(own) = std::env::current_exe() else {
+        return false;
+    };
+    let own_name = own
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    if own_name.is_empty() {
+        return false;
+    }
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+    unsafe {
+        let hwnd = GetForegroundWindow();
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        if pid == 0 {
+            return false;
+        }
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if handle.is_null() {
+            return false;
+        }
+        let mut buf = [0u16; 512];
+        let mut len = buf.len() as u32;
+        let ok = QueryFullProcessImageNameW(handle, 0, buf.as_mut_ptr(), &mut len);
+        CloseHandle(handle);
+        if ok == 0 || len == 0 {
+            return false;
+        }
+        let path = String::from_utf16_lossy(&buf[..len as usize]);
+        let name = path.rsplit(['\\', '/']).next().unwrap_or("");
+        name.eq_ignore_ascii_case(&own_name)
+    }
+}
+
+#[cfg(not(windows))]
+fn foreground_is_own_process() -> bool {
+    false
+}
+
+/// 前台不是客户端时（例如刚点了悬浮窗），仍按客户端主窗口的区域定位 HUD：
+/// 点一下悬浮窗不该让已经上屏的战绩条 / 牌面整片消失，再点回来又全部弹出来。
+#[cfg(windows)]
+fn client_window_bounds(draft: bool) -> Option<[i32; 4]> {
+    use windows::core::BOOL;
+    use windows::Win32::Foundation::{HWND, LPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetClientRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
+    };
+
+    let pids: Vec<u32> = crate::game::probe_win32_processes()
+        .into_iter()
+        .filter(|(_, name)| {
+            let n = name.to_ascii_lowercase();
+            if draft {
+                n.contains("leagueclientux") || n.contains("riotclient")
+            } else {
+                n.contains("league of legends")
+            }
+        })
+        .map(|(pid, _)| pid)
+        .collect();
+    if pids.is_empty() {
+        return None;
+    }
+    struct Ctx {
+        pids: Vec<u32>,
+        best: Option<[i32; 4]>,
+        best_area: i64,
+    }
+    unsafe extern "system" fn cb(hwnd: HWND, lparam: LPARAM) -> BOOL {
+        let ctx = &mut *(lparam.0 as *mut Ctx);
+        if !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
+            return BOOL(1);
+        }
+        let mut wpid = 0u32;
+        GetWindowThreadProcessId(hwnd, Some(&mut wpid));
+        if !ctx.pids.contains(&wpid) {
+            return BOOL(1);
+        }
+        let mut rect = RECT::default();
+        let mut origin = POINT::default();
+        if GetClientRect(hwnd, &mut rect).is_err() || !ClientToScreen(hwnd, &mut origin).as_bool() {
+            return BOOL(1);
+        }
+        let w = rect.right;
+        let h = rect.bottom;
+        if w < 640 || h < 400 {
+            return BOOL(1);
+        }
+        let area = i64::from(w) * i64::from(h);
+        if area > ctx.best_area {
+            ctx.best_area = area;
+            ctx.best = Some([origin.x, origin.y, w, h]);
+        }
+        BOOL(1)
+    }
+    let mut ctx = Ctx {
+        pids,
+        best: None,
+        best_area: 0,
+    };
+    unsafe {
+        let _ = EnumWindows(Some(cb), LPARAM(&mut ctx as *mut _ as isize));
+    }
+    ctx.best
+}
+
+#[cfg(not(windows))]
+fn client_window_bounds(_draft: bool) -> Option<[i32; 4]> {
+    None
+}
+
+/// 给 HUD 用的客户端区域：客户端在前台就用前台窗口，自己悬浮窗在前台则退回客户端主窗口。
+fn foreground_client_bounds(draft: bool) -> Option<[i32; 4]> {
+    if foreground_is_client_process(draft) {
+        return foreground(draft);
+    }
+    if foreground_is_own_process() {
+        return client_window_bounds(draft);
+    }
+    None
+}
+
 // 仅对选人客户端可见的五个头像做命中测试，不接管原生点击。
 fn portrait_at([x, y, w, h]: [i32; 4], point: POINT) -> Option<u8> {
     let px = (point.x - x) as f64 / w as f64;
@@ -781,9 +1220,12 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
         let mut last_frame: Option<Frame> = None;
         let mut poll_logged: u64 = 0;
         let mut portrait_pressed = false;
-        let mut cd_on = true;
-        let mut cd_shown = false;
-        let mut cd_epoch: u64 = 0;
+        let mut alert_queue: VecDeque<SpellAlert> = VecDeque::new();
+        let mut alert_until: Option<Instant> = None;
+        let mut dock_on = true;
+        let mut dock_shown = false;
+        let mut prev_spell_down = false;
+        let mut last_spell_tab_mode = false;
 
         while !service.is_stopped() {
             tokio::time::sleep(Duration::from_millis(16)).await;
@@ -832,10 +1274,16 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                         place_build_panel(&app, lf, false);
                     }
                 }
-                if cd_shown || CD_VISIBLE.load(Ordering::Relaxed) {
-                    cd_shown = false;
-                    place_cd_panel(&app, None, false);
+                if alert_until.is_some() || SPELL_ALERT_VISIBLE.load(Ordering::Relaxed) {
+                    alert_queue.clear();
+                    alert_until = None;
+                    hide_spell_alert(&app);
                 }
+                if dock_shown || SPELL_DOCK_VISIBLE.load(Ordering::Relaxed) {
+                    dock_shown = false;
+                    place_spell_dock(&app, None, false);
+                }
+                prev_spell_down = false;
                 last_frame = None;
                 // 失焦/离开对局时清掉按住状态，避免切回来时卡在按下
                 HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
@@ -844,8 +1292,6 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 HOOK_ESC_DOWN.store(false, Ordering::Relaxed);
                 HOOK_RECALL_PRESS.store(false, Ordering::Relaxed);
                 HOOK_RECALL_DOWN.store(false, Ordering::Relaxed);
-                HOOK_CD_TOGGLE.store(false, Ordering::Relaxed);
-                HOOK_CD_DOWN.store(false, Ordering::Relaxed);
                 prev_build_down = false;
                 prev_shop_down = false;
                 prev_esc_down = false;
@@ -872,22 +1318,11 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
             let shop_vk = prefs.shop_vk();
             let recall_vk = prefs.recall_vk();
             let build_vk = USER_BUILD_VK.load(Ordering::Relaxed);
+            let spell_vk = USER_SPELL_VK.load(Ordering::Relaxed);
             HOOK_VK.store(vk, Ordering::Relaxed);
             HOOK_SHOP_VK.store(shop_vk, Ordering::Relaxed);
             HOOK_RECALL_VK.store(recall_vk, Ordering::Relaxed);
 
-            // F9 开关顶部技能计时条（默认显示；换局/重启后恢复显示）
-            if HOOK_CD_TOGGLE.swap(false, Ordering::Relaxed) {
-                cd_on = !cd_on;
-                crate::game_ui::diag("keys", &format!("cooldown panel toggled on={cd_on}"));
-            }
-            if cd_on != cd_shown || (cd_on && cd_epoch != f.epoch) {
-                cd_shown = cd_on;
-                if cd_on {
-                    cd_epoch = f.epoch;
-                }
-                place_cd_panel(&app, Some(&f), cd_on);
-            }
             if poll_logged != f.epoch {
                 poll_logged = f.epoch;
                 crate::game_ui::diag(
@@ -911,6 +1346,26 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 push_tab_state(&app, &prefs, tab_held, tab_held);
                 // 按住计分板键时同屏显示两块：计分板名字线注释 + 下方战况分析长框；松开一起收起
                 place_tactics(&app, &f, tab_held, tab_held);
+            }
+
+            // ---- 敌方技能计时侧栏：直接浮现（默认，可按热键收起）或跟随 Tab ----
+            let tab_mode = SPELL_TIMER_TAB_MODE.load(Ordering::Relaxed);
+            if tab_mode != last_spell_tab_mode {
+                last_spell_tab_mode = tab_mode;
+                dock_on = true;
+                dock_shown = false;
+            }
+            let spell_down = HOOK_SPELL_DOWN.load(Ordering::Relaxed)
+                || unsafe { GetAsyncKeyState(spell_vk) < 0 };
+            if spell_down && !prev_spell_down && !tab_mode {
+                dock_on = !dock_on;
+                crate::game_ui::diag("keys", &format!("spell dock toggled on={dock_on}"));
+            }
+            prev_spell_down = spell_down;
+            let want_dock = if tab_mode { tab_held } else { dock_on };
+            if want_dock != dock_shown {
+                dock_shown = want_dock;
+                place_spell_dock(&app, Some(&f), want_dock);
             }
 
             // ---- 出装跟随：阵亡期间一直显示；复活后保留 15 秒方便买装备并提醒离开泉水 ----
@@ -1061,9 +1516,34 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 crate::game_ui::diag("keys", &format!("fountain hint={hint}"));
             }
 
+            // ---- 召唤师技能计时：剩 5 秒时单独弹一条提醒（不用按任何键） ----
+            let now = Instant::now();
+            if let Ok(mut timers) = SPELL_TIMERS.lock() {
+                collect_due_alerts(&mut timers, now, &mut alert_queue);
+            }
+            if alert_until.is_some_and(|until| now >= until) {
+                alert_until = None;
+                hide_spell_alert(&app);
+            }
+            if alert_until.is_none() {
+                if let Some(alert) = alert_queue.pop_front() {
+                    let scale = app
+                        .get_webview_window("spell-alert")
+                        .and_then(|w| w.scale_factor().ok())
+                        .unwrap_or(1.0);
+                    let (px, py, pw, ph) = spell_alert_rect(f.x, f.y, f.width, f.height, scale);
+                    if let Ok(mut slot) = SPELL_ALERT_RECT.lock() {
+                        *slot = Some([px, py, pw, ph]);
+                    }
+                    show_spell_alert(&app, alert);
+                    alert_until = Some(now + Duration::from_millis(SPELL_ALERT_SHOW_MS));
+                }
+            }
+
             HOOK_BUILD_TOGGLE.store(false, Ordering::Relaxed);
             HOOK_SHOP_TOGGLE.store(false, Ordering::Relaxed);
             HOOK_BUILD_CLOSE.store(false, Ordering::Relaxed);
+            HOOK_SPELL_TOGGLE.store(false, Ordering::Relaxed);
             last_frame = Some(f);
         }
     });
@@ -1088,6 +1568,10 @@ pub fn track(
         let mut lobby_at: Option<Instant> = None;
         let mut lobby_card = false;
         let mut lobby_page_ok = true;
+        // 单次 LCU 超时 / OCR 误判不立刻收起战绩卡：连续两次确认不在了才隐藏
+        let mut lobby_miss: u8 = 0;
+        // 前台短暂丢失（切窗过渡、分辨率切换）时沿用上一次的窗口矩形，避免 HUD 整片消失再出现
+        let mut last_bounds: Option<(Instant, [i32; 4])> = None;
         while !service.is_stopped() {
             // 选人期间 80ms 一轮保证浮层跟手；其它阶段放慢到 300ms 省 CPU
             tokio::time::sleep(Duration::from_millis(if active { 80 } else { 300 })).await;
@@ -1117,47 +1601,83 @@ pub fn track(
                     .unwrap_or(true);
                 if due {
                     lobby_at = Some(Instant::now());
-                    lobby_card = lcu.lobby_card_info().await.is_some();
-                    if lobby_card {
-                        // phase 仍是 Lobby 但人可能已经切到个人资料页 / 页面加载中，
-                        // 用房间底部按钮 OCR 二次确认，避免战绩卡叠在别的页面上。
-                        if let Some(bounds) = foreground(true) {
-                            lobby_page_ok =
+                    let info_ok = lcu.lobby_card_info().await.is_some();
+                    // phase 仍是 Lobby 但人可能已经切到个人资料页 / 页面加载中，
+                    // 用房间底部按钮 OCR 二次确认，避免战绩卡叠在别的页面上。
+                    // 客户端不在前台时沿用上次判断，别因为切窗口把大厅状态抹掉。
+                    let page_ok = if info_ok {
+                        match foreground_client_bounds(true) {
+                            Some(bounds) => {
                                 tokio::task::spawn_blocking(move || lobby_page_visible(bounds))
                                     .await
-                                    .unwrap_or(true);
+                                    .unwrap_or(true)
+                            }
+                            None => lobby_page_ok,
                         }
                     } else {
+                        true
+                    };
+                    if info_ok && page_ok {
+                        lobby_card = true;
                         lobby_page_ok = true;
+                        lobby_miss = 0;
+                    } else {
+                        // 连续两次都确认不在了才收起，避免单次抖动让胜率卡片闪没
+                        lobby_miss = lobby_miss.saturating_add(1);
+                        if lobby_miss >= 2 {
+                            lobby_card = false;
+                            lobby_page_ok = false;
+                        }
                     }
                 }
             } else if lobby_at.is_some() || lobby_card {
                 lobby_at = None;
                 lobby_card = false;
                 lobby_page_ok = true;
+                lobby_miss = 0;
             }
             let show_lobby_card = lobby_card && lobby_page_ok && !draft && !in_game;
             let client = unsafe { GetForegroundWindow().0 as usize };
-            let mut frame = if playing && (team || scan || in_game || show_lobby_card) {
-                foreground(draft || show_lobby_card).map(|[x, y, width, height]| Frame {
-                    x,
-                    y,
-                    width,
-                    height,
-                    team,
-                    scan,
-                    draft,
-                    tab: in_game,
-                    lobby_card: show_lobby_card,
-                    champion: state.current_champion_id,
-                    generation: snapshot.session_id,
-                    lobby: state.lobby_session_id,
-                    match_id: state.match_session_id,
-                    epoch,
-                })
+            let want_frame = playing && (team || scan || in_game || show_lobby_card);
+            let live_bounds = if want_frame {
+                foreground_client_bounds(draft || show_lobby_card)
             } else {
                 None
             };
+            let bounds = match live_bounds {
+                Some(b) => {
+                    last_bounds = Some((Instant::now(), b));
+                    Some(b)
+                }
+                None if want_frame
+                    && last_bounds
+                        .is_some_and(|(at, _)| at.elapsed() < Duration::from_millis(700)) =>
+                {
+                    // 前台瞬时丢失（alt-tab 过渡、通知窗闪一下焦点、切换分辨率）：
+                    // 先沿用上一帧的窗口矩形，超过缓冲期还找不到才真正收起。
+                    last_bounds.map(|(_, b)| b)
+                }
+                None => {
+                    last_bounds = None;
+                    None
+                }
+            };
+            let mut frame = bounds.map(|[x, y, width, height]| Frame {
+                x,
+                y,
+                width,
+                height,
+                team,
+                scan,
+                draft,
+                tab: in_game,
+                lobby_card: show_lobby_card,
+                champion: state.current_champion_id,
+                generation: snapshot.session_id,
+                lobby: state.lobby_session_id,
+                match_id: state.match_session_id,
+                epoch,
+            });
             if frame.as_ref().is_some_and(|f| f.tab && !f.draft) {
                 GAME_HWND.store(client, Ordering::Relaxed);
             } else {
@@ -1189,7 +1709,13 @@ pub fn track(
                 }
                 *ACTIVE.lock().unwrap() = frame.clone();
                 *CARDS_AT.lock().unwrap() = None;
-                dismiss(&app);
+                if frame.is_none() {
+                    // 真的离开（切走 / 回合结束）：延迟收起，短时间内切回来不会整片消失再出现
+                    schedule_dismiss(&app, 500);
+                } else {
+                    // 帧更新（换模式 / 尺寸变化）不立刻清空旧徽章，等前端新内容覆盖
+                    cancel_pending_clear();
+                }
                 ticks = 0;
             }
             // OCR 超时、WebView 挂起也不让上一轮评级一直覆盖游戏。
@@ -1220,7 +1746,7 @@ pub fn track(
                             LIVE_CAN_RECALL.store(game_allows_recall(&data), Ordering::Relaxed);
                             let _ = app.emit_to("tactics-overlay", "riftkit://live-game", &data);
                             let _ = app.emit_to("build-overlay", "riftkit://live-game", &data);
-                            let _ = app.emit_to("cooldown-overlay", "riftkit://live-game", &data);
+                            let _ = app.emit_to("spell-dock", "riftkit://live-game", &data);
                         }
                         Err(e) => crate::game_ui::diag("live", &format!("preload err: {e}")),
                     }
@@ -1229,6 +1755,7 @@ pub fn track(
                 live_at = None;
                 LIVE_SELF_DEAD.store(false, Ordering::Relaxed);
                 LIVE_CAN_RECALL.store(true, Ordering::Relaxed);
+                clear_spell_timers();
             }
             // 帧变化立刻广播（不再等轮询计数），其余时间按节拍心跳兜底重发
             if frame_changed || ticks == 0 {
@@ -1283,8 +1810,8 @@ impl Frame {
             "team" if self.draft && self.team && (1..=25).contains(&labels.len()) => {}
             // draft：选人页同屏共存——队友战绩条 + 备战席角标/胜率 + 锁定英雄后的皮肤说明浮层（5 + 10×2 + 1 = 26）
             "draft" if self.draft && self.team && (1..=26).contains(&labels.len()) => {}
-            // cards：选人牌面徽章 / 局内海克斯三选一（每张卡 2 个图层：卡内大评级 + 卡上短说明），最多 4 张卡
-            "cards" if self.scan && (2..=8).contains(&labels.len()) => {}
+            // cards：选人牌面徽章 / 局内海克斯三选一（每张卡只有卡内评级块一层），最多 4 张卡
+            "cards" if self.scan && (1..=4).contains(&labels.len()) => {}
             // skin：选人锁定英雄后的皮肤展示页，英雄简要说明浮层（玩法 / 层级胜率 / 高选取率海克斯或主推符文）
             "skin" if self.draft && self.team && (1..=4).contains(&labels.len()) => {}
             // tab：局内按住计分板键时，计分板名字线上的「胜率 / KD」简述 + 行首档位称号 + 段位小字，最多 10 人 × 3
@@ -1440,6 +1967,7 @@ pub fn present(
         return Ok(());
     }
     let app = win.app_handle().clone();
+    let schedule_app = app.clone();
     app.run_on_main_thread(move || {
         let Some(f) = ACTIVE.lock().unwrap().clone().filter(|f| f.epoch == epoch) else {
             return;
@@ -1460,7 +1988,7 @@ pub fn present(
             Some("session")
         } else if !phase_ok {
             Some("phase")
-        } else if foreground(f.draft || f.lobby_card) != Some(bounds) {
+        } else if foreground_client_bounds(f.draft || f.lobby_card) != Some(bounds) {
             Some("foreground")
         } else if kind == "cards" && snapshot.status.current_queue_id != Some(2400) {
             Some("queue")
@@ -1475,10 +2003,17 @@ pub fn present(
                     f.draft, f.tab
                 ),
             );
-            clear_badges();
-            hide_history(&win);
+            if reason == "foreground" {
+                // 切换窗口 / 分辨率变化的瞬时帧：稍等新内容重画，别立刻把整片徽章清掉
+                schedule_clear_badges(&schedule_app, 900);
+            } else {
+                cancel_pending_clear();
+                clear_badges();
+                hide_history(&win);
+            }
             return;
         }
+        cancel_pending_clear();
         if kind == "renew" && f.scan {
             let mut stamp = CARDS_AT.lock().unwrap();
             if stamp.is_some() {
@@ -1614,13 +2149,14 @@ fn no_draft_badges_in_game() {
     assert!(!f.accepts("history", &[]));
     assert!(!f.accepts("cards", &rows[..2]));
     f.scan = true;
-    assert!(!f.accepts("cards", &rows[..1]));
+    assert!(!f.accepts("cards", &[]));
+    assert!(f.accepts("cards", &rows[..1]));
     assert!(f.accepts("cards", &rows[1..3]));
 }
 
-/// 局内海克斯三选一：每张卡两个 label（卡内评级信息 + 卡上短说明），四张卡 8 个也放行；越界/超宽拒绝
+/// 局内海克斯三选一：每张卡只有一个卡内评级 label，最多 4 张卡；越界/超宽拒绝
 #[test]
-fn accepts_ingame_augment_card_layers() {
+fn accepts_ingame_augment_card_labels() {
     let mut f = Frame {
         x: 0,
         y: 0,
@@ -1644,16 +2180,16 @@ fn accepts_ingame_augment_card_layers() {
         h,
         pixels: String::new(),
     };
-    let mut two = vec![label(260, 120, 420, 80), label(260, 300, 420, 160)];
+    let mut two = vec![label(260, 300, 420, 160), label(560, 300, 420, 160)];
     assert!(f.accepts("cards", &two));
-    // 四张卡 × 2 层 = 8 个放行，超过 8 个拒绝
-    let mut eight: Vec<Label> = (0..8)
-        .map(|i| label(260 + (i % 4) * 300, if i < 4 { 120 } else { 300 }, 280, 100))
+    // 四张卡 = 4 个放行，第 5 个拒绝
+    let mut four: Vec<Label> = (0..4)
+        .map(|i| label(260 + i * 300, 300, 280, 100))
         .collect();
-    assert!(f.accepts("cards", &eight));
-    eight.push(label(260, 120, 280, 100));
-    assert!(!f.accepts("cards", &eight));
-    // 卡内信息块掉到屏幕底部 / 顶部说明框顶出安全带 / 超过 1/3 屏宽都拒绝
+    assert!(f.accepts("cards", &four));
+    four.push(label(260, 300, 280, 100));
+    assert!(!f.accepts("cards", &four));
+    // 卡内信息块掉到屏幕底部 / 顶出安全带 / 超过 1/3 屏宽都拒绝
     two[1].y = 900;
     assert!(!f.accepts("cards", &two));
     two[1].y = 300;
@@ -2215,4 +2751,70 @@ fn accepts_draft_combined_team_bench_and_skin_labels() {
     assert!(!f.accepts("draft", &[]));
     f.draft = false;
     assert!(!f.accepts("draft", &labels));
+}
+
+#[test]
+fn spell_timer_warns_once_at_five_seconds_and_expires() {
+    let now = Instant::now();
+    let mut timers = vec![SpellTimer {
+        key: "CHAOS|盲僧|LeeSin|0".into(),
+        champion: "盲僧".into(),
+        spell_id: 4,
+        spell_name: "闪现".into(),
+        ends_at: now + Duration::from_secs(300),
+        warned: false,
+    }];
+    let mut alerts = VecDeque::new();
+    // 还剩 6 秒时不提醒
+    collect_due_alerts(&mut timers, now + Duration::from_secs(294), &mut alerts);
+    assert!(alerts.is_empty());
+    // 进入 5 秒区提醒一次
+    collect_due_alerts(&mut timers, now + Duration::from_secs(295), &mut alerts);
+    assert_eq!(alerts.len(), 1);
+    assert_eq!(alerts[0].champion, "盲僧");
+    assert_eq!(alerts[0].spell_name, "闪现");
+    assert_eq!(alerts[0].seconds, 5);
+    // 同一次计时不重复提醒
+    collect_due_alerts(&mut timers, now + Duration::from_secs(297), &mut alerts);
+    assert_eq!(alerts.len(), 1);
+    // 到点自动移除，也不再补提醒
+    collect_due_alerts(&mut timers, now + Duration::from_secs(301), &mut alerts);
+    assert!(timers.is_empty());
+    assert_eq!(alerts.len(), 1);
+}
+
+#[test]
+fn spell_timer_short_cooldown_alerts_immediately_with_real_seconds() {
+    let now = Instant::now();
+    let mut timers = vec![SpellTimer {
+        key: "k".into(),
+        champion: "锤石".into(),
+        spell_id: 4,
+        spell_name: "闪现".into(),
+        ends_at: now + Duration::from_millis(4_200),
+        warned: false,
+    }];
+    let mut alerts = VecDeque::new();
+    collect_due_alerts(&mut timers, now, &mut alerts);
+    assert_eq!(alerts.len(), 1);
+    assert_eq!(alerts[0].seconds, 5);
+}
+
+#[test]
+fn spell_dock_rect_sits_right_above_minimap_and_alert_is_above_dock() {
+    let (dx, dy, dw, dh) = spell_dock_rect(0, 0, 1920, 1080, 1.0);
+    assert_eq!(dw, 162);
+    assert_eq!(dh, 282);
+    assert_eq!(dx, 1920 - 162 - 14);
+    assert_eq!(dy, (1080.0 * 0.78) as i32 - 282);
+    assert!(dx + dw <= 1920);
+    assert!(dy + dh <= 1080);
+
+    let (ax, ay, aw, ah) = spell_alert_rect(0, 0, 1920, 1080, 1.0);
+    assert_eq!(aw, 360);
+    assert_eq!(ah, 48);
+    // 提醒贴在技能计时栏正上方、右侧对齐，不再占顶部击杀播报区域
+    assert_eq!(ax + aw, dx + dw);
+    assert_eq!(ay + ah, dy - 8);
+    assert!(ay > 1080 / 3);
 }

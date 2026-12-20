@@ -342,10 +342,10 @@ export function badge({x,y,w,h,first,color}:Spec) {
 }
 
 /**
- * 局内海克斯三选一的「虎牙风」信息卡几何：
- * - info：卡片内部下方（分隔线 + 大号评级 ‹S› + 选取率 + 小字提示）；
- * - tip：卡片正上方的短说明浮窗（圆角边框，一行小图标 + 最多两行说明）。
+ * 局内海克斯三选一的信息卡几何：
+ * info：卡片内部下方（分隔线 + 大号评级 ‹S› + 选取率 + 小字提示）。
  * 位置按卡片宽度比例推算，卡片中心与现有固定槽位一致，OCR 只负责认领是哪张卡。
+ * infoY 从 0.415 下移到 0.45：卡面描述较长时（如「王冠之重」）分隔线不会再压到描述最后一行。
  */
 export function augmentCardBox(bounds: Bounds, cards: Anchor[], index: number) {
   const c = cards[index];
@@ -365,16 +365,11 @@ export function augmentCardBox(bounds: Bounds, cards: Anchor[], index: number) {
   const titleY = 0.31 + Math.min(...cards.map((m) => m.centerY)) * 0.36;
   const centerY = titleY * bounds.height;
   const boxX = Math.round(cx - cardW / 2);
-  const infoY = Math.round(centerY + cardW * 0.415);
+  const infoY = Math.round(centerY + cardW * 0.45);
   const infoH = Math.round(cardW * 0.36);
-  const tipH = Math.round(cardW * 0.24);
-  // 顶部安全带：与 hud.rs 的 cards 校验一致（y >= H/12），避免识别中心偏上时整组标签被拒
-  const minTipY = Math.round(bounds.height / 12) + 2;
-  const tipY = Math.max(minTipY, Math.round(centerY - cardW * 0.866 - tipH - cardW * 0.022));
   return {
     cardW,
     info: { x: boxX, y: infoY, w: cardW, h: infoH },
-    tip: { x: boxX, y: tipY, w: cardW, h: tipH },
   };
 }
 
@@ -385,36 +380,6 @@ function encodeCanvas(canvas: HTMLCanvasElement): string {
   return btoa(raw);
 }
 
-function wrapCanvasText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxW: number,
-  maxLines: number,
-): string[] {
-  const lines: string[] = [];
-  let cur = "";
-  for (const ch of Array.from(text)) {
-    if (ctx.measureText(cur + ch).width <= maxW) {
-      cur += ch;
-      continue;
-    }
-    if (lines.length === maxLines - 1) {
-      let cut = cur;
-      while (cut && ctx.measureText(cut + "…").width > maxW) cut = cut.slice(0, -1);
-      lines.push(cut + "…");
-      return lines;
-    }
-    if (cur.trim()) lines.push(cur.trim());
-    cur = ch.trimStart();
-  }
-  if (cur.trim()) lines.push(cur.trim());
-  return lines.slice(0, maxLines);
-}
-
-/**
- * 卡片内部下方信息块：细分隔线 → 大号评级（金色 S / 红色 A / 青色 B / 灰色 C）→
- * 选取率 → 一行小字提示，主次分明一眼看出该选哪张。
- */
 export function augmentCardInfoLabel(spec: {
   x: number; y: number; w: number; h: number;
   grade: string; color: string; pickText: string; note: string;
@@ -461,70 +426,6 @@ export function augmentCardInfoLabel(spec: {
   ctx.font = font(noteSize, 500);
   ctx.fillStyle = ink("sub") || ink("slate");
   ctx.fillText(fitText(ctx, note, w * 0.88), w / 2, Math.round(h * 0.86));
-  return { x, y, w, h, pixels: encodeCanvas(canvas) };
-}
-
-/**
- * 卡片正上方的短说明浮窗：深色半透明圆角框 + 左侧星标 + 最多两行说明。
- * 让玩家不用盯完卡面长文也能先抓住这张海克斯的玩法重点。
- */
-export function augmentTipLabel(spec: {
-  x: number; y: number; w: number; h: number; brief: string; color: string;
-}) {
-  const { x, y, w, h, brief, color } = spec;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
-  const theme = getComputedStyle(document.documentElement);
-  const ink = (t: string) => theme.getPropertyValue("--hud-" + t).trim();
-  const accent = ink(color) || ink("gold");
-  const r = Math.max(6, Math.min(14, Math.round(h * 0.17)));
-  ctx.beginPath();
-  ctx.roundRect(1, 1, w - 2, h - 2, r);
-  ctx.fillStyle = "rgba(5, 14, 24, 0.74)";
-  ctx.fill();
-  ctx.lineWidth = Math.max(1.2, Math.round(h * 0.022));
-  ctx.strokeStyle = "rgba(240, 230, 210, 0.72)";
-  ctx.stroke();
-
-  // 左侧圆形星标
-  const pad = Math.max(6, Math.round(h * 0.14));
-  const iconR = Math.max(8, Math.round(h * 0.24));
-  const icx = pad + iconR;
-  const icy = h / 2;
-  ctx.beginPath();
-  ctx.arc(icx, icy, iconR, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(7, 20, 32, 0.9)";
-  ctx.fill();
-  ctx.lineWidth = Math.max(1.2, Math.round(iconR * 0.14));
-  ctx.strokeStyle = accent;
-  ctx.stroke();
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 4;
-    const rad = i % 2 === 0 ? iconR * 0.62 : iconR * 0.24;
-    const px = icx + Math.cos(a) * rad;
-    const py = icy + Math.sin(a) * rad;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-  ctx.fillStyle = accent;
-  ctx.fill();
-
-  // 说明文字（最多两行）
-  const textX = icx + iconR + Math.max(6, Math.round(h * 0.14));
-  const maxW = Math.max(20, w - textX - pad);
-  const size = Math.max(10, Math.round(w * 0.056));
-  ctx.font = `600 ${size}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = ink("ink");
-  const lines = wrapCanvasText(ctx, brief.replace(/\s+/g, " ").trim(), maxW, 2);
-  const lineH = Math.round(size * 1.3);
-  const startY = h / 2 - ((lines.length - 1) * lineH) / 2;
-  lines.forEach((line, i) => ctx.fillText(line, textX, Math.round(startY + i * lineH)));
   return { x, y, w, h, pixels: encodeCanvas(canvas) };
 }
 

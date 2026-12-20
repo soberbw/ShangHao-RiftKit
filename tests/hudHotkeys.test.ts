@@ -33,9 +33,12 @@ describe("局内快捷键", () => {
       enabled: true,
       scoreboardVk: 0,
       buildVk: 0x77,
+      spellTimerMode: "direct",
+      spellTimerVk: 0x78,
     });
     expect(hotkeyLabel(0)).toBe("Tab");
     expect(hotkeyLabel(0x77)).toBe("F8");
+    expect(hotkeyLabel(0x78)).toBe("F9");
   });
 
   it("旧配置或损坏配置收敛成合法值", () => {
@@ -44,17 +47,33 @@ describe("局内快捷键", () => {
       enabled: false,
       scoreboardVk: 0,
       buildVk: 0x77,
+      spellTimerMode: "direct",
+      spellTimerVk: 0x78,
     });
     // 旧版本单独的战况键（detailVk）已合并进计分板键：读取旧存档时忽略该字段
     expect(normalizeHotkeys({ enabled: true, scoreboardVk: 0x09, detailVk: 0x41, buildVk: 0x78 })).toEqual({
       enabled: true,
       scoreboardVk: 0x09,
       buildVk: 0x78,
+      spellTimerMode: "direct",
+      spellTimerVk: 0x78,
+    });
+    // 技能计时显示方式与新按键可单独保存；非法值回落到默认
+    expect(
+      normalizeHotkeys({ spellTimerMode: "tab", spellTimerVk: 0x76, buildVk: 0x77 }),
+    ).toMatchObject({ spellTimerMode: "tab", spellTimerVk: 0x76 });
+    expect(normalizeHotkeys({ spellTimerMode: "weird", spellTimerVk: 999 })).toMatchObject({
+      spellTimerMode: "direct",
+      spellTimerVk: 0x78,
     });
   });
 
-  it("两个动作各自对应唯一配置字段，不再有单独的战况分析键", () => {
-    expect(HUD_HOTKEY_ACTIONS.map((a) => a.id)).toEqual(["scoreboard", "build"]);
-    expect(HUD_HOTKEY_ACTIONS.map((a) => HOTKEY_FIELD[a.id])).toEqual(["scoreboardVk", "buildVk"]);
+  it("三个动作各自对应唯一配置字段，不再有单独的战况分析键", () => {
+    expect(HUD_HOTKEY_ACTIONS.map((a) => a.id)).toEqual(["scoreboard", "build", "spellTimer"]);
+    expect(HUD_HOTKEY_ACTIONS.map((a) => HOTKEY_FIELD[a.id])).toEqual([
+      "scoreboardVk",
+      "buildVk",
+      "spellTimerVk",
+    ]);
   });
 });

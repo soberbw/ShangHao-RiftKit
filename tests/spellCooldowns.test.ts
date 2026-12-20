@@ -3,6 +3,9 @@ import {
   cooldownSecondsFor,
   formatCooldownClock,
   resolveSummonerSpell,
+  SPELL_WARN_MS,
+  spellAlertText,
+  spellTimerKey,
 } from "@/features/cooldowns/spellMeta";
 import { parseLiveGame } from "@/features/prophet/liveTactics";
 
@@ -59,5 +62,24 @@ describe("敌方召唤师技能计时数据", () => {
     expect(live?.players).toHaveLength(2);
     expect(live?.players[0].spells?.map((s) => s.id)).toEqual([4, 32]);
     expect(live?.players[1].spells?.map((s) => s.id)).toEqual([4, 14]);
+  });
+});
+
+describe("技能计时 key 与就绪提醒文案", () => {
+  it("同一玩家的两个技能槽位 key 不同，不同玩家/阵营也区分", () => {
+    const a = { team: "CHAOS", name: "敌方B", championName: "Darius" };
+    const b = { team: "CHAOS", name: "敌方C", championName: "Darius" };
+    expect(spellTimerKey(a, 0)).not.toBe(spellTimerKey(a, 1));
+    expect(spellTimerKey(a, 0)).not.toBe(spellTimerKey(b, 0));
+    expect(spellTimerKey(a, 0)).not.toBe(spellTimerKey({ ...a, team: "ORDER" }, 0));
+    // 没有召唤师名时退回英雄名，不产生空 key
+    expect(spellTimerKey({ team: "CHAOS", name: "", championName: "LeeSin" }, 0)).toContain("LeeSin");
+  });
+
+  it("单行提醒文案简洁且带剩余秒数", () => {
+    expect(spellAlertText({ champion: "盲僧", spellName: "闪现", seconds: 5 })).toBe(
+      "敌方 盲僧 闪现还有 5 秒就绪",
+    );
+    expect(SPELL_WARN_MS).toBe(5000);
   });
 });

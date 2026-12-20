@@ -80,29 +80,29 @@ describe("计分板行外简述的左右侧", () => {
 describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留白带", () => {
   const bounds = { width: 3840, height: 2160 };
 
-  it("左侧面板：从名字右对齐锚点（0.226 面板宽）再向内让 0.03 面板宽起向右排，止于头像之前，对齐名字线", () => {
+  it("左侧面板：从名字右对齐锚点（0.226 面板宽）再向右让 0.046 面板宽起排，不再压住长名字", () => {
     const slot = noteSlot(bounds, "left", 0)!;
     const geo = tabGeometry(bounds.width, bounds.height);
-    // 左列名字右对齐到 0.226×面板宽，简述再向内让 0.03×面板宽（避开名字/召唤师 ID），间距 = 字体 34 的 0.45 倍（15）
-    expect(slot.x).toBe(Math.round(geo.panelLeft + geo.panelW * (0.226 + 0.03) + 15));
+    // 左列名字右对齐到 0.226×面板宽，简述再向右让 0.048×面板宽（避开长 ID），间距 = 字体 34 的 0.45 倍（15）
+    expect(slot.x).toBe(Math.round(geo.panelLeft + geo.panelW * (0.226 + 0.046) + 15));
     expect(slot.align).toBe("left");
-    // 终点在面板外侧边 0.395×面板宽处，给头像（≈0.421）留出余量
-    expect(slot.x + slot.w).toBe(Math.round(geo.panelLeft + geo.panelW * 0.395));
+    // 终点在面板外侧边 0.412×面板宽处，给头像（≈0.421）留出余量
+    expect(slot.x + slot.w).toBe(Math.round(geo.panelLeft + geo.panelW * 0.412));
     expect(slot.w).toBeGreaterThanOrEqual(330);
     // 与名字同一条名字线（行中心上方 0.277×行高）
     expect(slot.y).toBe(Math.round(690 - 152.28 * 0.277 - slot.h / 2));
     expect(slot.h).toBe(Math.round(152.28 * 0.4));
   });
 
-  it("右侧面板：贴名字左对齐锚点（0.304 面板宽）再向内让 0.03 面板宽向左排，文字右对齐", () => {
+  it("右侧面板：紧贴名字左缘（0.304 面板宽）向左排，落在名字前 KDA 上方，文字右对齐", () => {
     const left = noteSlot(bounds, "left", 2)!;
     const right = noteSlot(bounds, "right", 2)!;
     const geo = tabGeometry(bounds.width, bounds.height);
     expect(right.align).toBe("right");
-    expect(right.x + right.w).toBe(Math.round(geo.panelRight - geo.panelW * (0.304 + 0.03) - 15));
-    expect(right.x).toBe(Math.round(geo.panelRight - geo.panelW * 0.415));
+    expect(right.x + right.w).toBe(Math.round(geo.panelRight - geo.panelW * 0.304 - 15));
+    expect(right.x).toBe(Math.round(geo.panelRight - geo.panelW * 0.43));
     expect(right.y).toBe(left.y);
-    expect(right.w).toBeGreaterThanOrEqual(180);
+    expect(right.w).toBeGreaterThanOrEqual(290);
     expect(right.x).toBeGreaterThan(bounds.width / 2);
     expect(right.x + right.w).toBeLessThan(bounds.width);
   });
@@ -120,10 +120,10 @@ describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留
       const left = noteSlot(b, "left", row)!;
       const right = noteSlot(b, "right", row)!;
       expect(left.x).toBeGreaterThan(geo.panelLeft);
-      expect(left.x + left.w).toBeLessThanOrEqual(Math.round(geo.panelLeft + geo.panelW * 0.395));
+      expect(left.x + left.w).toBeLessThanOrEqual(Math.round(geo.panelLeft + geo.panelW * 0.412));
       expect(left.x + left.w).toBeLessThan(mid);
       expect(left.w).toBeGreaterThan(70);
-      expect(right.x).toBeGreaterThanOrEqual(Math.round(geo.panelRight - geo.panelW * 0.415));
+      expect(right.x).toBeGreaterThanOrEqual(Math.round(geo.panelRight - geo.panelW * 0.43));
       expect(right.x).toBeGreaterThan(mid);
       expect(right.w).toBeGreaterThan(50);
       for (const s of [left, right]) {
@@ -134,7 +134,7 @@ describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留
   });
 });
 
-describe("Tab 计分板段位：按队列取单双 / 灵活，其它模式取最高", () => {
+describe("Tab 计分板段位：统一显示主段位（单双优先，未定级回退灵活）", () => {
   const ranks = {
     rankSolo: "EMERALD IV",
     rankFlex: "PLATINUM II",
@@ -142,21 +142,19 @@ describe("Tab 计分板段位：按队列取单双 / 灵活，其它模式取最
     rankQueried: true,
   };
 
-  it("单双排（420）显示单双段位，灵活组排（440）显示灵活段位", () => {
+  it("任何队列都优先显示单双段位，不再被灵活段位覆盖（翡翠 IV ≠ 铂金 II）", () => {
     expect(tabRankFor(ranks, 420)).toBe("翡翠 IV");
-    expect(tabRankFor(ranks, 440)).toBe("铂金 II");
-  });
-
-  it("其它模式默认展示最高的段位（先比大段，再比小段；大师以上不分小段）", () => {
+    expect(tabRankFor(ranks, 440)).toBe("翡翠 IV");
     expect(tabRankFor(ranks, 400)).toBe("翡翠 IV");
-    expect(tabRankFor({ ...ranks, rankSolo: "GOLD I", rankFlex: "PLATINUM II" }, 2400)).toBe("铂金 II");
-    expect(tabRankFor({ rankSolo: "DIAMOND III", rankFlex: "DIAMOND II", rankQueried: true }, 0)).toBe("钻石 II");
-    expect(tabRankFor({ rankSolo: "DIAMOND I", rankFlex: "MASTER", rankQueried: true }, 490)).toBe("大师");
+    expect(tabRankFor({ ...ranks, rankSolo: "GOLD I", rankFlex: "MASTER" }, 440)).toBe("黄金 I");
   });
 
-  it("该队列未定级显示未定级；未查询 / 隐藏不占位；老缓存退回 rankTier", () => {
-    expect(tabRankFor({ rankSolo: null, rankFlex: "DIAMOND II", rankTier: "DIAMOND II", rankQueried: true }, 420)).toBe("未定级");
+  it("单双未定级时回退灵活段位；两者都没有显示未定级", () => {
+    expect(tabRankFor({ rankSolo: null, rankFlex: "DIAMOND II", rankTier: "DIAMOND II", rankQueried: true }, 420)).toBe("钻石 II");
     expect(tabRankFor({ rankSolo: null, rankFlex: null, rankTier: "未定级", rankQueried: true }, 400)).toBe("未定级");
+  });
+
+  it("未查询 / 隐藏不占位；老缓存退回 rankTier", () => {
     expect(tabRankFor({ rankSolo: null, rankFlex: null, rankTier: "未查询", rankQueried: false }, 420)).toBeNull();
     expect(tabRankFor({ rankSolo: null, rankFlex: null, rankTier: "隐藏", rankQueried: false }, 420)).toBeNull();
     expect(tabRankFor({ rankTier: "GOLD II" }, 440)).toBe("黄金 II");

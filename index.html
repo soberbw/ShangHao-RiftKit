@@ -51,13 +51,19 @@
         background: #061620;
         color: #f0e6d2;
       }
+      /* 技能计时侧栏是透明羽化窗口，启动占位直接隐藏，避免闪一块白底/黑底 */
+      html[data-shell="spell-dock"],
+      html[data-shell="spell-dock"] body {
+        background: transparent !important;
+      }
+      html[data-shell="spell-dock"] #boot-splash { display: none; }
     </style>
     <script>
       // 尽早标记 HUD 浮层外壳，首帧就是深色底
       (function () {
         try {
           var m = new URLSearchParams(location.search).get("mode");
-          if (m === "tactics-overlay" || m === "build-overlay" || m === "augment-overlay") {
+          if (m === "tactics-overlay" || m === "build-overlay" || m === "augment-overlay" || m === "spell-dock") {
             document.documentElement.setAttribute("data-shell", m);
           }
         } catch (e) {}

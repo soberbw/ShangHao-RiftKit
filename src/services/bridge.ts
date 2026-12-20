@@ -1,4 +1,4 @@
-import type { HudHotkeysConfig } from "@/features/hud/hotkeys";
+import { hotkeyLabel, type HudHotkeysConfig } from "@/features/hud/hotkeys";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { isLaneMode } from "@/data/modeLabels";
@@ -234,6 +234,16 @@ export const desktopBridge = {
   ): Promise<{ title: string; count: number } | null> {
     if (!isTauriRuntime()) return null;
     return tauriInvoke("apply_item_set", { title, championId, blocks });
+  },
+
+  /** 写一条前端诊断日志到 logs/hud.log（自动导入等关键流程排查用，失败不抛错） */
+  async frontendDiag(scope: string, message: string): Promise<void> {
+    if (!isTauriRuntime()) return;
+    try {
+      await tauriInvoke("frontend_diag", { scope, message });
+    } catch {
+      // 诊断日志失败不影响业务
+    }
   },
 
   async clientDiagnostics(): Promise<{
@@ -597,7 +607,9 @@ export const desktopBridge = {
   async setHudHotkeys(config: HudHotkeysConfig): Promise<void> {
     if (!isTauriRuntime()) return;
     try {
-      await tauriInvoke("set_hud_hotkeys", { config });
+      await tauriInvoke("set_hud_hotkeys", {
+        config: { ...config, spellTimerKeyLabel: hotkeyLabel(config.spellTimerVk) },
+      });
     } catch {
       // 同步失败不影响界面使用，下次启动会再推一次
     }
@@ -661,11 +673,21 @@ export const desktopBridge = {
     }
     return { ok: false, message: "需要桌面客户端连接游戏后才能查询战绩" };
   },
-  /** 把当前对局的战报行交给后台，进入选人后自动发到队伍聊天 */
-  async setAutoBroadcast(lines: string[], sessionId: string): Promise<void> {
+  /** 把结构化队内战报交给后台：等全员选完、数据查全后由后台核验楼层并自动发到队伍聊天 */
+  async setAutoBroadcast(
+    doc: {
+      header: string;
+      entries: Array<{ slotId: string; puuid: string; floorIndex: number; line: string }>;
+    },
+    sessionId: string,
+  ): Promise<void> {
     if (!isTauriRuntime()) return;
     try {
-      await tauriInvoke("set_auto_broadcast", { lines, sessionId });
+      await tauriInvoke("set_auto_broadcast", {
+        sessionId,
+        header: doc.header,
+        entries: doc.entries,
+      });
     } catch {
       // 播报同步失败不影响主流程，下次对局刷新时会重试
     }

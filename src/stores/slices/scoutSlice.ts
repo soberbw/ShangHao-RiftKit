@@ -121,9 +121,25 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
   },
 
   applyLobbySlotsEvent: ({ sessionId, slots, version }) => {
-    const { clientStatus, slotsVersion } = get();
+    const { clientStatus, slotsVersion, slotsSessionId, liveLobbySlots } = get();
     if (version <= slotsVersion) return;
     if (slots.length && clientStatus.lobbySessionId && sessionId !== clientStatus.lobbySessionId) return;
-    set({ liveLobbySlots: slots, slotsSessionId: sessionId, slotsVersion: version });
+    // 同一场次的渐进推送（每名玩家查完就推一次）只合并、不整表覆盖：
+    // 半成品列表如果直接盖掉完整阵容，界面和 HUD 会每轮「消失 → 重新出现」，看起来一直在闪。
+    let next = slots;
+    if (
+      slots.length > 0 &&
+      sessionId &&
+      sessionId === slotsSessionId &&
+      liveLobbySlots.length > 0
+    ) {
+      const incoming = new Map(slots.map((s) => [s.slotId, s]));
+      const merged = liveLobbySlots.map((s) => incoming.get(s.slotId) ?? s);
+      for (const s of slots) {
+        if (!liveLobbySlots.some((p) => p.slotId === s.slotId)) merged.push(s);
+      }
+      next = merged;
+    }
+    set({ liveLobbySlots: next, slotsSessionId: sessionId, slotsVersion: version });
   },
 });

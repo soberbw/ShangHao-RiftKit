@@ -468,34 +468,11 @@ pub(crate) fn query_ux_install_dir_win32() -> Option<PathBuf> {
     None
 }
 
-/// sysinfo 兜底：进程内枚举 + PEB 命令行。
-fn query_ux_cmdline_sysinfo() -> Option<LcuLockfile> {
-    use sysinfo::{ProcessesToUpdate, System};
-    let mut sys = System::new();
-    sys.refresh_processes(ProcessesToUpdate::All, true);
-    for proc_info in sys.processes().values() {
-        let name = proc_info.name().to_string_lossy().to_ascii_lowercase();
-        if name.contains("leagueclientux") || name == "leagueclient.exe" {
-            let parts = proc_info.cmd();
-            if parts.is_empty() {
-                continue;
-            }
-            let cmdline: String = parts
-                .iter()
-                .map(|p| p.to_string_lossy())
-                .collect::<Vec<_>>()
-                .join(" ");
-            if let Some(cred) = parse_ux_cmdline_credentials(&cmdline) {
-                return Some(cred);
-            }
-        }
-    }
-    None
-}
-
-/// 优先 Win32 直读（对局先知同款），再退回 sysinfo，最后才是 PowerShell/WMI。
+/// 优先 Win32 直读（对局先知同款），拿不到再退回 PowerShell/WMI。
+/// 以前中间还有一层 sysinfo，但它和 Win32 读的是同一份进程/命令行数据、还更常漏高权限客户端，
+/// 去掉后安装包能少编译一大块进程枚举代码。
 pub(crate) fn query_ux_cmdline_native() -> Option<LcuLockfile> {
-    query_ux_cmdline_win32().or_else(query_ux_cmdline_sysinfo)
+    query_ux_cmdline_win32()
 }
 
 pub(crate) fn query_ux_cmdline() -> Option<LcuLockfile> {

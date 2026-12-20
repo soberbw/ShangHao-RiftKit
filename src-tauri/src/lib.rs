@@ -100,8 +100,8 @@ struct AppRuntime {
     vault_dir: std::path::PathBuf,
     lcu: Arc<LcuService>,
     automation_rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
-    /// 前端生成的战力速览行，选人阶段由后台直接发到队伍聊天
-    auto_broadcast: Arc<tokio::sync::RwLock<(String, Vec<String>)>>,
+    /// 前端生成的战力速览（头部 + 每席位一行带 puuid），选人阶段由后台核验后发到队伍聊天
+    auto_broadcast: Arc<tokio::sync::RwLock<(String, crate::features::AutoBroadcastDoc)>>,
     exit_on_close: Arc<AtomicBool>,
 }
 
@@ -215,6 +215,22 @@ fn load_app_config(state: State<'_, AppRuntime>, key: String) -> Option<Value> {
         .ok()
         .flatten()
         .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
+}
+
+/// 前端把关键业务流程（如选人自动导入）写进 logs/hud.log，排查「没触发 / 失败被吞」。
+#[tauri::command]
+fn frontend_diag(scope: String, message: String) {
+    let scope: String = scope
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+        .take(24)
+        .collect();
+    let message: String = message
+        .replace(['\r', '\n'], " ")
+        .chars()
+        .take(400)
+        .collect();
+    crate::game_ui::diag(&format!("web-{scope}"), &message);
 }
 
 /// 读取状态中心缓存的双方阵容（窗口打开时先渲染，再等事件增量）
@@ -671,6 +687,89 @@ fn build_ready(app: tauri::AppHandle) {
     hud::reveal_build(&app);
     #[cfg(not(windows))]
     let _ = app;
+}
+
+/// 记录一个敌方召唤师技能倒计时（Tab 战况面板里点击技能图标触发）。
+#[tauri::command]
+fn start_spell_timer(
+    key: String,
+    champion: String,
+    spell_id: u32,
+    spell_name: String,
+    seconds: u32,
+) {
+    #[cfg(windows)]
+    hud::start_spell_timer(&key, &champion, spell_id, &spell_name, seconds);
+    #[cfg(not(windows))]
+    let _ = (key, champion, spell_id, spell_name, seconds);
+}
+
+/// 取消一个召唤师技能倒计时（右键技能图标触发）。
+#[tauri::command]
+fn cancel_spell_timer(key: String) {
+    #[cfg(windows)]
+    hud::cancel_spell_timer(&key);
+    #[cfg(not(windows))]
+    let _ = key;
+}
+
+/// 当前还在倒计时的召唤师技能列表（Tab 战况面板显示用）。
+#[cfg(windows)]
+#[tauri::command]
+fn spell_timers_state() -> Vec<hud::SpellTimerStatus> {
+    hud::spell_timers_state()
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn spell_timers_state() -> Vec<serde_json::Value> {
+    Vec::new()
+}
+
+/// 最近一条「技能快好了」单行提醒（提醒窗轮询兜底用）。
+#[cfg(windows)]
+#[tauri::command]
+fn latest_spell_alert() -> Option<(u64, hud::SpellAlert)> {
+    hud::latest_spell_alert()
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn latest_spell_alert() -> Option<(u64, serde_json::Value)> {
+    None
+}
+
+/// 提醒窗把内容画好后回调，后端确认序号未过期才显示窗口。
+#[tauri::command]
+fn spell_alert_ready(app: tauri::AppHandle, epoch: u64) {
+    #[cfg(windows)]
+    hud::spell_alert_ready(&app, epoch);
+    #[cfg(not(windows))]
+    let _ = (app, epoch);
+}
+
+/// 技能计时侧栏当前的显示模式与收起/展开按键名（侧栏顶部展示用）。
+#[cfg(windows)]
+#[tauri::command]
+fn spell_dock_info() -> hud::SpellDockInfo {
+    hud::spell_dock_info()
+}
+
+#[cfg(not(windows))]
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SpellDockInfoStub {
+    tab_mode: bool,
+    key_label: String,
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn spell_dock_info() -> SpellDockInfoStub {
+    SpellDockInfoStub {
+        tab_mode: false,
+        key_label: "F9".into(),
+    }
 }
 
 /// 选人阶段快照：候选英雄卡 / 双方队伍 / 备战席 / 是否轮到自己。
@@ -1236,6 +1335,23 @@ async fn client_diagnostics(state: State<'_, AppRuntime>) -> Result<serde_json::
 /// 这是 LCU 的公开能力（/lol-item-sets/v1/item-sets/{summonerId}/sets），
 /// 不读内存、不改游戏文件；写进去之后商店的「配装方案」页就能直接点。
 /// 关键点：**保留用户已有方案**，只在最前面插入我们这一条。
+/// 配装写入遇到这些错误说明客户端还没就绪/接口短暂不可用（选人刚切入时常见 404 No active delegate），
+/// 值得稍等重试；400 之类的参数错误重试也没用，直接返回。
+fn item_set_retryable(error: &str) -> bool {
+    if error.contains("LCU HTTP 400") {
+        return false;
+    }
+    error.contains("LCU 请求失败")
+        || error.contains("LCU HTTP 404")
+        || error.contains("LCU HTTP 409")
+        || error.contains("LCU HTTP 429")
+        || error.contains("LCU HTTP 5")
+        || error.contains("summonerId")
+        || error.contains("还没连上客户端")
+        || error.contains("配装回读失败")
+        || error.contains("客户端未确认配装方案")
+}
+
 #[tauri::command]
 async fn apply_item_set(
     state: State<'_, AppRuntime>,
@@ -1246,26 +1362,61 @@ async fn apply_item_set(
     static SHOP_WRITE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     let _guard = SHOP_WRITE.lock().await;
     let mut last_error = String::new();
+    let mut succeeded: Option<serde_json::Value> = None;
     for attempt in 0..3u8 {
+        crate::game_ui::diag(
+            "itemset",
+            &format!(
+                "apply attempt={} champion={:?} blocks={}",
+                attempt + 1,
+                champion_id,
+                blocks.len()
+            ),
+        );
         match apply_item_set_once(state.inner(), &title, champion_id, &blocks).await {
-            Ok(result) => return Ok(result),
+            Ok(result) => {
+                crate::game_ui::diag(
+                    "itemset",
+                    &format!(
+                        "apply ok attempt={} champion={:?} sets={}",
+                        attempt + 1,
+                        champion_id,
+                        result.get("count").and_then(|v| v.as_u64()).unwrap_or(0)
+                    ),
+                );
+                succeeded = Some(result);
+                break;
+            }
             Err(error) => {
-                let transport = error.contains("LCU 请求失败");
+                crate::game_ui::diag(
+                    "itemset",
+                    &format!(
+                        "apply fail attempt={} champion={:?}: {}",
+                        attempt + 1,
+                        champion_id,
+                        error
+                    ),
+                );
+                let retryable = item_set_retryable(&error);
                 last_error = error;
-                if !transport || attempt == 2 {
+                if !retryable || attempt == 2 {
                     break;
                 }
-                // 客户端重启/切号后旧端口会失效：清掉凭证缓存、重新读 lockfile 再试一次
-                state.lcu.clear_cached_cred().await;
-                tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+                // 客户端重启/切号后旧端口会失效：先清凭证缓存；其余情况只短暂退避等接口就绪
+                if last_error.contains("LCU 请求失败") || last_error.contains("LCU HTTP 404") {
+                    state.lcu.clear_cached_cred().await;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(
+                    350 * u64::from(attempt + 1),
+                ))
+                .await;
             }
         }
     }
+    if let Some(result) = succeeded {
+        return Ok(result);
+    }
     if last_error.contains("LCU 请求失败") {
-        crate::game_ui::diag(
-            "itemset",
-            &format!("apply failed after retry: {last_error}"),
-        );
         return Err("连接游戏客户端失败（客户端可能刚重启、切号或正忙）。请确认客户端仍在登录状态，再点一次「导入商店配装」".into());
     }
     Err(last_error)
@@ -1453,16 +1604,29 @@ fn runtime_info() -> serde_json::Value {
 async fn set_auto_broadcast(
     state: State<'_, AppRuntime>,
     session_id: String,
-    lines: Vec<String>,
+    header: String,
+    entries: Vec<crate::features::AutoBroadcastEntry>,
 ) -> Result<(), String> {
-    let cleaned: Vec<String> = lines
+    let cleaned_entries: Vec<crate::features::AutoBroadcastEntry> = entries
         .into_iter()
-        .map(|l| l.trim().to_string())
-        .filter(|l| !l.is_empty())
+        .filter_map(|mut entry| {
+            entry.line = entry.line.trim().to_string();
+            entry.slot_id = entry.slot_id.trim().to_string();
+            entry.puuid = entry.puuid.trim().to_string();
+            if entry.line.is_empty() {
+                None
+            } else {
+                Some(entry)
+            }
+        })
         .take(12)
         .collect();
+    let doc = crate::features::AutoBroadcastDoc {
+        header: header.trim().chars().take(40).collect(),
+        entries: cleaned_entries,
+    };
     if state.state.lobby_session_id().as_deref() == Some(&session_id) {
-        *state.auto_broadcast.write().await = (session_id, cleaned);
+        *state.auto_broadcast.write().await = (session_id, doc);
     }
     Ok(())
 }
@@ -1691,7 +1855,23 @@ fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(
             .map(|n| n.clamp(0, 255) as i32)
             .unwrap_or(fallback)
     };
-    hud::set_hotkeys(enabled, vk("scoreboardVk", 0), vk("buildVk", 0x77));
+    let spell_tab_mode = config
+        .get("spellTimerMode")
+        .and_then(|v| v.as_str())
+        .map(|s| s == "tab")
+        .unwrap_or(false);
+    let spell_key_label = config
+        .get("spellTimerKeyLabel")
+        .and_then(|v| v.as_str())
+        .unwrap_or("F9");
+    hud::set_hotkeys(
+        enabled,
+        vk("scoreboardVk", 0),
+        vk("buildVk", 0x77),
+        vk("spellTimerVk", 0x78),
+        spell_tab_mode,
+        spell_key_label,
+    );
     if !enabled {
         hud::hide_panels(&app);
     }
@@ -2454,17 +2634,20 @@ fn dismiss_desktop_notice(app: tauri::AppHandle) {
     });
 }
 
-/// 局内顶部「技能计时」浮窗：默认隐藏，进入对局后由 hud 定位显示（F9 可开关）。
-fn ensure_cd_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
-    tauri::WebviewWindowBuilder::new(
+/// 局内「技能就绪」单行提醒浮窗：默认隐藏，敌方技能剩 5 秒时由 hud 轮询触发显示 2.7 秒。
+fn ensure_spell_alert_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
+    if let Some(win) = app.get_webview_window("spell-alert") {
+        return Ok(win);
+    }
+    let win = tauri::WebviewWindowBuilder::new(
         app,
-        "cooldown-overlay",
-        tauri::WebviewUrl::App("index.html?mode=cooldown-overlay".into()),
+        "spell-alert",
+        tauri::WebviewUrl::App("index.html?mode=spell-alert".into()),
     )
-    .title("技能计时")
-    .inner_size(660.0, 92.0)
+    .title("技能就绪提醒")
+    .inner_size(360.0, 48.0)
     .transparent(false)
-    .background_color(tauri::window::Color(8, 21, 33, 255))
+    .background_color(tauri::window::Color(6, 22, 32, 255))
     .shadow(false)
     .decorations(false)
     .resizable(false)
@@ -2473,7 +2656,38 @@ fn ensure_cd_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindo
     .focused(false)
     .focusable(false)
     .always_on_top(true)
-    .build()
+    .build()?;
+    apply_rounded_corners(&win);
+    let _ = win.set_ignore_cursor_events(true);
+    Ok(win)
+}
+
+/// 局内「敌方技能计时」侧栏：窄竖条停在小地图正上方，直接浮现或跟随 Tab 显示。
+fn ensure_spell_dock_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
+    if let Some(win) = app.get_webview_window("spell-dock") {
+        return Ok(win);
+    }
+    let win = tauri::WebviewWindowBuilder::new(
+        app,
+        "spell-dock",
+        tauri::WebviewUrl::App("index.html?mode=spell-dock".into()),
+    )
+    .title("敌方技能计时")
+    .inner_size(162.0, 282.0)
+    // 透明窗口 + 前端蒙版羽化：只浮出很淡的半透明行底和技能图标，不铺整块黑底
+    .transparent(true)
+    .background_color(tauri::window::Color(0, 0, 0, 0))
+    .shadow(false)
+    .decorations(false)
+    .resizable(false)
+    .visible(false)
+    .skip_taskbar(true)
+    .focused(false)
+    .focusable(false)
+    .always_on_top(true)
+    .build()?;
+    let _ = win.set_ignore_cursor_events(false);
+    Ok(win)
 }
 
 /// 局内「出装跟随」浮窗：默认隐藏，按 F8 呼出/收起（由 hud 的按键循环负责显示/隐藏）。
@@ -2518,8 +2732,9 @@ fn ensure_tactics_window(app: &tauri::AppHandle) -> tauri::Result<tauri::Webview
     .focusable(false)
     .always_on_top(true)
     .build()?;
-    // 纯展示浮层：鼠标事件全部穿透给游戏，右键/点击都不会被这个窗口接住（更不会弹右键菜单）
-    let _ = win.set_ignore_cursor_events(true);
+    // 五路对位里的敌方召唤师技能图标需要点击记冷却，所以窗口不再整体穿透鼠标；
+    // 但保持 focusable(false)，点击不会抢走游戏焦点。
+    let _ = win.set_ignore_cursor_events(false);
     Ok(win)
 }
 
@@ -2845,7 +3060,7 @@ pub fn run() {
     let automation_rules = Arc::new(tokio::sync::RwLock::new(AutomationRulesConfig::default()));
     let auto_broadcast = Arc::new(tokio::sync::RwLock::new((
         String::new(),
-        Vec::<String>::new(),
+        crate::features::AutoBroadcastDoc::default(),
     )));
     // 关闭主窗口固定最小化到系统托盘（不提供选项）；只有托盘「彻底退出」等显式退出才真正结束进程
     let exit_on_close = Arc::new(AtomicBool::new(false));
@@ -2931,6 +3146,7 @@ pub fn run() {
             get_cached_lobby_slots,
             save_app_config,
             load_app_config,
+            frontend_diag,
             set_client_path,
             get_cached_matches,
             list_local_identities,
@@ -2953,6 +3169,12 @@ pub fn run() {
             build_state,
             tactics_ready,
             build_ready,
+            start_spell_timer,
+            cancel_spell_timer,
+            spell_timers_state,
+            latest_spell_alert,
+            spell_alert_ready,
+            spell_dock_info,
             sync_automation_rules,
             list_player_notes,
             upsert_player_note,
@@ -3111,13 +3333,23 @@ pub fn run() {
                             }
                         }
                     });
-                    // 局内顶部技能计时条同样预建隐藏
+                    // 技能就绪单行提醒窗同样预建隐藏
                     std::thread::sleep(std::time::Duration::from_millis(900));
-                    let inner_cd = handle.clone();
+                    let inner_alert = handle.clone();
                     let _ = handle.run_on_main_thread(move || {
-                        if inner_cd.get_webview_window("cooldown-overlay").is_none() {
-                            if let Err(e) = ensure_cd_window(&inner_cd) {
-                                eprintln!("[overlay] 技能计时浮窗预创建失败: {e}");
+                        if inner_alert.get_webview_window("spell-alert").is_none() {
+                            if let Err(e) = ensure_spell_alert_window(&inner_alert) {
+                                eprintln!("[overlay] 技能提醒浮窗预创建失败: {e}");
+                            }
+                        }
+                    });
+                    // 敌方技能计时侧栏同样预建隐藏
+                    std::thread::sleep(std::time::Duration::from_millis(900));
+                    let inner_dock = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if inner_dock.get_webview_window("spell-dock").is_none() {
+                            if let Err(e) = ensure_spell_dock_window(&inner_dock) {
+                                eprintln!("[overlay] 技能计时侧栏预创建失败: {e}");
                             }
                         }
                     });
@@ -3240,6 +3472,26 @@ pub fn run() {
         }
         _ => {}
     });
+}
+
+#[cfg(test)]
+mod itemset_tests {
+    use super::item_set_retryable;
+
+    #[test]
+    fn retries_only_transient_lcu_failures() {
+        assert!(item_set_retryable(
+            "LCU HTTP 404: {\"message\":\"No active delegate\"}"
+        ));
+        assert!(item_set_retryable("LCU 请求失败: connection refused"));
+        assert!(item_set_retryable("LCU HTTP 503"));
+        assert!(item_set_retryable("客户端还没登录，拿不到 summonerId"));
+        assert!(item_set_retryable("客户端未确认配装方案，请在商店核对"));
+        assert!(!item_set_retryable(
+            "LCU HTTP 400: {\"message\":\"invalid blocks\"}"
+        ));
+        assert!(!item_set_retryable("无法读取已有配装，已停止写入"));
+    }
 }
 
 #[cfg(test)]

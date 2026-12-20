@@ -25,5 +25,7 @@ export interface LobbySlotAnalysis {
   summonerSpells?: [number, number];
   keystoneRune?: number;
   matches: MatchParticipantStats[];
+  /** 详细战绩是否已经补拉完成（自动战报要等全队都 ready 再发） */
+  detailReady?: boolean;
   noDataReason?: string;
 }

@@ -24,8 +24,12 @@ import type { NavPageId } from "@/features/registry/featureRegistry";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
-import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
+import { buildAutoBroadcastReport } from "@/features/prophet/autoBroadcast";
 import { isAramHexQueue } from "@/data/modeLabels";
+
+/** 选人自动导入：失败最多重试 3 次（首次 + 2 次退避重试，覆盖选人刚切入时 LCU 短暂 404） */
+const AUTO_IMPORT_ATTEMPTS = 3;
+const AUTO_IMPORT_RETRY_MS = 1200;
 
 export const App = () => {
   const activePrimaryNav = useAppStore((s) => s.activePrimaryNav);
@@ -41,8 +45,14 @@ export const App = () => {
   const prophetConfig = activeAccount.prophetConfig;
   const autoOpenOverview = prophetConfig.autoOpenOverview;
   const [configured, setConfigured] = useState(false);
-  const waitingSince = useRef({ lobbyId: "", time: 0 });
-  const lastAutoLoadoutRef = useRef("");
+  const champSelectSeqRef = useRef(0);
+  const champSelectActiveRef = useRef(false);
+  const autoImportRef = useRef<{ key: string; running: boolean; ok: boolean; failed: boolean }>({
+    key: "",
+    running: false,
+    ok: false,
+    failed: false,
+  });
   const lobbyId = useAppStore((s) => s.clientStatus.lobbySessionId);
   const slotsId = useAppStore((s) => s.slotsSessionId);
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
@@ -103,64 +113,137 @@ export const App = () => {
     if (!configured || clientPhase !== "champ-select" || !lobbyId || slotsId !== lobbyId) return;
     const self = liveLobbySlots.find((s) => s.isSelf);
     if (!self) return;
-    const allies = liveLobbySlots.filter((s) => s.team === self.team);
-    const waiting = allies.some((s) => !s.isAnonymous && !s.matches.length);
-    // 一次快照包含整队。不同队列的实际人数不同，缺战绩时给下一次查询留时间。
-    const lines = buildAutoBroadcastLines(liveLobbySlots, {
+    // 把按当前快照算好的结构化战报交给后台：真正发送要由后台确认全员选完英雄、
+    // 所有队友的详细战绩都查全，并在发送前按最新选人会话核验楼层对应关系。
+    const report = buildAutoBroadcastReport(liveLobbySlots, {
       horseTiers: activeAccount.horseTiers,
       includeSelf: prophetConfig.includeSelfHorse,
       sendTierIds: prophetConfig.sendTierIds,
       format: prophetConfig.lobbyReportFormat,
       queueId: currentQueueId,
     });
-    if (waitingSince.current.lobbyId !== lobbyId) waitingSince.current = { lobbyId, time: Date.now() };
-    const remaining = 4600 - (Date.now() - waitingSince.current.time);
-    if (waiting && remaining > 0 && lines.length) {
-      const timer = window.setTimeout(() => void desktopBridge.setAutoBroadcast(lines, lobbyId), remaining);
-      return () => window.clearTimeout(timer);
-    }
-    void desktopBridge.setAutoBroadcast(lines, lobbyId);
+    void desktopBridge.setAutoBroadcast(report, lobbyId);
   }, [liveLobbySlots, activeAccount.horseTiers, prophetConfig.includeSelfHorse, prophetConfig.sendTierIds, prophetConfig.lobbyReportFormat, configured, clientPhase, lobbyId, slotsId, currentQueueId]);
 
   useEffect(() => {
+    if (clientPhase !== "champ-select") {
+      champSelectActiveRef.current = false;
+      autoImportRef.current = { key: "", running: false, ok: false, failed: false };
+      return;
+    }
+    if (!champSelectActiveRef.current) {
+      champSelectActiveRef.current = true;
+      champSelectSeqRef.current += 1;
+    }
     if (!configured || !prophetConfig.autoApplyLoadout) return;
-    if (clientPhase !== "champ-select" || !lobbyId || currentChampionId <= 0) return;
-    const key = `${lobbyId}:${currentChampionId}`;
-    if (lastAutoLoadoutRef.current === key) return;
-    lastAutoLoadoutRef.current = key;
+    if (!lobbyId || currentChampionId <= 0) return;
+    const championId = currentChampionId;
+    // 用「第几次进入选人 + 英雄」做去重键：lobbySessionId 在选人中途会从 cs-* 变成 game-*，
+    // 以前拿它拼 key 会同一场选人重复导入两次；失败时又因为 key 已写入而永远不重试。
+    const key = `${champSelectSeqRef.current}:${championId}`;
+    const guard = autoImportRef.current;
+    if (guard.key === key && (guard.running || guard.ok || guard.failed)) return;
+
     const preferSea = isAramHexQueue(currentQueueId);
-    const saved = activeAccount.championLoadouts?.[currentChampionId];
+    const saved = activeAccount.championLoadouts?.[championId];
+    autoImportRef.current = { key, running: true, ok: false, failed: false };
+    const stillWanted = () => {
+      const live = useAppStore.getState();
+      return (
+        autoImportRef.current.key === key &&
+        live.clientStatus.phase === "champ-select" &&
+        (live.clientStatus.currentChampionId ?? 0) === championId &&
+        getActiveAccount(live).prophetConfig.autoApplyLoadout
+      );
+    };
+    void desktopBridge.frontendDiag(
+      "auto-import",
+      `start champ=${championId} sea=${preferSea} savedBuild=${saved?.buildId ?? "-"} savedRune=${saved?.runeId ?? "-"}`,
+    );
     // 配装/符文/海斗数据体积较大，只在真正进入选人并开启自动导入时才按需加载，不拖慢首屏
-    void Promise.all([
-      import("@/data/knowledgeBase"),
-      import("@/features/augments/loadout"),
-      import("@/features/augments/shop"),
-    ]).then(([{ CHAMPIONS_DB }, { buildRunePresets, importLoadout }, { buildPresets }]) => {
-      const hero = CHAMPIONS_DB.find((c) => c.id === currentChampionId);
-      if (!hero) return;
-      const validBuildId =
-        saved?.buildId && buildPresets(hero, preferSea).some((b) => b.id === saved.buildId)
-          ? saved.buildId
-          : undefined;
-      const validRune =
-        saved?.runeId ? buildRunePresets(hero).find((r) => r.id === saved.runeId) : undefined;
-      void importLoadout(hero, {
-        silentPrefix: "已自动导入全流派",
-        preferSea,
-        buildPresetId: validBuildId,
-        runePlan: validRune,
-      }).then((res) => {
-        if (res.ok) {
-          void desktopBridge.pushDesktopNotice({
-            title: preferSea ? "已导入海斗流派配装" : "已导入配装与符文",
-            detail: res.detail,
-            badge: "赛前配置",
-            tone: "success",
-            championId: hero.id,
+    void (async () => {
+      let ok = false;
+      let attempts = 0;
+      let lastDetail = "";
+      for (let attempt = 1; attempt <= AUTO_IMPORT_ATTEMPTS; attempt += 1) {
+        if (!stillWanted()) {
+          if (autoImportRef.current.key === key) {
+            autoImportRef.current = { key: "", running: false, ok: false, failed: false };
+          }
+          return;
+        }
+        attempts = attempt;
+        try {
+          const [{ CHAMPIONS_DB }, { importLoadout, resolveAutoLoadout }] = await Promise.all([
+            import("@/data/knowledgeBase"),
+            import("@/features/augments/loadout"),
+          ]);
+          const hero = CHAMPIONS_DB.find((c) => c.id === championId);
+          if (!hero) {
+            lastDetail = `未找到英雄 ${championId} 的配装资料`;
+            break;
+          }
+          const plan = resolveAutoLoadout(hero, saved, preferSea);
+          const res = await importLoadout(hero, {
+            silentPrefix: "已自动导入全流派",
+            ...plan,
+          });
+          lastDetail = res.detail;
+          if (res.ok) {
+            ok = true;
+            break;
+          }
+          void desktopBridge.frontendDiag(
+            "auto-import",
+            `attempt ${attempt} failed champ=${championId}: ${res.detail}`,
+          );
+        } catch (error) {
+          lastDetail = String(error);
+          void desktopBridge.frontendDiag(
+            "auto-import",
+            `attempt ${attempt} error champ=${championId}: ${lastDetail}`,
+          );
+        }
+        if (attempt < AUTO_IMPORT_ATTEMPTS) {
+          await new Promise<void>((resolve) => {
+            window.setTimeout(resolve, AUTO_IMPORT_RETRY_MS * attempt);
           });
         }
+      }
+      if (autoImportRef.current.key !== key) return;
+      if (ok) {
+        autoImportRef.current = { key, running: false, ok: true, failed: false };
+        void desktopBridge.frontendDiag(
+          "auto-import",
+          `ok champ=${championId} attempts=${attempts} detail=${lastDetail}`,
+        );
+        void desktopBridge.pushDesktopNotice({
+          title: preferSea ? "已导入海斗流派配装" : "已导入配装与符文",
+          detail: lastDetail,
+          badge: "赛前配置",
+          tone: "success",
+          championId,
+        });
+        return;
+      }
+      if (!stillWanted()) {
+        autoImportRef.current = { key: "", running: false, ok: false, failed: false };
+        return;
+      }
+      autoImportRef.current = { key, running: false, ok: false, failed: true };
+      void desktopBridge.frontendDiag(
+        "auto-import",
+        `giveup champ=${championId} attempts=${attempts} detail=${lastDetail}`,
+      );
+      // 以前失败只在被游戏挡住的窗口里弹一条看不到的 toast；改成桌面提醒，至少知道没导进去
+      void desktopBridge.pushDesktopNotice({
+        title: "自动导入未完成",
+        detail: lastDetail || "客户端未就绪，可在配装页手动导入",
+        badge: "赛前配置",
+        tone: "warning",
+        championId,
       });
-    });
+    })();
   }, [configured, prophetConfig.autoApplyLoadout, clientPhase, lobbyId, currentChampionId, currentQueueId, activeAccount.championLoadouts]);
 
   // 初始化：先订阅状态事件，再拉一次快照。版本号会丢弃初始化期间乱序到达的事件。

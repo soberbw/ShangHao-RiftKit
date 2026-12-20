@@ -9,7 +9,8 @@
     "overlay-toast",
     "tactics-overlay",
     "build-overlay",
-    "cooldown-overlay",
+    "spell-alert",
+    "spell-dock",
     "notify-toast"
   ],
   "permissions": [

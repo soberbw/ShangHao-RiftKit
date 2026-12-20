@@ -179,7 +179,7 @@ function roleFlavorFor(roleLabel: string): { emoji: string; text: string } | nul
     case "TOP":
       return { emoji: "🚜", text: "上路推土机" };
     case "JUNGLE":
-      return { emoji: "🐺", text: "野区大魔王" };
+      return { emoji: "🐺", text: "野区掌控者" };
     case "MID":
     case "MIDDLE":
       return { emoji: "🔮", text: "中路定海针" };
@@ -188,7 +188,7 @@ function roleFlavorFor(roleLabel: string): { emoji: string; text: string } | nul
       return { emoji: "🎯", text: "下路炮台王" };
     case "SUPPORT":
     case "UTILITY":
-      return { emoji: "🧸", text: "辅助真大腿" };
+      return { emoji: "🧸", text: "辅助真核心" };
     default:
       return null;
   }
@@ -203,47 +203,48 @@ function commentaryForPlayer(item: ComputedScoutSlot): { emoji: string; text: st
   const role = item.slot.roleLabel;
   const roleFlavor = roleFlavorFor(role);
 
-  // 断层大腿：通天代档位或高胜率 + 超高 KDA
+  // 断层大腿：突出档位或高胜率 + 超高 KDA。
+  // 文案全用中性夸赞词：国服聊天对「代练 / 上分 / 大腿」这类词很敏感，命中会被秒撤回。
   if (tier.id === "tongtian" || (wr >= 62 && kda >= 4.5)) {
-    return kda >= 6 ? { emoji: "🐴", text: "通天代下凡" } : { emoji: "⚔️", text: "绝活哥出列" };
+    return kda >= 6 ? { emoji: "🐴", text: "天秀操作怪" } : { emoji: "⚔️", text: "绝活哥出列" };
   }
   // 连胜状态
   if (streak.type === "win" && streak.count >= 3 && wr >= 52) {
     return streak.count >= 5
-      ? { emoji: "🚀", text: "上分火箭筒" }
+      ? { emoji: "🚀", text: "连胜火箭筒" }
       : { emoji: "🔥", text: "连胜停不下" };
   }
-  if (wr >= 60 && kda >= 3.8) return { emoji: "🚀", text: "上分火箭筒" };
-  // 强势选手：优先给分路专属彩蛋，分路不明时退回通用大腿标签
+  if (wr >= 60 && kda >= 3.8) return { emoji: "🚀", text: "节奏发动机" };
+  // 强势选手：优先给分路专属彩蛋，分路不明时退回通用称号
   if (wr >= 52 && kda >= 4) {
-    return roleFlavor ?? { emoji: "👑", text: "本局大腿子" };
+    return roleFlavor ?? { emoji: "👑", text: "本局顶梁柱" };
   }
   if (tier.id === "xiaodai" || (wr >= 55 && kda >= 3.5)) {
-    return roleFlavor ?? { emoji: "🛡️", text: "上分好帮手" };
+    return roleFlavor ?? { emoji: "🛡️", text: "稳健好帮手" };
   }
   // 高 KDA 但胜率不高：尽力局局长 / 杂技表演家
   if (kda >= 4.5 && wr < 48) return { emoji: "😤", text: "尽力局局长" };
   if (kda >= 4 && wr < 52) return { emoji: "🎪", text: "杂技表演家" };
-  // 明显拉胯：下饭操作手 / 敌方突破口
+  // 明显拉胯：干饭小能手 / 需要多关照
   if (tier.id === "niuma" || (wr < 42 && kda < 2.2)) {
     return kda < 1.5
-      ? { emoji: "🍜", text: "下饭操作手" }
-      : { emoji: "🤡", text: "敌方突破口" };
+      ? { emoji: "🍜", text: "干饭小能手" }
+      : { emoji: "🤡", text: "需要多关照" };
   }
-  if (streak.type === "loss" && streak.count >= 3) return { emoji: "💔", text: "连败求翻身" };
+  if (streak.type === "loss" && streak.count >= 3) return { emoji: "💔", text: "状态待回暖" };
   if (wr < 46) {
     return validCount >= 5
       ? { emoji: "🎈", text: "快乐游戏人" }
-      : { emoji: "🐣", text: "又菜又爱玩" };
+      : { emoji: "🐣", text: "爱玩又上头" };
   }
-  if (wr >= 52 && kda < 2.8) return { emoji: "🛌", text: "躺赢型选手" };
-  if (wr >= 52 && kda >= 3.2) return { emoji: "🚗", text: "稳健老司机" };
+  if (wr >= 52 && kda < 2.8) return { emoji: "🛌", text: "顺风局选手" };
+  if (wr >= 52 && kda >= 3.2) return { emoji: "🚗", text: "稳健老船长" };
   if (validCount < 5 && role !== "FLEX") return { emoji: "🎲", text: "佛系摇号机" };
   if (role === "FLEX") return { emoji: "🍂", text: "随缘在补位" };
   if (wr >= 50 && kda >= 3.2) return { emoji: "🥇", text: "金牌打工人" };
-  if (wr >= 50) return { emoji: "🧋", text: "混分小天才" };
+  if (wr >= 50) return { emoji: "🧋", text: "加分小能手" };
   if (wr >= 48) return { emoji: "🥇", text: "金牌打工人" };
-  if (kda < 2.5) return { emoji: "🐟", text: "摸鱼小能手" };
+  if (kda < 2.5) return { emoji: "🐟", text: "悠闲小能手" };
   if (kda >= 3.2) return { emoji: "😎", text: "低调实力派" };
   return { emoji: "⚖️", text: "发挥很稳定" };
 }
@@ -267,7 +268,28 @@ function preciseKda(item: ComputedScoutSlot, queueId?: number | null): number {
   return ((kills + assists) / Math.max(1, deaths)) * 3;
 }
 
-export function buildTidyLobbyReport(
+interface LobbyReportEntry {
+  slotId: string;
+  puuid: string;
+  floorIndex: number;
+  line: string;
+}
+
+export interface LobbyReportDoc {
+  header: string;
+  entries: Array<{ slotId: string; puuid: string; floorIndex: number; line: string }>;
+}
+
+function reportEntryOf(item: ComputedScoutSlot, line: string): LobbyReportEntry {
+  return {
+    slotId: item.slot.slotId,
+    puuid: item.slot.puuid ?? "",
+    floorIndex: item.slot.floorIndex,
+    line: line.replace(/[\r\n]/g, ""),
+  };
+}
+
+export function buildTidyLobbyReportDoc(
   items: ComputedScoutSlot[],
   options: {
     allowedTierIds: Set<string>;
@@ -276,7 +298,7 @@ export function buildTidyLobbyReport(
     format?: Partial<LobbyReportFormatConfig> | null;
     queueId?: number | null;
   },
-): string[] {
+): LobbyReportDoc {
   const scope = options.teamScope ?? "blue";
   const filtered = items
     .filter((item) => {
@@ -287,26 +309,26 @@ export function buildTidyLobbyReport(
     })
     .sort((a, b) => a.slot.floorIndex - b.slot.floorIndex);
 
-  if (filtered.length === 0) return [];
-
-  const fmt = resolveEffectiveReportFormat(options.format);
   // 固定精简首行品牌头（带方括号边框），不对外暴露后台统计场次数
   const header = "【RiftKit｜峡谷工具箱】";
+  if (filtered.length === 0) return { header, entries: [] };
+
+  const fmt = resolveEffectiveReportFormat(options.format);
 
   // 五字概括模板：楼层 + 表情 + 5 字概括 + 胜率 + KD（保留 1 位小数，每行一位队友）
   if (fmt.preset === "commentary") {
-    const lines = filtered.map((item) => {
+    const entries = filtered.map((item) => {
       const { emoji, text } = commentaryForPlayer(item);
       const kda = preciseKda(item, options.queueId);
       const kdaText = kda > 99.9 ? "99+" : kda.toFixed(1);
-      return `${item.slot.floorIndex}楼: ${emoji} ${text} | 胜率${item.agg.winRate.toFixed(1)}% | KD ${kdaText}`.replace(/[\r\n]/g, "");
+      return reportEntryOf(item, `${item.slot.floorIndex}楼｜${emoji} ${text}｜胜率${item.agg.winRate.toFixed(1)}%｜KD ${kdaText}`);
     });
-    return [header, ...lines];
+    return { header, entries };
   }
 
   // 胜负圈圈模板：楼层｜档位（什么马）｜胜率｜最近 5 场胜负圆圈（🟢胜 🔴负）
   if (fmt.preset === "circles") {
-    const lines = filtered.map((item) => {
+    const entries = filtered.map((item) => {
       const tierText =
         Array.from(item.agg.tier.label.replace(/[\s\p{C}]/gu, "")).slice(0, 3).join("") || "无档位";
       const scoped = selectQueueMatches(item.slot.matches, options.queueId);
@@ -318,14 +340,14 @@ export function buildTidyLobbyReport(
         .slice(0, 5)
         .map((m) => (m.win ? "🟢" : "🔴"))
         .join("");
-      return `${item.slot.floorIndex}楼｜${tierText}｜胜率${item.agg.winRate.toFixed(1)}%｜${dots}`.replace(/[\r\n]/g, "");
+      return reportEntryOf(item, `${item.slot.floorIndex}楼｜${tierText}｜胜率${item.agg.winRate.toFixed(1)}%｜${dots}`);
     });
-    return [header, ...lines];
+    return { header, entries };
   }
 
   const sep = fmt.separator === "·" ? "·" : fmt.separator === " " ? " " : "｜";
 
-  const lines = filtered.map((item) => {
+  const entries = filtered.map((item) => {
     const tagIcon =
       item.agg.tier.id === "tongtian"
         ? "★"
@@ -336,7 +358,7 @@ export function buildTidyLobbyReport(
             : item.agg.tier.id === "zhong"
               ? "●"
               : "▽";
-    // 限制总宽度，清除控制字符/换行，不让超长标签进入聊天
+    // 限制总宽度，清除控制字符/换行，不让自定义长标签进入聊天
     const tierText = Array.from(item.agg.tier.label.replace(/[\s\p{C}]/gu, ""))
       .slice(0, 3)
       .join("");
@@ -390,8 +412,23 @@ export function buildTidyLobbyReport(
       line += connector + cur.text;
     }
 
-    return [line.replace(/[\r\n]/g, "")];
+    return reportEntryOf(item, line);
   });
 
-  return [header, ...lines.flat()];
+  return { header, entries };
+}
+
+export function buildTidyLobbyReport(
+  items: ComputedScoutSlot[],
+  options: {
+    allowedTierIds: Set<string>;
+    includeSelf: boolean;
+    teamScope?: "blue" | "red" | "all";
+    format?: Partial<LobbyReportFormatConfig> | null;
+    queueId?: number | null;
+  },
+): string[] {
+  const doc = buildTidyLobbyReportDoc(items, options);
+  if (doc.entries.length === 0) return [];
+  return [doc.header, ...doc.entries.map((entry) => entry.line)];
 }

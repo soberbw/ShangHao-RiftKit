@@ -10,7 +10,6 @@ use super::{ClientPhase, ClientStatusSnapshot};
 use chrono::Utc;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use sysinfo::System;
 
 /// 进程枚举结果快照。全系统进程扫描很贵，而状态探测一次会触发 2~3 次，
 /// 后台监听器又以 650ms 周期运行，因此统一走带 TTL 的缓存。
@@ -44,9 +43,9 @@ pub(crate) fn cached_process_scan() -> ProcessScan {
 
 /// 用 Win32 直接取进程映像路径。
 ///
-/// `sysinfo` 在进程权限较高（WeGame 拉起、管理员运行）时拿不到 exe 路径，
-/// 于是「客户端明明开着却识别不到安装目录」。`QueryFullProcessImageNameW`
-/// 只要求 PROCESS_QUERY_LIMITED_INFORMATION，命中率高得多。
+/// 进程枚举统一走 Toolhelp32 + `QueryFullProcessImageNameW`
+/// （只要求 PROCESS_QUERY_LIMITED_INFORMATION），高权限客户端也能拿到路径；
+/// 不再引入 sysinfo，安装包能少一大块进程枚举代码。
 #[cfg(windows)]
 fn exe_path_by_pid(pid: u32) -> Option<std::path::PathBuf> {
     use windows_sys::Win32::Foundation::CloseHandle;
@@ -78,33 +77,27 @@ fn exe_path_by_pid(_pid: u32) -> Option<std::path::PathBuf> {
 }
 
 pub(crate) fn perform_process_scan() -> ProcessScan {
-    let mut sys = System::new();
-    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
-
     let mut scan = ProcessScan::default();
-    for proc_info in sys.processes().values() {
-        let name = proc_info.name().to_string_lossy().to_ascii_lowercase();
+    for (pid, raw_name) in enumerate_processes_win32() {
+        let name = raw_name.to_ascii_lowercase();
         if name.contains("leagueclientux")
             || name == "leagueclient.exe"
             || name.contains("riotclientux")
         {
             scan.lcu_running = true;
-            // sysinfo 拿不到时用 Win32 补一次
-            let exe_owned = proc_info
-                .exe()
-                .map(|p| p.to_path_buf())
-                .or_else(|| exe_path_by_pid(proc_info.pid().as_u32()));
-            if let Some(exe) = exe_owned.as_deref() {
-                scan.process_install_dir = exe
-                    .parent()
-                    .and_then(|p| {
-                        if p.ends_with("LeagueClient") {
-                            p.parent()
-                        } else {
-                            Some(p)
-                        }
-                    })
-                    .map(Path::to_path_buf);
+            if scan.process_install_dir.is_none() {
+                if let Some(exe) = exe_path_by_pid(pid) {
+                    scan.process_install_dir = exe
+                        .parent()
+                        .and_then(|p| {
+                            if p.ends_with("LeagueClient") {
+                                p.parent()
+                            } else {
+                                Some(p)
+                            }
+                        })
+                        .map(Path::to_path_buf);
+                }
             }
         } else if name == "league of legends.exe" {
             scan.game_running = true;
@@ -113,8 +106,7 @@ pub(crate) fn perform_process_scan() -> ProcessScan {
         }
     }
 
-    // sysinfo 在进程完整性级别较高时会漏掉客户端；用对局先知同款 Toolhelp32
-    // 再补一次进程发现，命令行里也可能带真实安装目录。
+    // Toolhelp32 在少数高权限场景也可能扫不到客户端；用命令行线索 / 安装目录再补一次。
     if !scan.lcu_running {
         scan.lcu_running = lol_client_running_win32();
     }
@@ -139,31 +131,6 @@ pub fn describe_processes() -> Vec<(u32, String, Option<String>)> {
         {
             let exe = exe_path_by_pid(pid).map(|p| p.to_string_lossy().to_string());
             out.push((pid, name, exe));
-        }
-    }
-    if !out.is_empty() {
-        return out;
-    }
-
-    // 非 Windows 或 Toolhelp32 拿不到时的兜底。
-    let mut sys = System::new();
-    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
-    for proc_info in sys.processes().values() {
-        let name = proc_info.name().to_string_lossy().to_string();
-        let lower = name.to_ascii_lowercase();
-        if lower.contains("league")
-            || lower.contains("riot")
-            || lower.contains("wegame")
-            || lower.contains("tencent")
-        {
-            let exe = proc_info
-                .exe()
-                .map(|p| p.to_string_lossy().to_string())
-                .or_else(|| {
-                    exe_path_by_pid(proc_info.pid().as_u32())
-                        .map(|p| p.to_string_lossy().to_string())
-                });
-            out.push((proc_info.pid().as_u32(), name, exe));
         }
     }
     out

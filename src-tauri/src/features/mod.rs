@@ -576,13 +576,173 @@ pub async fn grab_aram_bench_champion(
     }
 }
 
+const BROADCAST_HEADER: &str = "【RiftKit｜峡谷工具箱】";
+
+/// 前端算好的队内战报：头部 + 每个席位一行（带 puuid / 原楼层），发送前按当前选人会话再核验。
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AutoBroadcastEntry {
+    /// 席位编号（b1..b5），匿名队友没有 puuid 时用它回落到原楼层
+    #[serde(default)]
+    pub slot_id: String,
+    /// 这名队友的 puuid：发送时按它重新对到当前楼层，换位后行也跟着人走
+    #[serde(default)]
+    pub puuid: String,
+    /// 生成这行时他在几楼
+    #[serde(default)]
+    pub floor_index: i64,
+    #[serde(default)]
+    pub line: String,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AutoBroadcastDoc {
+    #[serde(default)]
+    pub header: String,
+    #[serde(default)]
+    pub entries: Vec<AutoBroadcastEntry>,
+}
+
+/// 战绩是否已经查全：己方每个人都在快照里，且详细战绩都回填完了（不再是列表半成品）。
+fn report_scout_ready(session: &Value, live_slots: &[Value]) -> bool {
+    let Some(team) = session["myTeam"].as_array() else {
+        return false;
+    };
+    if team.is_empty() || live_slots.is_empty() {
+        return false;
+    }
+    let Some(self_team) = live_slots
+        .iter()
+        .find(|s| s["isSelf"].as_bool() == Some(true))
+        .and_then(|s| s["team"].as_str())
+    else {
+        return false;
+    };
+    let allies: Vec<&Value> = live_slots
+        .iter()
+        .filter(|s| s["team"].as_str() == Some(self_team))
+        .collect();
+    if allies.len() < team.len() {
+        return false;
+    }
+    for member in team {
+        let puuid = member["puuid"].as_str().unwrap_or("");
+        if !puuid.is_empty() && !allies.iter().any(|s| s["puuid"].as_str() == Some(puuid)) {
+            return false;
+        }
+    }
+    allies.iter().all(|s| {
+        if s["isAnonymous"].as_bool() == Some(true) {
+            return true;
+        }
+        s["detailReady"].as_bool() == Some(true)
+    })
+}
+
+/// 己方是否已经全部选完英雄：
+/// 每个人都有英雄，且（排位/匹配等需要逐一锁定的模式）己方选人动作都已完成。
+fn report_allies_picked(session: &Value, queue_id: Option<i64>) -> bool {
+    let Some(team) = session["myTeam"].as_array() else {
+        return false;
+    };
+    if team.is_empty() {
+        return false;
+    }
+    if !team
+        .iter()
+        .all(|m| m["championId"].as_i64().unwrap_or(0) > 0)
+    {
+        return false;
+    }
+    // 海克斯大乱斗 / 斗魂竞技场没有逐一锁定环节，英雄到手、数据查全就可以发
+    if matches!(queue_id, Some(2400) | Some(3270) | Some(1700)) {
+        return true;
+    }
+    if let Some(rounds) = session["actions"].as_array() {
+        let ally_cells: Vec<i64> = team.iter().filter_map(|m| m["cellId"].as_i64()).collect();
+        for round in rounds {
+            let Some(list) = round.as_array() else {
+                continue;
+            };
+            for action in list {
+                if action["type"].as_str() != Some("pick") {
+                    continue;
+                }
+                let actor = action["actorCellId"].as_i64().unwrap_or(-1);
+                if !ally_cells.contains(&actor) {
+                    continue;
+                }
+                if action["completed"].as_bool() != Some(true) {
+                    return false;
+                }
+            }
+        }
+    }
+    true
+}
+
+fn renumber_floor_line(line: &str, floor: i64) -> String {
+    let rest = line.trim_start_matches(|c: char| c.is_ascii_digit());
+    if let Some(stripped) = rest.strip_prefix('楼') {
+        format!("{floor}楼{stripped}")
+    } else {
+        line.to_string()
+    }
+}
+
+/// 发送前按当前选人会话重新核对：每行跟着 puuid 对到最新楼层，找不到这个人的行丢掉，最后按楼层排序。
+pub fn verified_report_lines(session: &Value, doc: &AutoBroadcastDoc) -> Vec<String> {
+    let Some(team) = session["myTeam"].as_array() else {
+        return Vec::new();
+    };
+    let mut rows: Vec<(i64, String)> = Vec::new();
+    for entry in &doc.entries {
+        let line = entry.line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let floor = if entry.puuid.is_empty() {
+            // 匿名队友没有 puuid：按原楼层回落到当前同位置的成员
+            (entry.floor_index >= 1 && (entry.floor_index as usize) <= team.len())
+                .then_some(entry.floor_index)
+        } else {
+            team.iter()
+                .position(|m| m["puuid"].as_str() == Some(entry.puuid.as_str()))
+                .map(|idx| idx as i64 + 1)
+        };
+        let Some(floor) = floor else {
+            continue;
+        };
+        let renumbered = renumber_floor_line(line, floor);
+        if !rows.iter().any(|(f, _)| *f == floor) {
+            rows.push((floor, renumbered));
+        }
+    }
+    if rows.is_empty() {
+        return Vec::new();
+    }
+    rows.sort_by_key(|(floor, _)| *floor);
+    let header = if doc.header.trim().is_empty() {
+        BROADCAST_HEADER.to_string()
+    } else {
+        doc.header.trim().to_string()
+    };
+    let mut out = Vec::with_capacity(rows.len() + 1);
+    out.push(header);
+    out.extend(rows.into_iter().map(|(_, line)| line));
+    out
+}
+
 /// 选人阶段的自动化调度：自动播报、大乱斗替补席换人、自动选人/禁用。
 pub async fn tick_champ_select_automation(
     lcu: &LcuService,
     cred: &LcuLockfile,
     cfg: &AutomationRulesConfig,
-    broadcast: &[String],
+    broadcast: &AutoBroadcastDoc,
     lobby_id: &str,
+    live_slots: &[Value],
+    queue_id: Option<i64>,
 ) -> Result<(), String> {
     let session = match lcu
         .lcu_request(
@@ -630,48 +790,62 @@ pub async fn tick_champ_select_automation(
             pick_log(&format!("选禁请求失败：{e}"));
         }
     }
-    // 自动播报：每个对局只发一次；发送失败保留重试（6 秒节流）
-    if cfg.auto_chat_enabled && !broadcast.is_empty() {
+    // 自动播报：等全队选完英雄、战绩也全部查完再发；发送前按当前会话重新核对每行对应的人。
+    // 每个对局只发一次；发送失败保留重试（6 秒节流）。
+    if cfg.auto_chat_enabled && !broadcast.entries.is_empty() {
+        let ready =
+            report_scout_ready(&session, live_slots) && report_allies_picked(&session, queue_id);
         let already_sent = CHAT_SENT_SESSIONS
             .lock()
             .map(|g| g.contains(&session_id))
             .unwrap_or(true);
         let host_members = crate::host::current_host_context().members;
         let delay_ms = broadcast_delay_ms(&session, &host_members);
-        if !already_sent && chat_retry_allowed(session_id) && chat_delay_ready(session_id, delay_ms)
+        // 就绪后才开始计错峰延迟：所有客户端同一刻查完也不会同时刷屏
+        if ready
+            && !already_sent
+            && chat_retry_allowed(session_id)
+            && chat_delay_ready(session_id, delay_ms)
         {
-            match lcu
-                .send_chat_in_session(
-                    cred,
-                    broadcast.to_vec(),
-                    session["chatDetails"]["chatRoomName"].as_str(),
-                )
-                .await
-            {
-                Ok(msg) => {
-                    let skipped = msg.contains("不重复");
-                    if skipped {
-                        broadcast_log(&format!("跳过（{session_id}）：{msg}"));
-                    } else {
-                        broadcast_log(&format!("已发送（{session_id}）：{msg}"));
-                        crate::notify_desktop(crate::DesktopNoticePayload {
-                            title: "已发送队内战报".into(),
-                            detail: Some("队友近况摘要已发至选人聊天室".into()),
-                            badge: Some("自动播报".into()),
-                            tone: Some("info".into()),
-                            champion_id: None,
-                        });
-                    }
-                    if let Ok(mut guard) = CHAT_SENT_SESSIONS.lock() {
-                        guard.push(session_id);
-                        if guard.len() > 32 {
-                            guard.remove(0);
+            let lines = verified_report_lines(&session, broadcast);
+            if lines.is_empty() {
+                broadcast_log(&format!(
+                    "跳过（{session_id}）：没有可以对应到当前阵容的战报行"
+                ));
+            } else {
+                match lcu
+                    .send_chat_in_session(
+                        cred,
+                        lines,
+                        session["chatDetails"]["chatRoomName"].as_str(),
+                    )
+                    .await
+                {
+                    Ok(msg) => {
+                        let skipped = msg.contains("不重复");
+                        if skipped {
+                            broadcast_log(&format!("跳过（{session_id}）：{msg}"));
+                        } else {
+                            broadcast_log(&format!("已发送（{session_id}）：{msg}"));
+                            crate::notify_desktop(crate::DesktopNoticePayload {
+                                title: "已发送队内战报".into(),
+                                detail: Some("队友近况摘要已发至选人聊天室".into()),
+                                badge: Some("自动播报".into()),
+                                tone: Some("info".into()),
+                                champion_id: None,
+                            });
+                        }
+                        if let Ok(mut guard) = CHAT_SENT_SESSIONS.lock() {
+                            guard.push(session_id);
+                            if guard.len() > 32 {
+                                guard.remove(0);
+                            }
                         }
                     }
-                }
-                Err(e) => {
-                    broadcast_log(&format!("发送失败（{session_id}）：{e}"));
-                    note_chat_attempt(session_id);
+                    Err(e) => {
+                        broadcast_log(&format!("发送失败（{session_id}）：{e}"));
+                        note_chat_attempt(session_id);
+                    }
                 }
             }
         }
@@ -1201,25 +1375,177 @@ mod tests {
             ban_candidates: vec![103, 777],
             ..Default::default()
         };
-        let lines = ["RiftKit".into(), "摘要".into()];
-        tick_champ_select_automation(&service, &cred, &cfg, &lines, "game-712")
-            .await
-            .unwrap();
+        let live_slots = vec![
+            json!({"slotId":"b1","floorIndex":1,"team":"blue","puuid":"","isSelf":true,"isAnonymous":false,"detailReady":true,"matches":[]}),
+            json!({"slotId":"b2","floorIndex":2,"team":"blue","puuid":"","isSelf":false,"isAnonymous":false,"detailReady":true,"matches":[]}),
+        ];
+        let doc = AutoBroadcastDoc {
+            header: "RiftKit".into(),
+            entries: vec![AutoBroadcastEntry {
+                slot_id: "b1".into(),
+                puuid: "".into(),
+                floor_index: 1,
+                line: "摘要".into(),
+            }],
+        };
+        tick_champ_select_automation(
+            &service,
+            &cred,
+            &cfg,
+            &doc,
+            "game-712",
+            &live_slots,
+            Some(420),
+        )
+        .await
+        .unwrap();
         assert!(trace.lock().unwrap().1.is_empty());
-        tick_champ_select_automation(&service, &cred, &cfg, &lines, "game-713")
+        tick_champ_select_automation(
+            &service,
+            &cred,
+            &cfg,
+            &doc,
+            "game-713",
+            &live_slots,
+            Some(420),
+        )
+        .await
+        .unwrap();
+        assert_eq!(trace.lock().unwrap().2, 0);
+        {
+            let mut guard = trace.lock().unwrap();
+            guard.0["actions"][1][0]["inProgress"] = json!(true);
+            guard.0["myTeam"][0]["championId"] = json!(145);
+            guard.0["myTeam"][1]["championId"] = json!(103);
+        }
+        cfg.auto_chat_enabled = true;
+        // 还没锁定前：即使战绩已查全也不发
+        tick_champ_select_automation(
+            &service,
+            &cred,
+            &cfg,
+            &doc,
+            "game-713",
+            &live_slots,
+            Some(420),
+        )
+        .await
+        .unwrap();
+        assert_eq!(trace.lock().unwrap().2, 0);
+        for _ in 0..4 {
+            tick_champ_select_automation(
+                &service,
+                &cred,
+                &cfg,
+                &doc,
+                "game-713",
+                &live_slots,
+                Some(420),
+            )
             .await
             .unwrap();
-        assert_eq!(trace.lock().unwrap().2, 0);
-        trace.lock().unwrap().0["actions"][1][0]["inProgress"] = json!(true);
-        cfg.auto_chat_enabled = true;
-        for _ in 0..3 {
-            tick_champ_select_automation(&service, &cred, &cfg, &lines, "game-713")
-                .await
-                .unwrap();
         }
         let result = trace.lock().unwrap();
         assert_eq!(result.1, vec![777, 145]);
         assert_eq!(result.2, 1);
+    }
+
+    fn pick_session(all_completed: bool, all_champion: bool) -> Value {
+        json!({
+            "localPlayerCellId": 0,
+            "gameId": 801,
+            "myTeam": [
+                {"cellId": 0, "puuid": "p-a", "championId": if all_champion { 103 } else { 0 }},
+                {"cellId": 1, "puuid": "p-b", "championId": if all_champion { 145 } else { 0 }}
+            ],
+            "actions": [[
+                {"id": 1, "type": "pick", "actorCellId": 0, "completed": all_completed},
+                {"id": 2, "type": "pick", "actorCellId": 1, "completed": all_completed}
+            ]]
+        })
+    }
+
+    fn ready_slot(team: &str, floor: i64, puuid: &str, self_slot: bool, ready: bool) -> Value {
+        json!({
+            "slotId": format!("b{floor}"),
+            "floorIndex": floor,
+            "team": team,
+            "puuid": puuid,
+            "isSelf": self_slot,
+            "isAnonymous": false,
+            "detailReady": ready,
+            "matches": []
+        })
+    }
+
+    #[test]
+    fn broadcast_waits_for_all_allies_to_pick_in_ranked_but_not_in_hex() {
+        // 排位：必须全员锁定（动作 completed + 人人有英雄）
+        assert!(!report_allies_picked(&pick_session(false, true), Some(420)));
+        assert!(!report_allies_picked(&pick_session(true, false), Some(420)));
+        assert!(report_allies_picked(&pick_session(true, true), Some(420)));
+        // 海克斯大乱斗：拿到英雄即可，没有逐一锁定流程
+        assert!(report_allies_picked(&pick_session(false, true), Some(2400)));
+    }
+
+    #[test]
+    fn broadcast_waits_until_every_ally_snapshot_is_fully_scanned() {
+        let session = pick_session(true, true);
+        let partial = vec![
+            ready_slot("blue", 1, "p-a", true, true),
+            ready_slot("blue", 2, "p-b", false, false),
+        ];
+        assert!(!report_scout_ready(&session, &partial));
+        // 少一个己方席位也不能算查完
+        assert!(!report_scout_ready(&session, &partial[..1]));
+        let complete = vec![
+            ready_slot("blue", 1, "p-a", true, true),
+            ready_slot("blue", 2, "p-b", false, true),
+        ];
+        assert!(report_scout_ready(&session, &complete));
+    }
+
+    #[test]
+    fn verified_report_lines_follow_the_player_after_floor_swap() {
+        let session = json!({
+            "myTeam": [
+                {"cellId": 0, "puuid": "p-b"},
+                {"cellId": 1, "puuid": "p-a"},
+                {"cellId": 2, "puuid": "p-c"}
+            ]
+        });
+        let doc = AutoBroadcastDoc {
+            header: "【RiftKit｜峡谷工具箱】".into(),
+            entries: vec![
+                AutoBroadcastEntry {
+                    slot_id: "b1".into(),
+                    puuid: "p-a".into(),
+                    floor_index: 1,
+                    line: "1楼: A | 胜率60.0% | KD 5.0".into(),
+                },
+                AutoBroadcastEntry {
+                    slot_id: "b2".into(),
+                    puuid: "p-b".into(),
+                    floor_index: 2,
+                    line: "2楼｜B｜胜率50.0%｜🟢🟢🟢🔴🔴".into(),
+                },
+                AutoBroadcastEntry {
+                    slot_id: "b3".into(),
+                    puuid: "p-gone".into(),
+                    floor_index: 3,
+                    line: "3楼: 路人 | 胜率40.0% | KD 2.0".into(),
+                },
+            ],
+        };
+        let lines = verified_report_lines(&session, &doc);
+        assert_eq!(
+            lines,
+            vec![
+                "【RiftKit｜峡谷工具箱】",
+                "1楼｜B｜胜率50.0%｜🟢🟢🟢🔴🔴",
+                "2楼: A | 胜率60.0% | KD 5.0",
+            ]
+        );
     }
 
     #[tokio::test]

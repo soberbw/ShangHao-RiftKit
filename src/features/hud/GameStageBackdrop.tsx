@@ -116,7 +116,7 @@ export function DraftStageBackdrop({ children, highlight }: StageProps) {
             {highlight === "augment" && (
               <rect x="304" y="136" width="992" height="522" rx="12" fill="none" stroke={C.gold} strokeWidth={3} strokeDasharray="12 8" />
             )}
-            <ZoneLabel x={320} y={690} text="海克斯三选一 · 卡内评级/选取率 + 卡上说明框" dim={highlight !== "augment"} />
+            <ZoneLabel x={320} y={690} text="海克斯三选一 · 卡内评级/选取率" dim={highlight !== "augment"} />
           </>
         )}
 

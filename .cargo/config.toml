@@ -1,2 +1,8 @@
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "link-arg=/OPT:ICF", "-C", "link-arg=/OPT:REF"]
+
+# 内置 SQLite 只用到最基础的建表 / 索引 / WAL / 备份，不编译全文检索、空间索引、
+# 统计分析和扩展加载这些用不到的大块代码，主程序能再小一截。
+# （FTS/RTREE 等在 libsqlite3-sys 里是强制打开的，所以这里要用 -U 反选。）
+[env]
+LIBSQLITE3_FLAGS = "-USQLITE_ENABLE_FTS3 -USQLITE_ENABLE_FTS3_PARENTHESIS -USQLITE_ENABLE_FTS5 -USQLITE_ENABLE_RTREE -USQLITE_ENABLE_STAT4 -USQLITE_ENABLE_DBSTAT_VTAB -USQLITE_ENABLE_LOAD_EXTENSION -USQLITE_SOUNDEX -DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_OMIT_DEPRECATED -DSQLITE_OMIT_EXPLAIN"

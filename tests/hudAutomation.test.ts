@@ -40,4 +40,32 @@ describe("对局提示和自动选禁", () => {
       expect(useAppStore.getState().slotsVersion).toBe(8);
     } finally { useAppStore.setState(prev); }
   });
+
+  it("同一场次的渐进阵容只合并不缩小，换场次才整表替换", () => {
+    const prev = useAppStore.getState();
+    try {
+      const slot = (slotId: string, floorIndex: number, championId: number) =>
+        ({ slotId, floorIndex, championId, team: "blue", matches: [] }) as never;
+      const base = Math.max(prev.slotsVersion, 100);
+      prev.setClientStatus({ ...prev.clientStatus, phase: "champ-select", lobbySessionId: "game-3" });
+      prev.applyLobbySlotsEvent({
+        sessionId: "game-3",
+        version: base + 1,
+        slots: [slot("b1", 1, 1), slot("b2", 2, 2), slot("b3", 3, 3)],
+      });
+      // 下一轮侦查最先只回来 1 个席位：另外 2 个不能消失
+      prev.applyLobbySlotsEvent({ sessionId: "game-3", version: base + 2, slots: [slot("b1", 1, 99)] });
+      let slots = useAppStore.getState().liveLobbySlots;
+      expect(slots.map((s) => s.slotId)).toEqual(["b1", "b2", "b3"]);
+      expect(slots[0].championId).toBe(99);
+      // 新席位追加在末尾
+      prev.applyLobbySlotsEvent({ sessionId: "game-3", version: base + 3, slots: [slot("b4", 4, 4)] });
+      slots = useAppStore.getState().liveLobbySlots;
+      expect(slots.map((s) => s.slotId)).toEqual(["b1", "b2", "b3", "b4"]);
+      // 换局后整表替换，不混入上一场的人
+      prev.setClientStatus({ ...prev.clientStatus, lobbySessionId: "game-4" });
+      prev.applyLobbySlotsEvent({ sessionId: "game-4", version: base + 4, slots: [slot("b1", 1, 7)] });
+      expect(useAppStore.getState().liveLobbySlots.map((s) => s.slotId)).toEqual(["b1"]);
+    } finally { useAppStore.setState(prev); }
+  });
 });

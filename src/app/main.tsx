@@ -24,7 +24,8 @@ const SHELL_MODES = new Set([
   "augment-overlay",
   "tactics-overlay",
   "build-overlay",
-  "cooldown-overlay",
+  "spell-alert",
+  "spell-dock",
 ]);
 if (modeParam && SHELL_MODES.has(modeParam)) {
   window.addEventListener(
@@ -63,8 +64,10 @@ if (isOverlayMode) {
   document.documentElement.setAttribute("data-shell", "tactics-overlay");
 } else if (modeParam === "build-overlay") {
   document.documentElement.setAttribute("data-shell", "build-overlay");
-} else if (modeParam === "cooldown-overlay") {
-  document.documentElement.setAttribute("data-shell", "cooldown-overlay");
+} else if (modeParam === "spell-alert") {
+  document.documentElement.setAttribute("data-shell", "spell-alert");
+} else if (modeParam === "spell-dock") {
+  document.documentElement.setAttribute("data-shell", "spell-dock");
 }
 
 // 仅开发环境：?demoLobby=1 注入一局假数据（主界面与悬浮窗共用）
@@ -157,11 +160,19 @@ async function bootstrap() {
     return;
   }
 
-  // 局内顶部敌方召唤师技能计时条：点击图标开始倒计时（F9 开关）
-  if (modeParam === "cooldown-overlay") {
-    const { CooldownOverlay } = await import("@/pages/CooldownOverlay");
+  // 敌方召唤师技能计时侧栏（直接浮现 / 跟随 Tab 两种模式）
+  if (modeParam === "spell-dock") {
+    const { SpellTimerDock } = await import("@/pages/SpellTimerDock");
     clearBootSplash();
-    ReactDOM.createRoot(document.getElementById("root")!).render(<CooldownOverlay demo={panelDemo} />);
+    ReactDOM.createRoot(document.getElementById("root")!).render(<SpellTimerDock demo={panelDemo} />);
+    return;
+  }
+
+  // 敌方召唤师技能「快好了」单行提醒（剩 5 秒时由后端弹出约 2.6 秒）
+  if (modeParam === "spell-alert") {
+    const { SpellAlertWindow } = await import("@/pages/SpellAlertWindow");
+    clearBootSplash();
+    ReactDOM.createRoot(document.getElementById("root")!).render(<SpellAlertWindow />);
     return;
   }
 

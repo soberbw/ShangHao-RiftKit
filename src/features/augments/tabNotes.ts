@@ -62,43 +62,26 @@ const PANEL_BOTTOM_RATIO = 0.65;
  */
 const NAME_ANCHOR_LEFT_RATIO = 0.226;
 const NAME_ANCHOR_RIGHT_RATIO = 0.304;
-/** 简述再往内让一段：避免压住玩家名字/召唤师 ID（左右列镜像同量让位） */
-const NOTE_SHIFT_RATIO = 0.03;
+/**
+ * 简述相对名字锚点的让位（距面板外侧边的比例，相对面板宽）：
+ * - 左列名字右对齐到 0.226，简述再向右让 0.046，避免压住长 ID；
+ * - 右列名字左对齐到 0.304，简述紧贴名字左侧（只留 gap 与内边距），落在名字前的 KDA 上方。
+ */
+const NOTE_SHIFT_LEFT_RATIO = 0.046;
+const NOTE_SHIFT_RIGHT_RATIO = 0;
 /** 名字线相对行中心的上移量（相对行高；名字在行内上半行） */
 const ID_LINE_OFFSET = -0.277;
 /** 称号字号相对行高 */
 const TIER_FONT_RATIO = 0.22;
 /** 名字线内侧留白带的终点（距面板外侧边的比例）：再往内就是英雄头像（左缘 ≈ 0.421 / 右缘 ≈ 0.430 反向），不可越界 */
-const INNER_LIMIT_LEFT_RATIO = 0.395;
-const INNER_LIMIT_RIGHT_RATIO = 0.415;
+const INNER_LIMIT_LEFT_RATIO = 0.412;
+const INNER_LIMIT_RIGHT_RATIO = 0.43;
 /** 行首称号胶囊距面板外侧边的固定留白（相对面板宽） */
 const OUTER_PAD_RATIO = 0.012;
 /** 行内简述的高度相对行高 */
 const NOTE_HEIGHT_RATIO = 0.4;
 /** 行首段位徽章字号相对行高（略小于称号胶囊） */
 const RANK_FONT_RATIO = 0.2;
-
-const RANK_TIER_ORDER = [
-  "IRON",
-  "BRONZE",
-  "SILVER",
-  "GOLD",
-  "PLATINUM",
-  "EMERALD",
-  "DIAMOND",
-  "MASTER",
-  "GRANDMASTER",
-  "CHALLENGER",
-];
-const RANK_DIV_ORDER: Record<string, number> = { IV: 1, III: 2, II: 3, I: 4 };
-
-/** 段位强弱比较值：大段为主序，小段 IV<I 递增；大师以上不分小段 */
-function rankStrength(raw: string): number {
-  const [tier = "", div = ""] = raw.trim().toUpperCase().split(/\s+/);
-  const tierIdx = RANK_TIER_ORDER.indexOf(tier);
-  if (tierIdx < 0) return -1;
-  return tierIdx * 10 + (RANK_DIV_ORDER[div] ?? 0);
-}
 
 function cleanRankText(raw?: string | null): string | null {
   const text = (raw ?? "").trim();
@@ -115,14 +98,14 @@ interface TabRankSource {
 
 /**
  * Tab 计分板每行展示的段位（已本地化为中文，如「翡翠 IV」）：
- * - 单双排（队列 420）→ 单双段位，未定级显示「未定级」；
- * - 灵活组排（队列 440）→ 灵活段位，未定级显示「未定级」；
- * - 其它模式（匹配 / 大乱斗 / 海斗等）→ 单双与灵活里取最高的段位（同高优先单双）。
+ * 统一显示玩家主段位——单双排优先，单双未定级才回退灵活组排（与选人页 / 客户端资料口径一致）。
+ * 之前按当前队列取（灵活组排显示灵活段位），会出现「客户端里是翡翠 IV、Tab 里却显示灵活铂金 I」
+ * 的错位，尤其是主玩单双的玩家会以为段位查错了。
  * 未查询 / 隐藏 / 查询失败返回 null；老缓存没有分队列字段时退回 rankTier。
  */
 export function tabRankFor(
   source: TabRankSource | undefined,
-  queueId: number | null | undefined,
+  _queueId?: number | null,
 ): string | null {
   if (!source || source.rankQueried === false) return null;
   const rawTier = (source.rankTier ?? "").trim();
@@ -131,16 +114,8 @@ export function tabRankFor(
   const flex = cleanRankText(source.rankFlex);
   const legacy = cleanRankText(rawTier);
   const hasQueueFields = source.rankSolo !== undefined || source.rankFlex !== undefined;
-  if (queueId === 420) {
-    const picked = solo ?? (!hasQueueFields ? legacy : null);
-    return picked ? formatRankTier(picked) : formatRankTier("未定级");
-  }
-  if (queueId === 440) {
-    const picked = flex ?? (!hasQueueFields ? legacy : null);
-    return picked ? formatRankTier(picked) : formatRankTier("未定级");
-  }
-  if (solo && flex) return formatRankTier(rankStrength(flex) > rankStrength(solo) ? flex : solo);
-  return formatRankTier(solo ?? flex ?? legacy ?? "未定级");
+  const picked = solo ?? flex ?? (!hasQueueFields ? legacy : null);
+  return formatRankTier(picked ?? "未定级");
 }
 
 export function tabGeometry(width: number, height: number): TabGeometry {
@@ -275,11 +250,11 @@ export function noteSlot(
   const h = Math.max(18, Math.round(geo.rowH * NOTE_HEIGHT_RATIO));
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
   if (side === "left") {
-    const x = Math.round(geo.panelLeft + geo.panelW * (NAME_ANCHOR_LEFT_RATIO + NOTE_SHIFT_RATIO) + gap);
+    const x = Math.round(geo.panelLeft + geo.panelW * (NAME_ANCHOR_LEFT_RATIO + NOTE_SHIFT_LEFT_RATIO) + gap);
     const limit = Math.round(geo.panelLeft + geo.panelW * INNER_LIMIT_LEFT_RATIO);
     return { x, y, w: Math.max(0, limit - x), h, align: "left" };
   }
-  const right = Math.round(geo.panelRight - geo.panelW * (NAME_ANCHOR_RIGHT_RATIO + NOTE_SHIFT_RATIO) - gap);
+  const right = Math.round(geo.panelRight - geo.panelW * (NAME_ANCHOR_RIGHT_RATIO + NOTE_SHIFT_RIGHT_RATIO) - gap);
   const limit = Math.round(geo.panelRight - geo.panelW * INNER_LIMIT_RIGHT_RATIO);
   return { x: limit, y, w: Math.max(0, right - limit), h, align: "right" };
 }
@@ -297,19 +272,17 @@ function tabNote(
   const slot = noteSlot(bounds, side, rowIndex);
   if (!slot || parts.length === 0) return null;
   const { h } = slot;
-  const startSize = Math.max(11, Math.round(h * 0.5));
+  const startSize = Math.max(10, Math.round(h * 0.5));
   const pad = Math.max(3, Math.round(h * 0.14));
   const maxW = slot.w - pad * 2;
   if (maxW < 24) return null;
 
   const probe = document.createElement("canvas");
   const measure = probe.getContext("2d")!;
-  // 名字特别长时留白带变窄：先逐级缩小字号保证「胜率 · KD」完整显示，实在放不下才截断
-  let size = startSize;
-  for (; size > 11; size--) {
-    measure.font = `500 ${size}px ${NOTE_FONT}`;
-    if (measure.measureText(parts.map((p) => p.text).join("")).width <= maxW) break;
-  }
+  // 字号固定按行高算，左右两列 / 10 行全部一致；不再按文本宽度自动缩小（以前右侧留白带窄，
+  // 每行缩到的字号不一样，同排看起来忽大忽小）。真放不下时只截断尾部并加省略号。
+  const size = startSize;
+  measure.font = `500 ${size}px ${NOTE_FONT}`;
   const fitted = fitLastPart(measure, parts, maxW, size);
   const widths = measureParts(measure, fitted, size);
   const total = widths.reduce((a, b) => a + b, 0);

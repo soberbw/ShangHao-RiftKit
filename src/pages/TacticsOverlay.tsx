@@ -450,7 +450,7 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
                 return (
                   <div
                     key={r.floor}
-                    className={`grid grid-cols-[13px_1fr_48px_1fr] items-center gap-1 rounded-[5px] px-1.5 py-[1px] text-[11px] ${
+                    className={`grid grid-cols-[13px_1fr_48px_1fr] items-center gap-1 rounded-[5px] px-1.5 text-[11px] ${
                       isSelfRow ? "tactics-self-row" : idx % 2 === 1 ? "bg-[var(--hud-start)]" : ""
                     }`}
                   >

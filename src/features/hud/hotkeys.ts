@@ -3,7 +3,9 @@
  * 只保存 VK 数字，交给 Rust 的低级键盘钩子读取；不注入按键、不改游戏设置。
  */
 
-export type HudHotkeyAction = "scoreboard" | "build";
+export type HudHotkeyAction = "scoreboard" | "build" | "spellTimer";
+type SpellTimerMode = "direct" | "tab";
+type HudHotkeyField = "scoreboardVk" | "buildVk" | "spellTimerVk";
 
 export interface HudHotkeysConfig {
   /** 总开关：关掉后局内面板和快捷键一起停用 */
@@ -11,17 +13,24 @@ export interface HudHotkeysConfig {
   /** 0 = 跟随游戏内计分板键（默认 Tab）；按住同时显示计分板注释与战况分析 */
   scoreboardVk: number;
   buildVk: number;
+  /** 敌方技能计时显示方式：direct = 进游戏直接浮现（热键收起/展开），tab = 跟随 Tab 显示 */
+  spellTimerMode: SpellTimerMode;
+  /** 直接浮现模式下收起/展开技能计时栏的按键（默认 F9） */
+  spellTimerVk: number;
 }
 
 export const DEFAULT_HUD_HOTKEYS: HudHotkeysConfig = {
   enabled: true,
   scoreboardVk: 0,
   buildVk: 0x77,
+  spellTimerMode: "direct",
+  spellTimerVk: 0x78,
 };
 
-export const HOTKEY_FIELD: Record<HudHotkeyAction, "scoreboardVk" | "buildVk"> = {
+export const HOTKEY_FIELD: Record<HudHotkeyAction, HudHotkeyField> = {
   scoreboard: "scoreboardVk",
   build: "buildVk",
+  spellTimer: "spellTimerVk",
 };
 
 export const HUD_HOTKEY_ACTIONS: ReadonlyArray<{
@@ -31,6 +40,7 @@ export const HUD_HOTKEY_ACTIONS: ReadonlyArray<{
 }> = [
   { id: "scoreboard", label: "本局战力 + 战况分析", description: "按住同时显示计分板名字线注释与下方战况分析，松开收起" },
   { id: "build", label: "出装跟随", description: "回城 / 阵亡 / 复活后 15 秒 / 商店自动弹出，也可按键手动开关" },
+  { id: "spellTimer", label: "敌方技能计时开关", description: "直接浮现模式下按一下收起 / 再按展开（跟随 TAB 模式不需要按键）" },
 ];
 
 const CODE_TO_VK: Record<string, number> = {
@@ -160,5 +170,7 @@ export function normalizeHotkeys(raw: unknown): HudHotkeysConfig {
     enabled: typeof value.enabled === "boolean" ? value.enabled : DEFAULT_HUD_HOTKEYS.enabled,
     scoreboardVk: validVk(value.scoreboardVk, DEFAULT_HUD_HOTKEYS.scoreboardVk, true),
     buildVk: validVk(value.buildVk, DEFAULT_HUD_HOTKEYS.buildVk, false),
+    spellTimerMode: value.spellTimerMode === "tab" ? "tab" : "direct",
+    spellTimerVk: validVk(value.spellTimerVk, DEFAULT_HUD_HOTKEYS.spellTimerVk, false),
   };
 }

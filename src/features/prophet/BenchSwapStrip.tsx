@@ -18,7 +18,7 @@ const EMPTY: DraftSnapshot = {
 };
 
 /**
- * 悬浮窗「攻略」页顶部的「可用英雄」头像条。
+ * 悬浮窗「攻略」页顶部的「备战席」头像条。
  *
  * 大乱斗/海克斯选人时，备选席英雄直接显示在这里，点一下就能在客户端换人，
  * 不再单独占一个「选人」页签，也不会在锁定英雄后自动把页面切走。
@@ -87,7 +87,7 @@ export const BenchSwapStrip = () => {
       title="点击头像直接换入，不等客户端冷却；客户端上方仍会显示冷却条，但这里可以继续换"
     >
       <span className="shrink-0 text-[11px] font-medium text-[var(--sg-ink-2)]">
-        可用 <span className="text-[var(--sg-blue-deep)]">· 点击秒换</span>
+        备战席 <span className="text-[var(--sg-blue-deep)]">· 点击秒换</span>
       </span>
       <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto">
         {bench.map((card) => {

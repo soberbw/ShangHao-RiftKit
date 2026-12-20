@@ -2,7 +2,6 @@
 import {
   augmentCardBox,
   augmentCardInfoLabel,
-  augmentTipLabel,
   benchBox,
   benchCorner,
   benchCornerBox,
@@ -77,17 +76,13 @@ const CARD_DATA = [
     brief: "减少终极技能冷却时间，更频繁地开团。",
   },
 ];
-/** 局内海克斯三选一：每张卡「卡内下方评级块 + 卡正上方短说明框」两层，喂给真实绘制函数 */
+/** 局内海克斯三选一：每张卡只有卡内下方评级块一层，喂给真实绘制函数 */
 export function demoCardBadges() {
   return CARD_DATA.flatMap((c, i) => {
     const box = augmentCardBox(DEMO_BOUNDS, DEMO_CARD_ANCHORS, i);
     if (!box) return [];
-    const tip = augmentTipLabel({ ...box.tip, brief: c.brief, color: c.color });
     const info = augmentCardInfoLabel({ ...box.info, grade: c.grade, color: c.color, pickText: c.pickText, note: c.note });
-    return [
-      { ...tip, label: `卡上说明：${c.brief}` },
-      { ...info, label: `${c.grade} · ${c.pickText} · ${c.note}` },
-    ];
+    return [{ ...info, label: `${c.grade} · ${c.pickText} · ${c.note}` }];
   });
 }
 

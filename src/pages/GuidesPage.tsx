@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, Search, Star, WandSparkles, X } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
-import { buildRunePresets, importLoadout, importRunes, matchRunePlanForBuild } from "@/features/augments/loadout";
+import { buildRunePresets, importLoadout, importRunes, pairRunesAndBuilds } from "@/features/augments/loadout";
 import { importShop } from "@/features/augments/shop";
 import { modeRecommendation } from "@/features/recommendations/modeRecommendations";
 import { championSkillMechanics, parseSkillPriority } from "@/features/skills/skillMechanics";
@@ -296,6 +296,31 @@ export const GuidesPage = ({
   const importBuildId = activeBuildPreset?.id.replace(/^aram:/, "");
   const activeRunePlan =
     champRunePresets.find((r) => r.id === runePresetId) ?? champRunePresets[0] ?? null;
+  // 符文页 ↔ 出装流派 双向配对（海斗流派不参与）
+  const runeBuildPairing = useMemo(
+    () =>
+      pairRunesAndBuilds(
+        selectedChamp,
+        champRunePresets,
+        champBuildPresets.filter((b) => b.tag !== "海斗"),
+      ),
+    [selectedChamp, champRunePresets, champBuildPresets],
+  );
+  // 没保存过符文偏好时，默认符文跟着默认出装走，避免打开页面就是错配
+  useEffect(() => {
+    if (savedHeroLoadout?.runeId) return;
+    if (!activeBuildPreset || activeBuildPreset.tag === "海斗") return;
+    const currentRuneId = activeRunePlan?.id;
+    if (currentRuneId && runeBuildPairing.fits(currentRuneId, activeBuildPreset.id)) return;
+    const paired = runeBuildPairing.runeForBuild(activeBuildPreset.id);
+    if (paired && paired !== runePresetId) setRunePresetId(paired);
+  }, [
+    savedHeroLoadout?.runeId,
+    activeBuildPreset,
+    activeRunePlan,
+    runeBuildPairing,
+    runePresetId,
+  ]);
 
   const saveHeroLoadoutPref = (nextBuildId: string, nextRuneId: string) => {
     updateActiveAccount((acc) => ({
@@ -309,11 +334,34 @@ export const GuidesPage = ({
   const selectBuildPreset = (nextId: string) => {
     setBuildPresetId(nextId);
     const nextBuild = champBuildPresets.find((b) => b.id === nextId);
-    // 海斗不需要符文：只有非海斗流派才联动匹配符文页
-    const matched = nextBuild?.isSea ? null : matchRunePlanForBuild(nextBuild, champRunePresets);
-    const nextRuneId = matched ? matched.id : (activeRunePlan?.id ?? runePresetId);
-    if (matched) setRunePresetId(matched.id);
+    let nextRuneId = activeRunePlan?.id ?? runePresetId;
+    // 海斗不需要符文：只有非海斗流派才联动；同一流派内保持当前符文不动
+    if (nextBuild && nextBuild.tag !== "海斗" && nextRuneId && !runeBuildPairing.fits(nextRuneId, nextId)) {
+      const matched = runeBuildPairing.runeForBuild(nextId);
+      if (matched) {
+        nextRuneId = matched;
+        setRunePresetId(matched);
+      }
+    }
     saveHeroLoadoutPref(nextId, nextRuneId);
+  };
+  const selectRunePreset = (nextRuneId: string) => {
+    setRunePresetId(nextRuneId);
+    let nextBuildId = activeBuildPreset?.id ?? buildPresetId;
+    // 海斗流派不联动符文；切换符文后若当前出装不匹配，则切到这套符文的配套出装
+    if (
+      activeBuildPreset &&
+      activeBuildPreset.tag !== "海斗" &&
+      nextBuildId &&
+      !runeBuildPairing.fits(nextRuneId, nextBuildId)
+    ) {
+      const matchedBuild = runeBuildPairing.buildForRune(nextRuneId);
+      if (matchedBuild && champBuildPresets.some((b) => b.id === matchedBuild)) {
+        nextBuildId = matchedBuild;
+        setBuildPresetId(matchedBuild);
+      }
+    }
+    saveHeroLoadoutPref(nextBuildId, nextRuneId);
   };
   const gradeClass = (grade?: string) =>
     grade === "SSS"
@@ -725,10 +773,7 @@ export const GuidesPage = ({
                     ariaLabel="选择符文方案"
                     className="w-[188px] max-w-[38%] shrink-0"
                     value={activeRunePlan.id}
-                    onChange={(nextRuneId) => {
-                      setRunePresetId(nextRuneId);
-                      saveHeroLoadoutPref(activeBuildPreset?.id ?? buildPresetId, nextRuneId);
-                    }}
+                    onChange={selectRunePreset}
                     options={champRunePresets.map((r) => ({
                       id: r.id,
                       label: r.label,

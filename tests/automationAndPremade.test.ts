@@ -130,8 +130,8 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
     });
     // 默认「五字概括」：1号位是自己(isSelf=true)，5号位匿名，因此输出表头 + 2/3/4楼各 1 行共 4 行
     expect(lines.length).toBe(4);
-    expect(lines[1]).toMatch(/^2楼: \S+ [\u4e00-\u9fa5]{5} \| 胜率/);
-    expect(lines[2]).toMatch(/^3楼: /);
+    expect(lines[1]).toMatch(/^2楼｜\S+ [\u4e00-\u9fa5]{5}｜胜率/);
+    expect(lines[2]).toMatch(/^3楼｜/);
     for (const line of lines.slice(1)) {
       expect(line).toContain("胜率");
       expect(line).toContain("KD ");

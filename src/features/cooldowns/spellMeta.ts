@@ -61,3 +61,23 @@ export function formatCooldownClock(totalSeconds: number): string {
   const s = Math.max(0, Math.ceil(totalSeconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
+
+/** 剩余时间 ≤ 5 秒时在 Tab 面板里变成金色，并单独弹一条就绪提醒（与 Rust hud.rs 的 SPELL_WARN_MS 一致） */
+export const SPELL_WARN_MS = 5_000;
+
+/** 一位敌方玩家的某个召唤师技能槽位在计时表里的唯一 key（Tab 面板与提醒共用） */
+export function spellTimerKey(
+  player: { team?: string; name?: string; championName?: string },
+  slot: number,
+): string {
+  return `${player.team ?? ""}|${player.name || player.championName || ""}|${player.championName ?? ""}|${slot}`;
+}
+
+/** 单行提醒的纯文本（界面也用同样的断句，便于测试核对） */
+export function spellAlertText(alert: {
+  champion: string;
+  spellName: string;
+  seconds: number;
+}): string {
+  return `敌方 ${alert.champion} ${alert.spellName}还有 ${alert.seconds} 秒就绪`;
+}

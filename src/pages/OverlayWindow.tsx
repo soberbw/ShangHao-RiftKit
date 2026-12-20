@@ -547,7 +547,7 @@ export const OverlayWindow = () => {
                 <AugmentGroup hero={hero} label="棱彩" items={augRec.prismatic.slice(0, 2)} />
                 <AugmentGroup hero={hero} label="金色" items={augRec.gold.slice(0, 2)} />
                 <AugmentGroup hero={hero} label="银色" items={augRec.silver.slice(0, 2)} />
-                <AugmentGroup hero={hero} label="不推荐" items={avoidAugments} />
+                <AugmentGroup hero={hero} label="避坑" items={avoidAugments} />
               </div>
             ) : null}
   </>), [augMode, augRec, avoidAugments, buildMode, champMeta, clientStatus.lobbySessionId, hero, lane, queueId, queueKnown, sample, selected, selectedChampId, showAugments]);
@@ -621,7 +621,7 @@ export const OverlayWindow = () => {
             />
           </div>
 
-          {/* 选人阶段的「可用」替补席：两个页签都显示，点头像直接秒换（不等客户端冷却） */}
+          {/* 选人阶段的「备战席」：两个页签都显示，点头像直接秒换（不等客户端冷却） */}
           <BenchSwapStrip />
 
           {tab === "team" ? (

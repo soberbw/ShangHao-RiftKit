@@ -48,6 +48,55 @@ struct Lobby {
     version: u64,
 }
 
+/// 同一会话内的席位快照按 slotId 增量合并；换会话（含清空信号）时整表替换。
+fn merge_lobby_slots(
+    old_slots: &[serde_json::Value],
+    old_session: &Option<String>,
+    incoming: Vec<serde_json::Value>,
+    incoming_session: &Option<String>,
+) -> Vec<serde_json::Value> {
+    if incoming.is_empty()
+        || incoming_session.is_none()
+        || old_session != incoming_session
+        || old_slots.is_empty()
+    {
+        return incoming;
+    }
+    let key_of = |v: &serde_json::Value| {
+        v.get("slotId")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string()
+    };
+    let mut order: Vec<String> = Vec::with_capacity(old_slots.len() + incoming.len());
+    let mut map: std::collections::HashMap<String, serde_json::Value> =
+        std::collections::HashMap::with_capacity(old_slots.len() + incoming.len());
+    for old in old_slots {
+        let k = key_of(old);
+        if k.is_empty() {
+            continue;
+        }
+        if !map.contains_key(&k) {
+            order.push(k.clone());
+        }
+        map.insert(k, old.clone());
+    }
+    for new in &incoming {
+        let k = key_of(new);
+        if k.is_empty() {
+            continue;
+        }
+        if !map.contains_key(&k) {
+            order.push(k.clone());
+        }
+        map.insert(k, new.clone());
+    }
+    let mut merged: Vec<serde_json::Value> =
+        order.into_iter().filter_map(|k| map.remove(&k)).collect();
+    crate::game::LcuService::sort_scout_slots(&mut merged);
+    merged
+}
+
 pub struct GameStateService {
     lcu: Arc<LcuService>,
     /// 用户自定义客户端路径（设置里配置，持久化在前端配置里）
@@ -236,12 +285,27 @@ impl GameStateService {
         self.covered_seq.store(covered, Ordering::SeqCst);
 
         let path = self.custom_path();
-        let status = self.lcu.probe_live_status(path.as_deref()).await;
+        let mut status = self.lcu.probe_live_status(path.as_deref()).await;
         if let Ok(mut guard) = self.last_probe_at.write() {
             *guard = Some(Instant::now());
         }
 
         let previous = self.snapshot();
+        // 选人刚切入时 /lol-champ-select/v1/session 可能短暂 404（No active delegate），
+        // 这会让英雄 / 队列闪回空值，前端自动导入就错过触发窗口。同一场选人内沿用上一帧已读到的值。
+        if status.phase == ClientPhase::ChampSelect
+            && previous.status.phase == ClientPhase::ChampSelect
+        {
+            if status.current_champion_id.is_none() {
+                status.current_champion_id = previous.status.current_champion_id;
+            }
+            if status.current_queue_id.is_none() {
+                status.current_queue_id = previous.status.current_queue_id;
+            }
+            if status.lobby_session_id.is_none() {
+                status.lobby_session_id = previous.status.lobby_session_id.clone();
+            }
+        }
         let changed = fingerprint(&previous.status) != fingerprint(&status);
         if !changed {
             // 状态没变：只更新内存里的 updated_at，不递增版本、不广播，避免无意义渲染
@@ -289,11 +353,15 @@ impl GameStateService {
         let Ok(mut lobby) = self.lobby.write() else {
             return;
         };
-        if lobby.session_id == session_id && lobby.slots == slots {
+        // 同一场选人/对局里，渐进回推的半成品席位只做增量合并：
+        // 每轮侦查一开始只有最早查完的 1~2 个席位，直接整表覆盖会把已经上屏的其余席位抹掉，
+        // 前端和 HUD 每轮都会「整片消失 → 一个个重新出现」，看起来就是持续闪烁。
+        let merged = merge_lobby_slots(&lobby.slots, &lobby.session_id, slots, &session_id);
+        if lobby.session_id == session_id && lobby.slots == merged {
             return;
         }
         lobby.version += 1;
-        lobby.slots = slots;
+        lobby.slots = merged;
         lobby.session_id = session_id;
         let payload = serde_json::json!(&*lobby);
         drop(lobby);
@@ -315,7 +383,7 @@ impl GameStateService {
         self: Arc<Self>,
         app: AppHandle,
         rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
-        broadcast: Arc<tokio::sync::RwLock<(String, Vec<String>)>>,
+        broadcast: Arc<tokio::sync::RwLock<(String, crate::features::AutoBroadcastDoc)>>,
     ) {
         if self.started.swap(true, Ordering::SeqCst) {
             return;
@@ -400,16 +468,29 @@ impl GameStateService {
                                     features::schedule_ready_check_accept(self.lcu.clone(), cred);
                                 }
                                 ClientPhase::ChampSelect => {
-                                    let (report_id, mut lines) = broadcast.read().await.clone();
+                                    let (report_id, mut report) = broadcast.read().await.clone();
                                     if Some(&report_id) != lobby_id.as_ref() {
-                                        lines.clear();
+                                        report = Default::default();
                                     }
+                                    let live_slots = {
+                                        match self.lobby.read() {
+                                            Ok(guard)
+                                                if guard.session_id == lobby_id
+                                                    && !guard.slots.is_empty() =>
+                                            {
+                                                guard.slots.clone()
+                                            }
+                                            _ => Vec::new(),
+                                        }
+                                    };
                                     let _ = features::tick_champ_select_automation(
                                         &self.lcu,
                                         &cred,
                                         &cfg,
-                                        &lines,
+                                        &report,
                                         lobby_id.as_deref().unwrap_or(""),
+                                        &live_slots,
+                                        snap.status.current_queue_id,
                                     )
                                     .await;
                                 }
@@ -487,5 +568,53 @@ impl GameStateService {
                 tokio::time::sleep(poll_interval(&snap.status)).await;
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod lobby_merge_tests {
+    use super::merge_lobby_slots;
+    use serde_json::json;
+
+    fn slot(team: &str, floor: i64, win: i64) -> serde_json::Value {
+        json!({ "slotId": format!("{team}{floor}"), "team": team, "floorIndex": floor, "winRate": win })
+    }
+
+    #[test]
+    fn partial_push_only_fills_instead_of_replacing_roster() {
+        let full = vec![slot("blue", 1, 50), slot("blue", 2, 60), slot("red", 1, 40)];
+        let session = Some("game-1".to_string());
+        // 新一轮侦查最先只回来 1 个席位：已上屏的其它 2 个必须保留
+        let merged = merge_lobby_slots(&full, &session, vec![slot("blue", 1, 55)], &session);
+        assert_eq!(merged.len(), 3);
+        assert_eq!(merged[0]["winRate"], 55);
+        assert_eq!(merged[1]["floorIndex"], 2);
+        assert_eq!(merged[2]["team"], "red");
+    }
+
+    #[test]
+    fn new_slot_is_appended_in_order_and_session_change_replaces_all() {
+        let old = vec![slot("blue", 1, 50)];
+        let session = Some("game-1".to_string());
+        let merged = merge_lobby_slots(&old, &session, vec![slot("blue", 2, 60)], &session);
+        assert_eq!(merged.len(), 2);
+        assert_eq!(merged[1]["slotId"], "blue2");
+        // 换局 / 清空时不允许把上一局席位混进来
+        let next = merge_lobby_slots(
+            &merged,
+            &session,
+            vec![slot("blue", 1, 10)],
+            &Some("game-2".to_string()),
+        );
+        assert_eq!(next.len(), 1);
+        assert!(merge_lobby_slots(&merged, &session, Vec::new(), &None).is_empty());
+    }
+
+    #[test]
+    fn identical_partial_push_is_noop() {
+        let full = vec![slot("blue", 1, 50), slot("blue", 2, 60)];
+        let session = Some("game-1".to_string());
+        let merged = merge_lobby_slots(&full, &session, vec![slot("blue", 1, 50)], &session);
+        assert_eq!(merged, full);
     }
 }

@@ -35,32 +35,25 @@ function cleanItem(name: string): string {
 }
 
 /**
- * 玩法解读框：固定高度、固定两行，展示当前选中流派的玩法说明。
- * 放在流派列表上方，不随选中流派文案长短改变窗口高度。
+ * 玩法解读：并入「出装流派」标题行右侧的一行小字，不再单独占一块大灰框，
+ * 鼠标悬停可看完整说明；超长时自然截断，不撑高窗口。
  */
 export function BuildStyleNote({ preset }: { preset?: BuildPreset | null }) {
   const text = preset ? (preset.summary ?? preset.brief ?? "") : "";
   const fullText = preset?.brief ?? text;
+  if (!text) return null;
   return (
-    <div className="rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-fill-1)] px-2.5 py-2">
-      <div className="mb-0.5 flex items-center gap-1 text-[10px] font-semibold leading-[14px] text-[var(--sg-blue-deep)]">
-        <Sparkles className="h-3 w-3 shrink-0" />
-        玩法解读
-      </div>
-      <p
-        title={fullText}
-        className="h-[32px] overflow-hidden break-words text-[11px] leading-[16px] text-[var(--sg-ink-1)]"
-        style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}
-      >
-        {text || "选择下方流派查看玩法说明"}
-      </p>
+    <div className="rk-build-hint" title={fullText}>
+      <Sparkles className="h-3 w-3 shrink-0" />
+      <span className="rk-build-hint-tag">玩法解读</span>
+      <span className="rk-build-hint-text">{text}</span>
     </div>
   );
 }
 
 /**
  * 流派列表：每个流派都有大号评级（SSS~C）+ 标题；选中/展开后只显示
- * 「核心海克斯（固定 3 槽）→ 核心出装（固定 6 槽）」。玩法说明统一交给上方解读框。
+ * 「核心海克斯（固定 3 槽）→ 核心出装（固定 6 槽）」。玩法说明统一交给标题行的解读提示。
  */
 export function BuildStyleList({
   presets,
@@ -160,15 +153,17 @@ export function BuildStyleList({
                 ) : null}
                 <div>
                   <div className="mb-1 text-[10px] font-semibold leading-[14px] text-[var(--sg-blue-deep)]">核心出装</div>
-                  <div className="flex items-center gap-1">
+                  <div className="rk-gear-grid">
                     {Array.from({ length: ITEM_SLOTS }, (_, i) => {
                       const it = coreItems[i];
+                      const name = it ? cleanItem(it) : "";
                       return it ? (
-                        <span key={i} title={it} className="flex h-5 w-5 shrink-0 items-center justify-center">
-                          <ItemIcon itemRef={cleanItem(it)} size="xs" />
+                        <span key={i} title={it} className="rk-gear-tile">
+                          <ItemIcon itemRef={name} size="sm" />
+                          <span className="rk-gear-label">{name}</span>
                         </span>
                       ) : (
-                        <span key={i} className="h-5 w-5 shrink-0 rounded-[5px] bg-[var(--sg-fill-2)]/45" />
+                        <span key={i} aria-hidden className="rk-gear-tile rk-gear-tile--empty" />
                       );
                     })}
                   </div>

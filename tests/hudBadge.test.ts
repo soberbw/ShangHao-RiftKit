@@ -178,7 +178,7 @@ describe("局内强化三选一（对局画面）徽章槽位", () => {
   });
 });
 
-describe("局内海克斯三选一：卡内评级块 + 卡上说明框", () => {
+describe("局内海克斯三选一：只保留卡内评级块（不再有卡上说明框）", () => {
   const resolutions: Array<[number, number]> = [
     [1280, 720],
     [1600, 900],
@@ -187,7 +187,7 @@ describe("局内海克斯三选一：卡内评级块 + 卡上说明框", () => {
     [3840, 2160],
   ];
 
-  it.each(resolutions)("%i × %i 三张卡：信息块落在卡片中轴下方、说明框在上方，全部通过 hud.rs 安全带", (width, height) => {
+  it.each(resolutions)("%i × %i 三张卡：信息块落在卡片中轴下方，全部通过 hud.rs 安全带", (width, height) => {
     const cards = [
       { centerX: 0.2, centerY: 0.5 },
       { centerX: 0.5, centerY: 0.5 },
@@ -198,17 +198,15 @@ describe("局内海克斯三选一：卡内评级块 + 卡上说明框", () => {
     for (let i = 0; i < boxes.length; i++) {
       const b = boxes[i];
       // 卡宽不超过屏宽 1/3、层高不超过屏高 1/5
-      for (const part of [b.info, b.tip]) {
-        expect(part.w).toBeLessThanOrEqual(width / 3);
-        expect(part.h).toBeLessThanOrEqual(height / 5);
-        expect(part.y).toBeGreaterThanOrEqual(Math.ceil(height / 12));
-        expect(part.y + part.h).toBeLessThanOrEqual((height * 92) / 100);
-        expect(part.x).toBeGreaterThanOrEqual(width / 12);
-        expect(part.x + part.w).toBeLessThanOrEqual((width * 11) / 12);
-      }
-      // 说明框在卡片上方、信息块在卡片下方，两者不重叠
-      expect(b.tip.y + b.tip.h).toBeLessThan(b.info.y);
-      expect(b.info.x + b.info.w / 2).toBeCloseTo(b.tip.x + b.tip.w / 2, 0);
+      const part = b.info;
+      expect(part.w).toBeLessThanOrEqual(width / 3);
+      expect(part.h).toBeLessThanOrEqual(height / 5);
+      expect(part.y).toBeGreaterThanOrEqual(Math.ceil(height / 12));
+      expect(part.y + part.h).toBeLessThanOrEqual((height * 92) / 100);
+      expect(part.x).toBeGreaterThanOrEqual(width / 12);
+      expect(part.x + part.w).toBeLessThanOrEqual((width * 11) / 12);
+      // 不再生成卡上说明框
+      expect("tip" in b).toBe(false);
       if (i > 0) expect(boxes[i - 1].info.x + boxes[i - 1].info.w).toBeLessThan(b.info.x);
     }
   });
@@ -221,11 +219,11 @@ describe("局内海克斯三选一：卡内评级块 + 卡上说明框", () => {
     for (let i = 0; i < boxes.length; i++) {
       expect(boxes[i].info.x).toBeGreaterThanOrEqual(width / 12);
       expect(boxes[i].info.x + boxes[i].info.w).toBeLessThanOrEqual((width * 11) / 12);
-      if (i > 0) expect(boxes[i - 1].tip.x + boxes[i - 1].tip.w).toBeLessThan(boxes[i].tip.x);
+      if (i > 0) expect(boxes[i - 1].info.x + boxes[i - 1].info.w).toBeLessThan(boxes[i].info.x);
     }
   });
 
-  it("识别中心偏上时说明框也不会顶出顶部安全带", () => {
+  it("识别中心偏上时 Info 仍落在安全带内，第四张返回 null", () => {
     const width = 1920;
     const height = 1080;
     const cards = [
@@ -235,7 +233,8 @@ describe("局内海克斯三选一：卡内评级块 + 卡上说明框", () => {
     ];
     for (let i = 0; i < cards.length; i++) {
       const b = augmentCardBox({ width, height, draft: false }, cards, i)!;
-      expect(b.tip.y).toBeGreaterThanOrEqual(Math.ceil(height / 12));
+      expect(b.info.y).toBeGreaterThanOrEqual(Math.ceil(height / 12));
+      expect(b.info.y + b.info.h).toBeLessThanOrEqual((height * 92) / 100);
     }
     expect(augmentCardBox({ width, height, draft: false }, cards, 3)).toBeNull();
   });

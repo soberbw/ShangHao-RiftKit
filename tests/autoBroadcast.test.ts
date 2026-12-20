@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
+import { buildAutoBroadcastLines, buildAutoBroadcastReport } from "@/features/prophet/autoBroadcast";
 import {
   buildLobbyCompTip,
   estimateDisplayUnits,
@@ -64,6 +64,31 @@ function slot(index: number, role: string, isSelf = false): LobbySlotAnalysis {
     matches: Array.from({ length: 6 }, (_, k) => match(k)),
   };
 }
+
+describe("自动播报结构化报告", () => {
+  it("每行都带 puuid 和席位信息，方便后台发送前按当前选人会话核对换位", () => {
+    const slots = [slot(0, "TOP", true), slot(1, "JUNGLE"), slot(2, "MID")];
+    const report = buildAutoBroadcastReport(slots, {
+      horseTiers: DEFAULT_HORSE_TIERS,
+      includeSelf: true,
+    });
+    expect(report.header).toBe("【RiftKit｜峡谷工具箱】");
+    expect(report.entries.map((e) => [e.slotId, e.puuid, e.floorIndex])).toEqual([
+      ["b0", "p-0", 1],
+      ["b1", "p-1", 2],
+      ["b2", "p-2", 3],
+    ]);
+    for (const entry of report.entries) {
+      expect(entry.line).toMatch(new RegExp(`^${entry.floorIndex}楼｜`));
+    }
+    // 扁平版和结构化版逐行一致
+    const flat = buildAutoBroadcastLines(slots, {
+      horseTiers: DEFAULT_HORSE_TIERS,
+      includeSelf: true,
+    });
+    expect(flat).toEqual([report.header, ...report.entries.map((e) => e.line)]);
+  });
+});
 
 describe("自动播报内容", () => {
   it("极简单行只显示楼层、战力、档位、带「胜率」前缀的百分比与单值 KDA，不再输出分路", () => {
@@ -156,7 +181,7 @@ it("旧预设名（自定义拼图/双行战绩等）统一回落到当前默认
     horseTiers: DEFAULT_HORSE_TIERS,
     includeSelf: true,
   });
-  expect(defaultCommentary[1]).toMatch(/^1楼: \S+ [\u4e00-\u9fa5]{5} \| 胜率/);
+  expect(defaultCommentary[1]).toMatch(/^1楼｜\S+ [\u4e00-\u9fa5]{5}｜胜率/);
 
   // 旧自定义拼图字段全部忽略，输出与默认五字概括完全一致
   const legacyCustom = buildAutoBroadcastLines(players, {
@@ -247,9 +272,9 @@ it("双行战绩模板已删除：旧 detail 配置也只输出每名玩家 1 �
   // 1 行标题 + 5 名玩家各 1 行 = 6 行，不再出现第二行近期战绩
   expect(lines).toHaveLength(6);
   expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
-  expect(lines[1]).toMatch(/^1楼: \S+ [\u4e00-\u9fa5]{5} \| 胜率/);
+  expect(lines[1]).toMatch(/^1楼｜\S+ [\u4e00-\u9fa5]{5}｜胜率/);
   for (const line of lines.slice(1)) {
-    expect(line).toMatch(/^\d楼: /);
+    expect(line).toMatch(/^\d楼｜/);
     expect(line).not.toMatch(/^(近期|🔥\d+连胜|💔\d+连败) /);
     expect(estimateDisplayUnits(line)).toBeLessThanOrEqual(46);
   }
@@ -287,7 +312,7 @@ describe("五字概括战报模板", () => {
     expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
     expect(lines).toHaveLength(6);
     for (const line of lines.slice(1)) {
-      expect(line).toMatch(/^\d楼: \S+ [\u4e00-\u9fa5]{5} \| 胜率\d+\.\d% \| KD \d+\.\d$/);
+      expect(line).toMatch(/^\d楼｜\S+ [\u4e00-\u9fa5]{5}｜胜率\d+\.\d%｜KD \d+\.\d$/);
       expect(line).not.toMatch(/KDA \d+\.\d{2}/);
     }
     expect(resolveEffectiveReportFormat({ preset: "commentary" }).preset).toBe("commentary");
@@ -309,16 +334,16 @@ describe("五字概括战报模板", () => {
       format: { preset: "commentary" },
     });
     expect(lines).toHaveLength(2);
-    expect(lines[1]).toMatch(/^2楼: 🍜 下饭操作手 \| 胜率0\.0% \| KD 1\.1$/);
+    expect(lines[1]).toMatch(/^2楼｜🍜 干饭小能手｜胜率0\.0%｜KD 1\.1$/);
   });
 
-  it("强势队友会按分路得到不同的五字称号（上路推土机 / 野区大魔王 / 中路定海针 / 下路炮台王 / 辅助真大腿）", () => {
+  it("强势队友会按分路得到不同的五字称号（上路推土机 / 野区掌控者 / 中路定海针 / 下路炮台王 / 辅助真核心）", () => {
     const cases: Array<[string, string]> = [
       ["TOP", "上路推土机"],
-      ["JUNGLE", "野区大魔王"],
+      ["JUNGLE", "野区掌控者"],
       ["MID", "中路定海针"],
       ["ADC", "下路炮台王"],
-      ["SUPPORT", "辅助真大腿"],
+      ["SUPPORT", "辅助真核心"],
     ];
     for (const [role, label] of cases) {
       const player = slot(0, role, true);
@@ -335,7 +360,7 @@ describe("五字概括战报模板", () => {
         includeSelf: true,
         format: { preset: "commentary" },
       });
-      expect(lines[1]).toContain(` ${label} | 胜率57.1% | KD 18.0`);
+      expect(lines[1]).toContain(` ${label}｜胜率57.1%｜KD 18.0`);
     }
   });
 
@@ -360,7 +385,7 @@ describe("五字概括战报模板", () => {
         includeSelf: true,
         format: { preset: "commentary" },
       });
-      expect(lines[1]).toMatch(/^\d楼: \S+ [\u4e00-\u9fa5]{5} \| /);
+      expect(lines[1]).toMatch(/^\d楼｜\S+ [\u4e00-\u9fa5]{5}｜胜率/);
     }
   });
 });

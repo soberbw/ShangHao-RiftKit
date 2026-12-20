@@ -2,7 +2,7 @@ import { readRewards } from "./owned";
 import { notifyOwned } from "./rewardSync";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
 import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
-import { badge, teamBox, teamBoxSolo, teamCard, cardBox, augmentCardBox, augmentCardInfoLabel, augmentTipLabel, skinInfoBox, champSkinInfoLabel, benchBox, benchCornerBox, benchCorner, benchRate, type TeamCardSpec } from "./hudBadge";
+import { badge, teamBox, teamBoxSolo, teamCard, cardBox, augmentCardBox, augmentCardInfoLabel, skinInfoBox, champSkinInfoLabel, benchBox, benchCornerBox, benchCorner, benchRate, type TeamCardSpec } from "./hudBadge";
 import { recentDots } from "./hudText";
 import { benchGradeOf, benchToneOf, rateToneOf } from "./benchGrade";
 import { buildTabLabels } from "./tabNotes";
@@ -13,7 +13,7 @@ import { AUGMENTS_DB, CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { championAdviceFor } from "@/data/championAdvice";
 import { isAramHexQueue, isArenaQueue } from "@/data/modeLabels";
 import { buildPresets } from "./shop";
-import { buildRunePresets } from "./loadout";
+import { buildRunePresets, pairRunesAndBuilds } from "./loadout";
 import { recommendAugmentsForChampion } from "./championAugmentRecommender";
 import { parseLiveGame, type LiveGame } from "@/features/prophet/liveTactics";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -41,18 +41,33 @@ function useGameHud() {
     const lastGood = { current: 0 };
     /** 已识别到的卡牌锚点：悬停放大/OCR 轻微抖动时沿用第一次的位置，不让徽章跟着跑 */
     const anchors = new Map<string, { centerX: number; centerY: number }>();
+    let lastFrame: Frame | null = null;
     const unsubs = [
       desktopBridge.onLobbySlots((payload) => useAppStore.getState().applyLobbySlotsEvent(payload)),
       listen<Frame | null>("riftkit://hud-frame", async ({ payload: f }) => {
         const next = JSON.stringify(f);
         if (next !== key) {
+          const modeChanged =
+            !lastFrame !== !f ||
+            (f !== null &&
+              lastFrame !== null &&
+              (f.draft !== lastFrame.draft ||
+                f.scan !== lastFrame.scan ||
+                f.tab !== lastFrame.tab ||
+                f.lobby_card !== lastFrame.lobby_card ||
+                f.generation !== lastFrame.generation ||
+                f.lobby !== lastFrame.lobby));
           epoch++;
           key = next;
-          setCards([]);
-          lastGood.current = 0;
-          anchors.clear();
+          // 只有模式变了才丢弃已识别的卡牌/锚点；窗口位置或尺寸小幅变化时保留，避免闪一下
+          if (modeChanged) {
+            setCards([]);
+            lastGood.current = 0;
+            anchors.clear();
+          }
+          lastFrame = f;
           setFrame(f);
-          if (f?.draft) void useAppStore.getState().restoreLobbySlots();
+          if (f?.draft && modeChanged) void useAppStore.getState().restoreLobbySlots();
         }
         if (!f?.scan || busy) return;
         const token = epoch;
@@ -179,7 +194,19 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
           .map((a) => ({ name: a.name, iconUrl: a.iconUrl ?? null }));
       }
     } else {
-      const plan = buildRunePresets(champ)[0];
+      const runePlans = buildRunePresets(champ);
+      const savedRuneId = account.championLoadouts?.[champ.id]?.runeId;
+      const pairing = pairRunesAndBuilds(
+        champ,
+        runePlans,
+        builds.filter((b) => !b.isSea),
+      );
+      const pairedRuneId = style ? pairing.runeForBuild(style.id) : null;
+      // 优先用玩家保存的符文；没保存时跟着当前出装配对的符文，避免展示的符文和出装错位
+      const plan =
+        runePlans.find((r) => r.id === savedRuneId) ??
+        runePlans.find((r) => r.id === pairedRuneId) ??
+        runePlans[0];
       picks = plan
         ? plan.runes.slice(0, 3).map((r) => ({ name: r.name, iconUrl: getRuneIconUrl(r.id) }))
         : [];
@@ -196,16 +223,36 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
     });
   }, [frame, bench.lockedChamp, cards.length, queueId, account.championLoadouts, skinIconTick]);
 
-  // 客户端匹配大厅：拉取全部成员近期战绩（进入大厅/换大厅时立即拉，停留期间 5 秒刷新一次）
+  // 客户端匹配大厅：拉取全部成员近期战绩（进入大厅/换大厅时立即拉，停留期间 5 秒刷新一次）。
+  // 单次超时 / 瞬时读不到沿用上一份数据，不要整排卡片突然消失或变「暂无战绩」。
   useEffect(() => {
-    if (!isLobby) { setLobbyScout(null); return; }
+    if (!isLobby) {
+      // 短暂切帧不立刻清空；离开大厅一会儿后才丢弃，避免再进来时挂着上一局的旧卡片
+      const clearTimer = window.setTimeout(() => setLobbyScout(null), 2000);
+      return () => window.clearTimeout(clearTimer);
+    }
     let alive = true;
+    let inFlight = false;
     const load = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         const res = await invoke<LobbyCardScout | null>("lobby_card_scout");
-        if (alive) setLobbyScout(res ?? { queueId: null, members: [] });
+        if (!alive || !res || !Array.isArray(res.members)) return;
+        setLobbyScout((prev) => {
+          if (!prev || prev.members.length === 0) return res;
+          // 某个队友这次没拿到战绩时沿用上一份，别让他的卡片突然变空
+          const members = res.members.map((m) => {
+            if (m.matches && m.matches.length > 0) return m;
+            const old = prev.members.find((p) => p.puuid && p.puuid === m.puuid);
+            return old && old.matches?.length ? { ...m, matches: old.matches } : m;
+          });
+          return { ...res, members };
+        });
       } catch {
-        if (alive) setLobbyScout((prev) => prev ?? { queueId: null, members: [] });
+        // 保持上一份
+      } finally {
+        inFlight = false;
       }
     };
     void load();
@@ -300,6 +347,11 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
   }, [showTeam]);
   const previous = useRef("");
   const lastDraw = useRef(0);
+  /**
+   * 选人阶段短暂收到半成品阵容（只剩 1~2 个人）时沿用上一批徽章：
+   * 直接收起再逐个弹出来视觉上就是一整片闪烁。
+   */
+  const draftHold = useRef<{ epoch: number; at: number; count: number }>({ epoch: -1, at: 0, count: 0 });
   useLayoutEffect(() => {
     // 备战席：参考用户给的图——头像左上角档位角标 + 头像下方小胜率（绿/红二分）。
     // 两个元素是分离的原生 label，各画各的 canvas，都落在顶部安全带内。
@@ -349,8 +401,8 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
       return { ...box, color, first };
     });
 
-    // 局内海克斯三选一：照「虎牙助手」的层次做——卡内下方分隔线 + 大号评级 + 选取率 + 小字提示，
-    // 卡片正上方再浮一个短说明框；选人牌面（draft）仍用原来的牌面下方徽章
+    // 局内海克斯三选一：只保留卡内下方的分隔线 + 大号评级 + 选取率 + 小字提示，
+    // 不再在卡片正上方叠一层说明框（会和卡面描述/边框打架）；选人牌面（draft）仍用原徽章
     const augSpecs = frame.draft
       ? []
       : cards.flatMap((m, i) => {
@@ -391,12 +443,7 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
                       ? "低于本英雄平均，谨慎选择"
                       : "强度均衡，按阵容选择"
                   : "暂无足够样本";
-          const brief =
-            (reason || m.description || m.name || "")
-              .replace(/<[^>]+>/g, " ")
-              .replace(/\s+/g, " ")
-              .trim() || m.name;
-          return [{ id: `${i}:${m.name}`, box, grade, color, pickText, note, brief }];
+          return [{ id: `${i}:${m.name}`, box, grade, color, pickText, note }];
         });
 
     const lobbyLabels = lobby?.labels ?? [];
@@ -413,13 +460,29 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
     const tabSig = tabHeld
       ? `${tabLabels.map((l) => `${l.x},${l.y},${l.w},${l.h},${pixelsSig(l.pixels)}`).join(";")}|${live?.players.map((p) => `${p.kills}/${p.deaths}/${p.assists}/${p.isDead ? Math.ceil(p.respawnTimer) : 0}`).join(",") ?? ""}`
       : "";
-    const augSig = augSpecs.map((s) => [s.id, s.grade, s.color, s.pickText, s.note, s.brief]);
+    const augSig = augSpecs.map((s) => [s.id, s.grade, s.color, s.pickText, s.note]);
     const key = JSON.stringify([frame.epoch, kind, cardSpecs, augSig, teamCards, benchCorners, benchRates, tabSig, skinSig, lobby?.sig ?? ""]);
+    const draftCount = teamCards.length + benchCorners.length + benchRates.length + (skinLabel ? 1 : 0);
+    const now = performance.now();
+    const held = draftHold.current;
+    if (
+      frame.draft &&
+      held.epoch === frame.epoch &&
+      held.count > 0 &&
+      ((kind === "clear" && now - held.at < 1500) ||
+        (kind === "draft" && draftCount > 0 && draftCount < held.count && now - held.at < 1200))
+    ) {
+      // 半成品推送：先保留已经上屏的徽章，等完整阵容回来再更新
+      return;
+    }
     if (previous.current === key) {
       if (kind !== "cards") return;
       // 同样的三选一内容只续期，不销毁重建原生窗口，避免周期性闪一下
       void invoke("present_hud", {epoch:frame.epoch,kind:"renew",labels:[]}).catch(() => { previous.current = ""; });
       return;
+    }
+    if (kind === "draft" && draftCount > 0) {
+      draftHold.current = { epoch: frame.epoch, at: now, count: draftCount };
     }
     lastDraw.current = performance.now();
     previous.current = key;
@@ -433,15 +496,7 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
       : kind === "cards"
         ? frame.draft
           ? cardSpecs.map(badge)
-          : augSpecs.flatMap((s) => [
-              augmentTipLabel({
-                x: s.box.tip.x,
-                y: s.box.tip.y,
-                w: s.box.tip.w,
-                h: s.box.tip.h,
-                brief: s.brief,
-                color: s.color,
-              }),
+          : augSpecs.map((s) =>
               augmentCardInfoLabel({
                 x: s.box.info.x,
                 y: s.box.info.y,
@@ -452,7 +507,7 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
                 pickText: s.pickText,
                 note: s.note,
               }),
-            ])
+            )
         : kind === "tab"
           ? tabLabels
           : kind === "lobby"

@@ -7,7 +7,7 @@ import { getSpellDisplayName, getSpellIconUrl } from "@/data/lolAssets";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { ChampionMeta } from "@/types/domain";
-import { buildRunePresets, matchRunePlanForBuild, spellPair } from "./loadout";
+import { buildRunePresets, pairRunesAndBuilds, spellPair } from "./loadout";
 import { buildPresets, ITEM_SET_TITLE, shopBlocks, suggestComplementaryBuild } from "./shop";
 import { BuildStyleList, BuildStyleNote } from "./BuildStyleList";
 
@@ -48,10 +48,20 @@ export function LoadoutPanel({
   const savedLoadout = useAppStore((s) => getActiveAccount(s).championLoadouts?.[hero.id]);
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
+  // 符文页 ↔ 出装流派 双向配对：切出装时符文跟着换，切符文时出装跟着换
+  const pairing = useMemo(() => pairRunesAndBuilds(hero, runePlans, buildList), [hero, runePlans, buildList]);
 
   const [runeId, setRuneId] = useState<string>(() => {
     const saved = savedLoadout?.runeId;
-    return saved && runePlans.some((r) => r.id === saved) ? saved : (runePlans[0]?.id ?? "");
+    if (saved && runePlans.some((r) => r.id === saved)) return saved;
+    if (!sea) {
+      const savedBuild = savedLoadout?.buildId;
+      const defaultBuildId =
+        savedBuild && buildList.some((b) => b.id === savedBuild) ? savedBuild : buildList[0]?.id;
+      const paired = defaultBuildId ? pairing.runeForBuild(defaultBuildId) : null;
+      if (paired && runePlans.some((r) => r.id === paired)) return paired;
+    }
+    return runePlans[0]?.id ?? "";
   });
   const [buildId, setBuildId] = useState<string>(() => {
     const saved = savedLoadout?.buildId;
@@ -106,15 +116,27 @@ export function LoadoutPanel({
 
   const handleRuneChange = (nextRuneId: string) => {
     setRuneId(nextRuneId);
-    savePreferredLoadout(activeBuild?.id ?? buildId, nextRuneId);
+    let nextBuildId = activeBuild?.id ?? buildId;
+    if (runesEnabled && nextBuildId && !pairing.fits(nextRuneId, nextBuildId)) {
+      const matchedBuild = pairing.buildForRune(nextRuneId);
+      if (matchedBuild && buildList.some((b) => b.id === matchedBuild)) {
+        nextBuildId = matchedBuild;
+        setBuildId(matchedBuild);
+      }
+    }
+    savePreferredLoadout(nextBuildId, nextRuneId);
   };
 
   const handleBuildChange = (nextId: string) => {
     setBuildId(nextId);
-    const nextBuild = buildList.find((b) => b.id === nextId);
-    const matchedRune = runesEnabled ? matchRunePlanForBuild(nextBuild, runePlans) : null;
-    const nextRuneId = matchedRune ? matchedRune.id : (activeRune?.id ?? runeId);
-    if (matchedRune) setRuneId(matchedRune.id);
+    let nextRuneId = activeRune?.id ?? runeId;
+    if (runesEnabled && nextRuneId && !pairing.fits(nextRuneId, nextId)) {
+      const matchedRune = pairing.runeForBuild(nextId);
+      if (matchedRune && runePlans.some((r) => r.id === matchedRune)) {
+        nextRuneId = matchedRune;
+        setRuneId(matchedRune);
+      }
+    }
     savePreferredLoadout(nextId, nextRuneId);
   };
 
@@ -160,40 +182,46 @@ export function LoadoutPanel({
     <>
       <div className="rk-loadout">
         {activeRune ? (
-          <div>
-            <b>符文</b>
-            <PresetSelect
-              inline
-              ariaLabel="选择符文流派"
-              value={activeRune.id}
-              onChange={handleRuneChange}
-              icons={activeRune.runes.slice(0, 6).map((r, i) => (
-                <Fragment key={r.id}>
-                  {i === 4 ? <span className="mx-0.5 h-3.5 w-px shrink-0 bg-[var(--sg-divider)]" /> : null}
-                  <span title={r.name + " · " + r.summary} className="flex shrink-0 items-center">
-                    <RuneBadge runeRef={r.id} size="2xs" />
-                  </span>
-                </Fragment>
-              ))}
-              options={runePlans.map((r) => ({
-                id: r.id,
-                label: r.label,
-                tag: r.styleTag,
-                preview: previewSlots(
-                  r.runes.slice(0, 6).map((rune) => (
-                    <RuneBadge key={rune.id} runeRef={rune.id} size="2xs" />
-                  )),
-                ),
-              }))}
-            />
+          <div className="rk-loadout-section">
+            <div className="rk-section-head">
+              <span className="rk-section-title">符文</span>
+              <div className="min-w-0 flex-1">
+                <PresetSelect
+                  inline
+                  ariaLabel="选择符文流派"
+                  value={activeRune.id}
+                  onChange={handleRuneChange}
+                  icons={activeRune.runes.slice(0, 6).map((r, i) => (
+                    <Fragment key={r.id}>
+                      {i === 4 ? <span className="mx-0.5 h-3.5 w-px shrink-0 bg-[var(--sg-divider)]" /> : null}
+                      <span title={r.name + " · " + r.summary} className="flex shrink-0 items-center">
+                        <RuneBadge runeRef={r.id} size="2xs" />
+                      </span>
+                    </Fragment>
+                  ))}
+                  options={runePlans.map((r) => ({
+                    id: r.id,
+                    label: r.label,
+                    tag: r.styleTag,
+                    preview: previewSlots(
+                      r.runes.slice(0, 6).map((rune) => (
+                        <RuneBadge key={rune.id} runeRef={rune.id} size="2xs" />
+                      )),
+                    ),
+                  }))}
+                />
+              </div>
+            </div>
           </div>
         ) : null}
 
         {activeBuild ? (
-          <div title="选中的流派会排在第一栏导入商店，其他流派放在空行下方作为备选">
-            <b>出装流派</b>
-            <div className="min-w-0 space-y-1.5">
+          <div className="rk-loadout-section" title="选中的流派会排在第一栏导入商店，其他流派放在空行下方作为备选">
+            <div className="rk-section-head">
+              <span className="rk-section-title">出装流派</span>
               <BuildStyleNote preset={activeBuild} />
+            </div>
+            <div className="min-w-0 space-y-1.5">
               <BuildStyleList presets={buildList} activeId={activeBuild.id} onSelect={handleBuildChange} dense />
               {compSuggestion ? (
                 <button
@@ -210,30 +238,31 @@ export function LoadoutPanel({
           </div>
         ) : null}
 
-        <div title="按分路与英雄定位推荐，保留你的 D / F 设置">
-          <b>技能</b>
-          <div className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1.5 text-[11px] text-[var(--sg-ink-0)]">
-            <span className="shrink-0 rounded bg-[var(--sg-blue-soft)] px-1 py-0.5 text-[10px] font-semibold leading-none text-[var(--sg-blue-deep)]">
-              加点
-            </span>
-            <span className="min-w-0 flex-1 whitespace-nowrap font-medium leading-[1.35]">{skillOrder}</span>
-            <span className="flex shrink-0 items-center gap-1.5">
-              {spells.map((id) => (
-                <span key={id} className="flex shrink-0 items-center gap-1">
-                  <img
-                    src={getSpellIconUrl(id)}
-                    alt=""
-                    width={20}
-                    height={20}
-                    className="h-5 w-5 shrink-0 rounded-[5px] object-cover"
-                  />
-                  <span className="text-[11px] font-medium text-[var(--sg-ink-0)]">{getSpellDisplayName(id)}</span>
-                </span>
-              ))}
-            </span>
+        <div className="rk-loadout-section">
+          <div className="rk-skill-row" title="按分路与英雄定位推荐，保留你的 D / F 设置">
+            <span className="rk-section-title">技能</span>
+            <div className="rk-skill-pills">
+              <span className="rk-skill-pill rk-skill-pill--grow">
+                <span className="rk-skill-tag">加点</span>
+                <span className="rk-skill-text">{skillOrder}</span>
+              </span>
+              <span className="rk-skill-pill rk-spell-pill">
+                {spells.map((id) => (
+                  <span key={id} className="rk-spell-item">
+                    <img
+                      src={getSpellIconUrl(id)}
+                      alt=""
+                      width={20}
+                      height={20}
+                      className="h-5 w-5 shrink-0 rounded-[5px] object-cover"
+                    />
+                    <span className="rk-spell-name">{getSpellDisplayName(id)}</span>
+                  </span>
+                ))}
+              </span>
+            </div>
           </div>
         </div>
-
       </div>
 
       <div className="flex gap-2">
