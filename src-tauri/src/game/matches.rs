@@ -450,7 +450,11 @@ impl LcuService {
                     "summonerSpells": [sp1, sp2],
                     "keystoneRune": keystone,
                     "playedAt": g.get("gameCreationDate").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_owned)
-                        .or_else(|| g.get("gameCreation").and_then(Value::as_i64).and_then(chrono::DateTime::from_timestamp_millis).map(|t|t.to_rfc3339()))
+                        .or_else(|| {
+                            g.get("gameCreation")
+                                .and_then(Value::as_i64)
+                                .and_then(crate::timefmt::millis_to_rfc3339)
+                        })
                         .unwrap_or_default()
                 }))
             })

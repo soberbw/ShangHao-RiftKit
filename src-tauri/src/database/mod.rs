@@ -1,4 +1,4 @@
-use chrono::Utc;
+use crate::timefmt::now_rfc3339;
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -140,7 +140,7 @@ impl AppDatabase {
 
             tx.execute(
                 "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
-                params![1i64, Utc::now().to_rfc3339()],
+                params![1i64, now_rfc3339()],
             )
             .map_err(|e| e.to_string())?;
             tx.commit().map_err(|e| e.to_string())?;
@@ -165,7 +165,7 @@ impl AppDatabase {
 
             tx.execute(
                 "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
-                params![2i64, Utc::now().to_rfc3339()],
+                params![2i64, now_rfc3339()],
             )
             .map_err(|e| e.to_string())?;
             tx.commit().map_err(|e| e.to_string())?;
@@ -189,7 +189,7 @@ impl AppDatabase {
 
             tx.execute(
                 "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
-                params![4i64, Utc::now().to_rfc3339()],
+                params![4i64, now_rfc3339()],
             )
             .map_err(|e| e.to_string())?;
             tx.commit().map_err(|e| e.to_string())?;
@@ -210,7 +210,7 @@ impl AppDatabase {
 
             tx.execute(
                 "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
-                params![3i64, Utc::now().to_rfc3339()],
+                params![3i64, now_rfc3339()],
             )
             .map_err(|e| e.to_string())?;
             tx.commit().map_err(|e| e.to_string())?;
@@ -272,7 +272,7 @@ impl AppDatabase {
 
             tx.execute(
                 "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
-                params![5i64, Utc::now().to_rfc3339()],
+                params![5i64, now_rfc3339()],
             )
             .map_err(|e| e.to_string())?;
             tx.commit().map_err(|e| e.to_string())?;
@@ -294,7 +294,7 @@ impl AppDatabase {
         conn.execute(
             "INSERT INTO app_settings (key, value, updated_at) VALUES (?1, ?2, ?3)
              ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
-            params![key, value, Utc::now().to_rfc3339()],
+            params![key, value, now_rfc3339()],
         )
         .map_err(|e| e.to_string())?;
         Ok(())
@@ -335,7 +335,7 @@ impl AppDatabase {
                 puuid,
                 payload_json,
                 played_at,
-                Utc::now().to_rfc3339()
+                now_rfc3339()
             ],
         )
         .map_err(|e| e.to_string())?;
@@ -440,7 +440,7 @@ impl AppDatabase {
                 alias,
                 tags_json,
                 if pinned { 1i64 } else { 0i64 },
-                Utc::now().to_rfc3339()
+                now_rfc3339()
             ],
         )
         .map_err(|e| e.to_string())?;
@@ -569,7 +569,7 @@ impl AppDatabase {
             return Err("缺少比赛会话标识，暂不记录同队数据".into());
         }
         let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
-        let seen_at = Utc::now().to_rfc3339();
+        let seen_at = now_rfc3339();
         let mut written = 0usize;
         for entry in entries {
             if entry.puuid.trim().is_empty() || entry.puuid == account_puuid {
@@ -696,7 +696,7 @@ impl AppDatabase {
                 id,
                 account_puuid,
                 match_id,
-                Utc::now().to_rfc3339(),
+                now_rfc3339(),
                 model,
                 payload.to_string()
             ],
@@ -886,7 +886,7 @@ mod tests {
             target: "power_plan".into(),
             original_value: "381b4222-f694-41f0-9685-ff5bb260df2e".into(),
             target_value: "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c".into(),
-            applied_at: Utc::now().to_rfc3339(),
+            applied_at: now_rfc3339(),
             restore_condition: "on_exit".into(),
             status: "applied".into(),
             note: "test".into(),

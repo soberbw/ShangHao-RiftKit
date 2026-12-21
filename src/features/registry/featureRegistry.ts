@@ -154,7 +154,7 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     shortDescription: "匹配成功后自动确认，离开键盘也不会漏局",
     whatItDoes: "在准备确认阶段通过客户端标准接口自动点击接受。",
     purpose: "人不在电脑前时也能进局，省掉一次可能错过的确认。",
-    triggerTiming: "准备确认阶段，仅执行一次。",
+    triggerTiming: "准备确认阶段，仅执行一次（1 秒内随机延迟确认）。",
     applicableConditions: "客户端运行中且已登录；需要手动开启。",
     requiresNetwork: false,
     requiresGameClient: true,

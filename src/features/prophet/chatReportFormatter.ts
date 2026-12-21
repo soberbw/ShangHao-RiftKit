@@ -204,14 +204,14 @@ function commentaryForPlayer(item: ComputedScoutSlot): { emoji: string; text: st
   const roleFlavor = roleFlavorFor(role);
 
   // 断层大腿：突出档位或高胜率 + 超高 KDA。
-  // 文案全用中性夸赞词：国服聊天对「代练 / 上分 / 大腿」这类词很敏感，命中会被秒撤回。
+  // 文案全用中性夸赞词：国服聊天过滤很激进（会秒撤回），避开官职/武器/赌博等容易命中的字眼。
   if (tier.id === "tongtian" || (wr >= 62 && kda >= 4.5)) {
-    return kda >= 6 ? { emoji: "🐴", text: "天秀操作怪" } : { emoji: "⚔️", text: "绝活哥出列" };
+    return kda >= 6 ? { emoji: "🐴", text: "天秀操作怪" } : { emoji: "⚔️", text: "绝活哥在此" };
   }
   // 连胜状态
   if (streak.type === "win" && streak.count >= 3 && wr >= 52) {
     return streak.count >= 5
-      ? { emoji: "🚀", text: "连胜火箭筒" }
+      ? { emoji: "🚀", text: "连胜小火车" }
       : { emoji: "🔥", text: "连胜停不下" };
   }
   if (wr >= 60 && kda >= 3.8) return { emoji: "🚀", text: "节奏发动机" };
@@ -222,14 +222,14 @@ function commentaryForPlayer(item: ComputedScoutSlot): { emoji: string; text: st
   if (tier.id === "xiaodai" || (wr >= 55 && kda >= 3.5)) {
     return roleFlavor ?? { emoji: "🛡️", text: "稳健好帮手" };
   }
-  // 高 KDA 但胜率不高：尽力局局长 / 杂技表演家
-  if (kda >= 4.5 && wr < 48) return { emoji: "😤", text: "尽力局局长" };
+  // 高 KDA 但胜率不高：尽力局劳模 / 杂技表演家
+  if (kda >= 4.5 && wr < 48) return { emoji: "😤", text: "尽力局劳模" };
   if (kda >= 4 && wr < 52) return { emoji: "🎪", text: "杂技表演家" };
   // 明显拉胯：干饭小能手 / 需要多关照
   if (tier.id === "niuma" || (wr < 42 && kda < 2.2)) {
     return kda < 1.5
       ? { emoji: "🍜", text: "干饭小能手" }
-      : { emoji: "🤡", text: "需要多关照" };
+      : { emoji: "🙏", text: "需要多关照" };
   }
   if (streak.type === "loss" && streak.count >= 3) return { emoji: "💔", text: "状态待回暖" };
   if (wr < 46) {
@@ -239,7 +239,7 @@ function commentaryForPlayer(item: ComputedScoutSlot): { emoji: string; text: st
   }
   if (wr >= 52 && kda < 2.8) return { emoji: "🛌", text: "顺风局选手" };
   if (wr >= 52 && kda >= 3.2) return { emoji: "🚗", text: "稳健老船长" };
-  if (validCount < 5 && role !== "FLEX") return { emoji: "🎲", text: "佛系摇号机" };
+  if (validCount < 5 && role !== "FLEX") return { emoji: "🎲", text: "佛系随缘玩" };
   if (role === "FLEX") return { emoji: "🍂", text: "随缘在补位" };
   if (wr >= 50 && kda >= 3.2) return { emoji: "🥇", text: "金牌打工人" };
   if (wr >= 50) return { emoji: "🧋", text: "加分小能手" };

@@ -557,32 +557,40 @@ export function selectQueueMatches(
 ): MatchParticipantStats[] {
   if (!queueId || queueId <= 0 || matches.length === 0) return matches;
 
-  const validCount = (list: MatchParticipantStats[]) =>
-    list.filter((m) => m.durationSec >= (MODE_BASELINE[m.mode] ?? MODE_BASELINE.ranked_solo).minValidSec).length;
+  const isValid = (m: MatchParticipantStats) =>
+    m.durationSec >= (MODE_BASELINE[m.mode] ?? MODE_BASELINE.ranked_solo).minValidSec;
+  const validOf = (list: MatchParticipantStats[]) => list.filter(isValid);
+  // 至少 3 场有效局才采信这个模式的战绩池：只有 1 场有效败局时算出来是 0%，
+  // 会让人误以为胜率为 0；不足 3 场时用全部模式的有效对局兜底（短局/重开仍排除）。
+  const enough = (list: MatchParticipantStats[]) => validOf(list).length >= 3;
+  const fallback = () => {
+    const validAll = validOf(matches);
+    return validAll.length > 0 ? validAll : matches;
+  };
 
   if (queueId === 2400 || queueId === 3270) {
     const exact = matches.filter((m) => m.mode === "aram_hex");
-    if (validCount(exact) >= 3) return exact;
+    if (enough(exact)) return exact;
     const pool = matches.filter((m) => ARAM_MODES.has(m.mode));
-    return validCount(pool) > 0 ? pool : matches;
+    return enough(pool) ? pool : fallback();
   }
   if (queueId === 450) {
     const exact = matches.filter((m) => m.mode === "aram");
-    if (validCount(exact) >= 3) return exact;
+    if (enough(exact)) return exact;
     const pool = matches.filter((m) => ARAM_MODES.has(m.mode));
-    return validCount(pool) > 0 ? pool : matches;
+    return enough(pool) ? pool : fallback();
   }
   if (queueId === 1700) {
     const pool = matches.filter((m) => m.mode === "arena");
-    return validCount(pool) > 0 ? pool : matches;
+    return enough(pool) ? pool : fallback();
   }
   if (queueId === 900 || queueId === 1900) {
     const pool = matches.filter((m) => m.mode === "urf");
-    return validCount(pool) > 0 ? pool : matches;
+    return enough(pool) ? pool : fallback();
   }
 
   const riftPool = matches.filter((m) => SUMMONERS_RIFT_MODES.has(m.mode));
-  return validCount(riftPool) > 0 ? riftPool : matches;
+  return enough(riftPool) ? riftPool : fallback();
 }
 
 // 选人战报的胜率与 KDA 要和逐场明细对得上，只有战力使用时间权重。

@@ -63,7 +63,7 @@ export const AutomationConfigPage = () => {
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
               自动接受对局
-              <InfoHint text="检测到对局就绪后立即确认（不额外延迟），绝不模拟键鼠点击。" />
+              <InfoHint text="检测到对局就绪后会在 1 秒内随机延迟确认（约 0.26~0.86 秒），避免每次都零延迟秒接受；绝不模拟键鼠点击。" />
             </span>
             <Switch
               checked={cfg.autoAccept}

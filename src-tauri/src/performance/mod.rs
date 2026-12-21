@@ -1,5 +1,5 @@
 use crate::database::{AppDatabase, OptimizationTxRow};
-use chrono::Utc;
+use crate::timefmt::{now_millis, now_rfc3339};
 pub fn read_active_power_plan() -> String {
     #[cfg(windows)]
     {
@@ -53,11 +53,11 @@ pub fn apply_reversible_optimization(
     let original_guid = extract_guid(&original_raw).unwrap_or(original_raw.clone());
 
     let tx = OptimizationTxRow {
-        id: format!("tx-{}", Utc::now().timestamp_millis()),
+        id: format!("tx-{}", now_millis()),
         target: target.to_string(),
         original_value: original_guid,
         target_value: target_value.to_string(),
-        applied_at: Utc::now().to_rfc3339(),
+        applied_at: now_rfc3339(),
         restore_condition: "退出游戏 / 关闭功能 / 退出助手 / 更新前自动恢复".into(),
         status: if dry_run {
             "dry-run".into()

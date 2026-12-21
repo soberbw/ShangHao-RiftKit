@@ -147,7 +147,7 @@ fn initial_snapshot() -> GameStateSnapshot {
             lobby_session_id: None,
             match_session_id: None,
             last_error: None,
-            updated_at: chrono::Utc::now().to_rfc3339(),
+            updated_at: crate::timefmt::now_rfc3339(),
         },
     }
 }

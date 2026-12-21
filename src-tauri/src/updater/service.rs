@@ -270,7 +270,7 @@ impl UpdateService {
                     s.latest_version = Some(manifest.version.clone());
                     s.changelog = Some(manifest.changelog.clone());
                     s.signature_verified = true;
-                    s.checked_at = Some(chrono::Utc::now().to_rfc3339());
+                    s.checked_at = Some(crate::timefmt::now_rfc3339());
                     s.message = Some(if is_newer {
                         format!("发现新版本 {}", manifest.version)
                     } else {
@@ -287,7 +287,7 @@ impl UpdateService {
                 self.set_status(|s| {
                     s.phase = UpdatePhase::Failed;
                     s.message = Some(message);
-                    s.checked_at = Some(chrono::Utc::now().to_rfc3339());
+                    s.checked_at = Some(crate::timefmt::now_rfc3339());
                 });
             }
         }

@@ -22,8 +22,9 @@ const DEMO_ALERT: SpellAlertEvent = {
 };
 
 /**
- * 敌方召唤师技能「快好了」单行提醒：不需要按任何键，由后端在剩 5 秒时弹出约 2.6 秒。
- * 顶部居中的深色胶囊：技能图标 + 敌方英雄 + 技能名 + 剩余秒数，底部一条收束进度线。
+ * 敌方召唤师技能「快好了」单行提醒：不需要按任何键，由后端在剩 5 秒时弹出约 2.7 秒。
+ * 显示在屏幕上方偏上、水平 60% 处（大号胶囊 + 强描边 + 呼吸光圈）：
+ * 技能图标 + 敌方英雄 + 技能名 + 剩余秒数，底部一条收束进度线。
  */
 export const SpellAlertWindow = () => {
   const demo =
@@ -97,33 +98,35 @@ export const SpellAlertWindow = () => {
   return (
     <div
       key={alert.epoch}
-      className="sg-spell-alert relative flex h-screen w-screen select-none items-center gap-2.5 overflow-hidden border border-[var(--hud-gold)]/35 bg-[var(--hud-start)] px-3 text-[var(--hud-ink)]"
+      className="sg-spell-alert relative flex h-screen w-screen select-none items-center gap-3 overflow-hidden rounded-[14px] border-2 border-[var(--hud-gold)] bg-[var(--hud-start)] px-4 text-[var(--hud-ink)]"
       aria-label={spellAlertText(alert)}
     >
-      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--hud-gold)]/60 bg-[var(--hud-end)] shadow-[0_0_12px_rgba(255,218,133,0.22)]">
+      <span className="sg-spell-alert-icon relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[var(--hud-gold)] bg-[var(--hud-end)]">
         <img
           src={getSpellIconUrl(alert.spellId)}
           alt=""
           draggable={false}
-          className="h-6 w-6 rounded-full object-cover"
+          className="h-9 w-9 rounded-full object-cover"
         />
-        <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--hud-gold)] text-[9px] font-black leading-none text-[var(--hud-base)]">
+        <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--hud-gold)] text-[11px] font-black leading-none text-[var(--hud-base)]">
           !
         </span>
       </span>
-      <p className="min-w-0 flex-1 truncate whitespace-nowrap text-[13px] leading-none tracking-wide">
-        <span className="text-[11px] text-[var(--hud-sub)]">敌方</span>{" "}
-        <span className="font-semibold text-[var(--hud-ink)]">{alert.champion}</span>
-        <span className="ml-1.5 font-semibold text-[var(--hud-gold)]">{alert.spellName}</span>
-        <span className="ml-1.5 text-[12px] text-[var(--hud-ink)]">
+      <p className="min-w-0 flex-1 truncate whitespace-nowrap text-[15px] leading-none tracking-wide">
+        <span className="text-[12px] font-semibold text-[var(--hud-gold)]">敌方</span>{" "}
+        <span className="text-[17px] font-bold text-[var(--hud-ink)]">{alert.champion}</span>
+        <span className="ml-2 text-[17px] font-bold text-[var(--hud-gold)]">
+          {alert.spellName}
+        </span>
+        <span className="ml-2 text-[13px] font-semibold text-[var(--hud-ink)]">
           还有{" "}
-          <b className="text-[15px] font-extrabold tabular-nums text-[var(--hud-aqua)]">
+          <b className="sg-spell-alert-num text-[22px] font-black tabular-nums text-[var(--hud-aqua)]">
             {alert.seconds}
           </b>{" "}
           秒就绪
         </span>
       </p>
-      <span className="sg-spell-alert-bar pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left bg-gradient-to-r from-[var(--hud-gold)]/80 to-[var(--hud-aqua)]/50" />
+      <span className="sg-spell-alert-bar pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-left bg-gradient-to-r from-[var(--hud-gold)] via-[var(--hud-gold)]/80 to-[var(--hud-aqua)]/70" />
     </div>
   );
 };

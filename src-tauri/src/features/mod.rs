@@ -14,8 +14,8 @@ pub enum HumanDelayKind {
     AramBenchSwap,
 }
 
-/// 自动化动作的随机毫秒延迟（用户要求整体缩短一半以下，接受对局直接立即确认）：
-/// - 自动接受对局：0 ms（不延迟，直接接受）
+/// 自动化动作的随机毫秒延迟（用户要求整体缩短一半以下）：
+/// - 自动接受对局：260 ~ 860 ms（1 秒内随机，避免每次都在同一瞬间秒接受）
 /// - 选人预选亮英雄：120 ~ 310 ms
 /// - 自动禁选：180 ~ 470 ms
 /// - 自动选定锁定：210 ~ 480 ms
@@ -24,7 +24,7 @@ pub fn random_human_delay_ms(kind: HumanDelayKind) -> u64 {
     use rand::Rng;
     let mut rng = rand::thread_rng();
     match kind {
-        HumanDelayKind::ReadyAccept => 0,
+        HumanDelayKind::ReadyAccept => rng.gen_range(260..=860),
         HumanDelayKind::DraftIntent => rng.gen_range(120..=310),
         HumanDelayKind::DraftBan => rng.gen_range(180..=470),
         HumanDelayKind::DraftPick => rng.gen_range(210..=480),
@@ -146,7 +146,7 @@ fn broadcast_log(message: &str) {
         .append(true)
         .open(dir.join("auto-broadcast.log"))
     {
-        let _ = writeln!(file, "[{}] {message}", chrono::Utc::now().to_rfc3339());
+        let _ = writeln!(file, "[{}] {message}", crate::timefmt::now_rfc3339());
     }
 }
 
@@ -166,7 +166,7 @@ fn pick_log(message: &str) {
         .append(true)
         .open(dir.join("auto-pick.log"))
     {
-        let _ = writeln!(file, "[{}] {message}", chrono::Utc::now().to_rfc3339());
+        let _ = writeln!(file, "[{}] {message}", crate::timefmt::now_rfc3339());
     }
 }
 
@@ -347,7 +347,8 @@ pub async fn accept_ready_check(lcu: &LcuService, cred: &LcuLockfile) -> Result<
     Ok(())
 }
 
-/// 自动接受对局：不延迟，直接确认（仍先读一次 ready-check 避免重复/已拒绝）。
+/// 自动接受对局：先读 ready-check 确认仍在进行中，再随机延迟 1 秒内（260~860ms）接受，
+/// 避免每次都固定零延迟秒确认；延迟后重新核对 epoch，离场/取消时不误点下一局。
 pub fn schedule_ready_check_accept(lcu: Arc<LcuService>, cred: LcuLockfile) {
     if READY_ACCEPT_ACTIVE
         .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
@@ -383,6 +384,13 @@ pub fn schedule_ready_check_accept(lcu: Arc<LcuService>, cred: LcuLockfile) {
             if phase != "InProgress" {
                 return;
             }
+        }
+        let delay_ms = random_human_delay_ms(HumanDelayKind::ReadyAccept);
+        if !cfg!(test) {
+            tokio::time::sleep(Duration::from_millis(delay_ms)).await;
+        }
+        if READY_ACCEPT_EPOCH.load(Ordering::SeqCst) != epoch {
+            return;
         }
         if lcu
             .lcu_request(
@@ -843,8 +851,26 @@ pub async fn tick_champ_select_automation(
                         }
                     }
                     Err(e) => {
-                        broadcast_log(&format!("发送失败（{session_id}）：{e}"));
-                        note_chat_attempt(session_id);
+                        if e.contains("聊天过滤") {
+                            // 三种文案都被国服过滤撤回：继续重试只会刷屏，本局就此跳过并提示
+                            broadcast_log(&format!("被过滤（{session_id}）：{e}"));
+                            crate::notify_desktop(crate::DesktopNoticePayload {
+                                title: "队内战报被聊天过滤撤回".into(),
+                                detail: Some("本局已停止重发，可在设置里换一种战报格式".into()),
+                                badge: Some("自动播报".into()),
+                                tone: Some("warning".into()),
+                                champion_id: None,
+                            });
+                            if let Ok(mut guard) = CHAT_SENT_SESSIONS.lock() {
+                                guard.push(session_id);
+                                if guard.len() > 32 {
+                                    guard.remove(0);
+                                }
+                            }
+                        } else {
+                            broadcast_log(&format!("发送失败（{session_id}）：{e}"));
+                            note_chat_attempt(session_id);
+                        }
                     }
                 }
             }
@@ -1688,12 +1714,13 @@ mod tests {
             let pick = random_human_delay_ms(HumanDelayKind::DraftPick);
             let intent = random_human_delay_ms(HumanDelayKind::DraftIntent);
             let aram_swap = random_human_delay_ms(HumanDelayKind::AramBenchSwap);
-            assert_eq!(accept, 0);
+            assert!((260..=860).contains(&accept));
+            assert!(accept < 1000);
             assert!((180..=470).contains(&ban));
             assert!((210..=480).contains(&pick));
             assert!((120..=310).contains(&intent));
             assert!((90..=230).contains(&aram_swap));
-            accept_samples.push(pick);
+            accept_samples.push(accept);
         }
         let first = accept_samples[0];
         assert!(accept_samples.iter().any(|&v| v != first));

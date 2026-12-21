@@ -43,6 +43,9 @@ function useGameHud() {
     const anchors = new Map<string, { centerX: number; centerY: number }>();
     let lastFrame: Frame | null = null;
     const unsubs = [
+      // 隐藏浮层窗口不会跑 App 的初始化副作用：自己订阅状态中心，保证 currentQueueId 等字段实时，
+      // 否则 selectQueueMatches 拿不到当前队列会退回全模式战绩（KDA/场次与悬浮窗对不上）。
+      desktopBridge.onGameState((snapshot) => useAppStore.getState().applyGameState(snapshot)),
       desktopBridge.onLobbySlots((payload) => useAppStore.getState().applyLobbySlotsEvent(payload)),
       listen<Frame | null>("riftkit://hud-frame", async ({ payload: f }) => {
         const next = JSON.stringify(f);
@@ -116,6 +119,7 @@ function useGameHud() {
       }),
       listen<TabState>("riftkit://tab-state", ({ payload }) => setTab(payload)),
     ];
+    void useAppStore.getState().refreshClientStatus().catch(() => {});
     return () => {
       epoch++;
       for (const off of unsubs) void off.then((fn) => fn());

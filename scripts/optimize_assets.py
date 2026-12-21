@@ -1,10 +1,11 @@
 """压缩 public/lol-assets 里的局内/百科图标，以及界面用到的少量位图。
 
 目标：安装包体积尽量小，同时保证界面里图标的清晰度。
-- abilities / items / spells：最长边压到 40px，质量 38~45，统一 WebP（界面展示 16~28px，2x 屏也够用）
+- abilities / items：最长边压到 36px，质量 38~42，统一 WebP（界面展示 16~28px，2x 屏也够用）
+- spells：32px，质量 42
 - augments：保持 48px（带透明通道，缩小反而更费字节），质量 55
 - runes：32px，质量 40
-- champions：压到 56px（英雄头像展示尺寸最大 56px），质量 50
+- champions：压到 48px（英雄头像常见展示 24~40px），质量 45
 - shanghao-app.jpg 缩到 256px；icon.png 做 256 色量化；sponsor-qr.jpg 轻微降质
 可重复运行：已经达到目标尺寸/格式的文件会跳过，避免二次有损压缩。
 """
@@ -86,17 +87,17 @@ def optimize_single_images() -> None:
 def main() -> None:
     total_before = total_after = 0
     for args in [
-        ("abilities", 40, 40, 50),
-        ("items", 40, 45, 50),
+        ("abilities", 36, 38, 40),
+        ("items", 36, 42, 40),
         ("augments", 48, 55, 50),
-        ("champions", 56, 50, None),
+        ("champions", 48, 45, None),
         ("runes", 32, 40, 55),
-        ("spells", 40, 45, None),
+        ("spells", 32, 42, None),
     ]:
         b, a = shrink_webp_dir(*args)
         total_before += b
         total_after += a
-    for name, target, quality in [("runes", 32, 40), ("spells", 40, 45)]:
+    for name, target, quality in [("runes", 32, 40), ("spells", 32, 42)]:
         b, a = convert_png_to_webp(name, target, quality)
         total_before += b
         total_after += a

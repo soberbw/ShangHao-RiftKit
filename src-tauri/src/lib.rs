@@ -14,6 +14,7 @@ pub mod ocr;
 pub mod performance;
 pub mod security;
 pub mod state;
+pub mod timefmt;
 pub mod updater;
 
 use crate::ai::validate_endpoint;
@@ -1481,7 +1482,7 @@ async fn apply_item_set_once(
     });
     sets.insert(0, set);
 
-    current["timestamp"] = serde_json::json!(chrono::Utc::now().timestamp_millis());
+    current["timestamp"] = serde_json::json!(crate::timefmt::now_millis());
     state
         .lcu
         .lcu_request(&cred, reqwest::Method::PUT, &path, Some(current))
@@ -2645,7 +2646,7 @@ fn ensure_spell_alert_window(app: &tauri::AppHandle) -> tauri::Result<tauri::Web
         tauri::WebviewUrl::App("index.html?mode=spell-alert".into()),
     )
     .title("技能就绪提醒")
-    .inner_size(360.0, 48.0)
+    .inner_size(440.0, 62.0)
     .transparent(false)
     .background_color(tauri::window::Color(6, 22, 32, 255))
     .shadow(false)
@@ -2662,7 +2663,7 @@ fn ensure_spell_alert_window(app: &tauri::AppHandle) -> tauri::Result<tauri::Web
     Ok(win)
 }
 
-/// 局内「敌方技能计时」侧栏：窄竖条停在小地图正上方，直接浮现或跟随 Tab 显示。
+/// 局内「敌方技能计时」侧栏：窄竖条停在小地图左侧，直接浮现或跟随 Tab 显示。
 fn ensure_spell_dock_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
     if let Some(win) = app.get_webview_window("spell-dock") {
         return Ok(win);

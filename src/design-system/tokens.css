@@ -1310,9 +1310,31 @@ a,
   }
 }
 .sg-spell-alert {
+  box-shadow:
+    0 0 26px rgba(255, 196, 86, 0.5),
+    0 6px 22px rgba(0, 0, 0, 0.55),
+    inset 0 0 18px rgba(255, 196, 86, 0.16);
   animation:
     sg-spell-alert-in 220ms var(--sg-ease-out) both,
     sg-spell-alert-out 240ms 2420ms ease-in both;
+}
+.sg-spell-alert-icon {
+  box-shadow: 0 0 16px rgba(255, 218, 133, 0.6);
+  animation: sg-spell-alert-pulse 1s ease-in-out infinite;
+}
+.sg-spell-alert-num {
+  text-shadow: 0 0 12px currentColor;
+}
+@keyframes sg-spell-alert-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(255, 218, 133, 0.45);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 218, 133, 0.9);
+    transform: scale(1.06);
+  }
 }
 @keyframes sg-spell-alert-bar {
   from {
@@ -1327,7 +1349,8 @@ a,
 }
 @media (prefers-reduced-motion: reduce) {
   .sg-spell-alert,
-  .sg-spell-alert-bar {
+  .sg-spell-alert-bar,
+  .sg-spell-alert-icon {
     animation: none !important;
   }
 }

@@ -251,7 +251,7 @@ pub fn diag(scope: &str, message: &str) {
         let _ = writeln!(
             file,
             "[{}] [{scope}] {message}",
-            chrono::Utc::now().to_rfc3339()
+            crate::timefmt::now_rfc3339()
         );
     }
 }

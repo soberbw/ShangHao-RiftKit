@@ -21,6 +21,22 @@ describe("选人提示的物理像素边界", () => {
       expect(r.y+floor*0+r.h).toBeLessThan(height*.7);
     }
   });
+  it("2400×1350 实机：五楼战绩条按名字行距 0.111H 排布，一楼不再偏低", () => {
+    const bounds = { width: 2400, height: 1350, draft: true };
+    const ys = [1, 2, 3, 4, 5].map((floor) => teamBox(bounds, floor).y);
+    // 一楼起点 0.2135H ≈ 288px（旧版 0.218H=294 偏高），每楼步进约 0.111H≈150px
+    expect(ys[0]).toBe(288);
+    for (let i = 1; i < ys.length; i++) {
+      expect(ys[i] - ys[i - 1]).toBeGreaterThanOrEqual(148);
+      expect(ys[i] - ys[i - 1]).toBeLessThanOrEqual(151);
+    }
+    for (let i = 0; i < ys.length; i++) {
+      const r = teamBox(bounds, i + 1);
+      // 战绩条高度 46px，底边仍在下一楼名字行之前，不压名字
+      expect(ys[i]).toBeLessThanOrEqual(288 + i * 150 + 1);
+      expect(r.h).toBe(46);
+    }
+  });
   it.each([[1280,720],[1920,1080],[2400,1350],[3840,2160]])("单人自定义 %i × %i 战绩条夹在名字下方与金线之间、不挡头像/名字/底线", (width,height) => {
     const r=teamBoxSolo({width,height});
     // 头像右缘≈0.080W、名字左缘≈0.084W：左缘对齐名字，让开头像

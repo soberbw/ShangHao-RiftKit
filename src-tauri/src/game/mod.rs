@@ -26,8 +26,8 @@ pub use process::probe_client_status;
 pub(crate) use process::{cached_process_scan, describe_processes};
 pub use session::{SessionHints, SessionIds, SessionTracker};
 
+use crate::timefmt::now_rfc3339;
 use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -1064,7 +1064,7 @@ impl LcuService {
             lobby_session_id: ids.lobby_session_id,
             match_session_id,
             last_error: None,
-            updated_at: Utc::now().to_rfc3339(),
+            updated_at: now_rfc3339(),
         }
     }
 
@@ -2473,7 +2473,6 @@ impl LcuService {
         if text.is_empty() {
             return Err("没有可播报的内容".into());
         }
-        let text: String = text.chars().take(900).collect();
 
         let convs = self
             .lcu_request(
@@ -2519,69 +2518,153 @@ impl LcuService {
             }
         }
 
-        // 国服客户端要求带 type=chat；个别版本不接受额外字段，因此失败后降级为只发 body
-        let body_for_retry = text.clone();
-        let mut delivered = false;
+        // 国服选人聊天会对部分文案做“秒撤回”（消息创建后约 0.5 秒被服务端删除），
+        // 而且客户端 POST 返回 200 并不代表真的留在聊天室。
+        // 策略：先发原文，等过滤窗口过去后回读确认；若被撤回，依次改用去掉表情符号、
+        // 再去掉五字标签的兼容文案重发；全部被撤回时如实报错，绝不返回假成功。
+        let variants = chat_report_variants(&lines);
         let mut failures: Vec<String> = Vec::new();
+        let mut any_recalled = false;
+        for (idx, text) in variants.iter().enumerate() {
+            if let Err(e) = self.post_chat_message(cred, &path, text).await {
+                crate::game_ui::diag("chat", &format!("variant {idx} post failed: {e}"));
+                failures.push(e);
+                continue;
+            }
+            match self.chat_message_survived(cred, &path, text).await {
+                ChatDelivery::Delivered => {
+                    if idx > 0 {
+                        crate::game_ui::diag(
+                            "chat",
+                            &format!("variant {idx} delivered after earlier variant was recalled"),
+                        );
+                        return Ok(format!(
+                            "已发送 {} 行消息到选人聊天室（原文案被过滤，已自动改用兼容文案）",
+                            lines.len()
+                        ));
+                    }
+                    return Ok(format!("已发送 {} 行消息到选人聊天室", lines.len()));
+                }
+                ChatDelivery::Recalled => {
+                    any_recalled = true;
+                    crate::game_ui::diag(
+                        "chat",
+                        &format!("variant {idx} recalled by chat filter, trying fallback"),
+                    );
+                }
+                ChatDelivery::Unknown => {
+                    // 聊天室已关闭或暂时读不到：不再重发，避免重复刷屏
+                    crate::game_ui::diag("chat", &format!("variant {idx} unverified (room gone)"));
+                    return Ok(format!(
+                        "已发送 {} 行消息到选人聊天室（聊天室已关闭，未能回读确认）",
+                        lines.len()
+                    ));
+                }
+            }
+        }
+        if any_recalled {
+            return Err("消息被客户端聊天过滤自动撤回（文案命中屏蔽词），已停止重发".into());
+        }
+        Err(format!("发送失败：{}", failures.join("；")))
+    }
 
+    async fn post_chat_message(
+        &self,
+        cred: &LcuLockfile,
+        path: &str,
+        text: &str,
+    ) -> Result<(), String> {
+        // 国服客户端要求带 type=chat；个别版本不接受额外字段，因此失败后降级为只发 body
+        let mut failures: Vec<String> = Vec::new();
         match self
             .lcu_request(
                 cred,
                 reqwest::Method::POST,
-                &path,
-                Some(Self::build_champ_select_chat_payload(&text)),
+                path,
+                Some(Self::build_champ_select_chat_payload(text)),
             )
             .await
         {
-            Ok(_) => delivered = true,
-            Err(e) => failures.push(e),
-        }
-        if !delivered
-            && failures
-                .iter()
-                .any(|e| e.starts_with("LCU HTTP 400") || e.starts_with("LCU HTTP 422"))
-        {
-            match self
-                .lcu_request(
-                    cred,
-                    reqwest::Method::POST,
-                    &path,
-                    Some(json!({ "body": body_for_retry })),
-                )
-                .await
-            {
-                Ok(_) => delivered = true,
-                Err(e) => failures.push(e),
+            Ok(_) => return Ok(()),
+            Err(e) => {
+                let compat = e.starts_with("LCU HTTP 400") || e.starts_with("LCU HTTP 422");
+                failures.push(e);
+                if !compat {
+                    return Err(failures.join("；"));
+                }
             }
         }
-        if !delivered {
-            return Err(format!("发送失败：{}", failures.join("；兼容模式：")));
-        }
-
-        // 回读最近消息确认真的落到聊天室（客户端偶尔 200 但没入列）
-        let needle = text.replace("\r\n", "\n");
-        let echoed = match self
-            .lcu_request(cred, reqwest::Method::GET, &path, None)
+        match self
+            .lcu_request(
+                cred,
+                reqwest::Method::POST,
+                path,
+                Some(json!({ "body": text })),
+            )
             .await
         {
-            Ok(v) => v
-                .as_array()
-                .map(|arr| {
-                    arr.iter().rev().take(3).any(|m| {
-                        m.get("body")
-                            .and_then(|b| b.as_str())
-                            .map(|b| b.trim().replace("\r\n", "\n") == needle)
-                            .unwrap_or(false)
-                    })
-                })
-                .unwrap_or(false),
-            Err(_) => false,
-        };
+            Ok(_) => Ok(()),
+            Err(e) => {
+                failures.push(e);
+                Err(failures.join("；兼容模式："))
+            }
+        }
+    }
 
-        if echoed {
-            Ok(format!("已发送 {} 行消息到选人聊天室", lines.len()))
-        } else {
-            Ok("客户端已受理，尚未确认入列，避免重复发送".into())
+    /// 发完后跨过国服聊天过滤窗口回读：原文要连续两次都在最近消息里才算真正送达。
+    async fn chat_message_survived(
+        &self,
+        cred: &LcuLockfile,
+        path: &str,
+        text: &str,
+    ) -> ChatDelivery {
+        if !cfg!(test) {
+            tokio::time::sleep(Duration::from_millis(850)).await;
+        }
+        let first = match self
+            .lcu_request(cred, reqwest::Method::GET, path, None)
+            .await
+        {
+            Ok(v) => v,
+            Err(_) => return ChatDelivery::Unknown,
+        };
+        if !chat_message_present(&first, text) {
+            // 可能只是还没入列：再等 450ms 复核一次，仍没有就按被撤回处理
+            if !cfg!(test) {
+                tokio::time::sleep(Duration::from_millis(450)).await;
+            }
+            return match self
+                .lcu_request(cred, reqwest::Method::GET, path, None)
+                .await
+            {
+                Ok(v) if chat_message_present(&v, text) => {
+                    self.confirm_chat_message_survived(cred, path, text).await
+                }
+                Ok(_) => ChatDelivery::Recalled,
+                Err(_) => ChatDelivery::Unknown,
+            };
+        }
+        self.confirm_chat_message_survived(cred, path, text).await
+    }
+
+    async fn confirm_chat_message_survived(
+        &self,
+        cred: &LcuLockfile,
+        path: &str,
+        text: &str,
+    ) -> ChatDelivery {
+        // 撤回通常发生在创建后 0.4~0.6 秒；等过这个窗口再回读一次
+        if !cfg!(test) {
+            tokio::time::sleep(Duration::from_millis(550)).await;
+        }
+        match self
+            .lcu_request(cred, reqwest::Method::GET, path, None)
+            .await
+        {
+            Ok(v) if chat_message_present(&v, text) => ChatDelivery::Delivered,
+            Ok(_) => ChatDelivery::Recalled,
+            // 读不到（聊天室刚好关闭）按已送达处理，避免重复刷屏
+            Err(_) => ChatDelivery::Delivered,
         }
     }
 
@@ -2646,11 +2729,9 @@ impl LcuService {
                 .and_then(|v| v.as_str())
                 .map(|s| s.to_string())
                 .or_else(|| {
-                    g.get("gameCreation").and_then(|v| v.as_i64()).map(|ms| {
-                        chrono::DateTime::from_timestamp_millis(ms)
-                            .map(|dt| dt.to_rfc3339())
-                            .unwrap_or_default()
-                    })
+                    g.get("gameCreation")
+                        .and_then(|v| v.as_i64())
+                        .map(|ms| crate::timefmt::millis_to_rfc3339(ms).unwrap_or_default())
                 })
                 .unwrap_or_default();
             if played_at.is_empty() {
@@ -3133,17 +3214,116 @@ fn non_lane_modes_never_receive_lane_role() {
     assert_eq!(parsed[1]["role"], "MID");
 }
 
-/// 最近消息里是否已经有一条 RiftKit 队内战报（固定首行品牌头）。
+/// 最近消息里是否已经有一条 RiftKit 队内战报（固定首行品牌头，兼容去符号后的文案）。
 /// 只检查最近 30 条，避免历史消息误判；选人聊天室按房间隔离，不会串到别的对局。
 pub(crate) fn chat_has_riftkit_report(messages: &Value) -> bool {
     const REPORT_HEADER: &str = "【RiftKit｜峡谷工具箱】";
+    const PLAIN_HEADER: &str = "RiftKit 峡谷工具箱";
     messages
         .as_array()
         .map(|arr| {
             arr.iter().rev().take(30).any(|m| {
                 m.get("body")
                     .and_then(|b| b.as_str())
-                    .is_some_and(|b| b.contains(REPORT_HEADER))
+                    .is_some_and(|b| b.contains(REPORT_HEADER) || b.contains(PLAIN_HEADER))
+            })
+        })
+        .unwrap_or(false)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ChatDelivery {
+    Delivered,
+    Recalled,
+    Unknown,
+}
+
+fn chat_lines_text(lines: &[String]) -> String {
+    lines
+        .iter()
+        .map(|l| l.trim())
+        .filter(|l| !l.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// 去掉表情/装饰符号，只保留汉字、字母数字和少量安全标点：`1楼 天秀操作怪 胜率62.5% KD 3.2`
+fn plain_chat_text(text: &str) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    for raw in text.replace("\r\n", "\n").split('\n') {
+        let mut line = String::new();
+        for ch in raw.chars() {
+            if ch == '｜' || ch == '|' {
+                line.push(' ');
+                continue;
+            }
+            if ch.is_ascii_alphanumeric()
+                || matches!(ch, '%' | '.' | '-' | '+' | ':' | '/' | ' ')
+                || ('\u{4e00}'..='\u{9fff}').contains(&ch)
+            {
+                line.push(ch);
+            }
+        }
+        let collapsed = line.split_whitespace().collect::<Vec<_>>().join(" ");
+        if !collapsed.is_empty() {
+            lines.push(collapsed);
+        }
+    }
+    lines.join("\n")
+}
+
+/// 再去掉五字标签，只留楼层 + 胜率 + KD：`1楼 胜率62.5% KD 3.2`
+fn stats_only_chat_text(plain: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for line in plain.split('\n') {
+        let Some(pos) = line.find("胜率") else {
+            out.push(line.to_string());
+            continue;
+        };
+        let floor = line.split_whitespace().next().unwrap_or("");
+        let rest = &line[pos..];
+        let is_floor = floor
+            .strip_suffix('楼')
+            .is_some_and(|digits| !digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit()));
+        if is_floor {
+            out.push(format!("{floor} {rest}"));
+        } else {
+            out.push(rest.to_string());
+        }
+    }
+    out.join("\n")
+}
+
+/// 国服聊天过滤的逐级降级文案：原文 → 去表情符号 → 去五字标签（只留楼层与胜率/KD）。
+fn chat_report_variants(lines: &[String]) -> Vec<String> {
+    let base = chat_lines_text(lines);
+    if base.is_empty() {
+        return Vec::new();
+    }
+    let mut out: Vec<String> = Vec::new();
+    let mut push = |candidate: String| {
+        let trimmed: String = candidate.chars().take(900).collect();
+        if !trimmed.trim().is_empty() && !out.contains(&trimmed) {
+            out.push(trimmed);
+        }
+    };
+    push(base.clone());
+    let plain = plain_chat_text(&base);
+    push(plain.clone());
+    push(stats_only_chat_text(&plain));
+    out
+}
+
+fn chat_message_present(messages: &Value, needle: &str) -> bool {
+    let needle = needle.trim().replace("\r\n", "\n");
+    messages
+        .as_array()
+        .map(|arr| {
+            arr.iter().rev().take(8).any(|m| {
+                m.get("body")
+                    .and_then(|b| b.as_str())
+                    .map(|b| b.trim().replace("\r\n", "\n") == needle)
+                    .unwrap_or(false)
             })
         })
         .unwrap_or(false)
@@ -3151,7 +3331,10 @@ pub(crate) fn chat_has_riftkit_report(messages: &Value) -> bool {
 
 #[cfg(test)]
 mod chat_dedupe_tests {
-    use super::chat_has_riftkit_report;
+    use super::{
+        chat_has_riftkit_report, chat_message_present, chat_report_variants, plain_chat_text,
+        stats_only_chat_text,
+    };
     use serde_json::json;
 
     #[test]
@@ -3165,6 +3348,74 @@ mod chat_dedupe_tests {
             {"body": "【RiftKit｜峡谷工具箱】\n1楼 上路 58%"}
         ]);
         assert!(chat_has_riftkit_report(&report));
+        let plain_report = json!([{"body": "RiftKit 峡谷工具箱\n1楼 天秀操作怪 胜率62.5% KD 3.2"}]);
+        assert!(chat_has_riftkit_report(&plain_report));
+    }
+
+    #[test]
+    fn builds_escalating_fallback_variants() {
+        let lines = vec![
+            "【RiftKit｜峡谷工具箱】".to_string(),
+            "1楼｜🐴 天秀操作怪｜胜率62.5%｜KD 3.2".to_string(),
+            "2楼｜😤 尽力局局长｜胜率48.3%｜KD 4.7".to_string(),
+        ];
+        let variants = chat_report_variants(&lines);
+        assert_eq!(variants.len(), 3);
+        assert_eq!(
+            variants[0],
+            "【RiftKit｜峡谷工具箱】\n1楼｜🐴 天秀操作怪｜胜率62.5%｜KD 3.2\n2楼｜😤 尽力局局长｜胜率48.3%｜KD 4.7"
+        );
+        assert_eq!(
+            variants[1],
+            "RiftKit 峡谷工具箱\n1楼 天秀操作怪 胜率62.5% KD 3.2\n2楼 尽力局局长 胜率48.3% KD 4.7"
+        );
+        assert_eq!(
+            variants[2],
+            "RiftKit 峡谷工具箱\n1楼 胜率62.5% KD 3.2\n2楼 胜率48.3% KD 4.7"
+        );
+    }
+
+    #[test]
+    fn plain_and_stats_helpers_keep_floor_and_stats() {
+        assert_eq!(
+            plain_chat_text("1楼｜⚔️ 绝活哥出列｜胜率50.0%｜KD 2.1"),
+            "1楼 绝活哥出列 胜率50.0% KD 2.1"
+        );
+        assert_eq!(
+            stats_only_chat_text("1楼 绝活哥出列 胜率50.0% KD 2.1"),
+            "1楼 胜率50.0% KD 2.1"
+        );
+        // 没有胜率的普通消息原样保留
+        assert_eq!(
+            stats_only_chat_text("RiftKit 峡谷工具箱"),
+            "RiftKit 峡谷工具箱"
+        );
+    }
+
+    #[test]
+    fn variants_dedupe_when_no_decoration() {
+        let lines = vec![
+            "【RiftKit｜峡谷工具箱】".to_string(),
+            "1楼 胜率50% KD 2.0".to_string(),
+        ];
+        let variants = chat_report_variants(&lines);
+        // 原文去符号后已经与统计行一致，不应重复发送相同文案
+        assert_eq!(variants.len(), 2);
+        assert_eq!(variants[0], "【RiftKit｜峡谷工具箱】\n1楼 胜率50% KD 2.0");
+        assert_eq!(variants[1], "RiftKit 峡谷工具箱\n1楼 胜率50% KD 2.0");
+    }
+
+    #[test]
+    fn matches_echoed_body_with_newline_normalization() {
+        let messages = json!([
+            {"body": "别人的话"},
+            {"body": "1楼｜🐴 天秀操作怪｜胜率62.5%｜KD 3.2\r\n2楼"}
+        ]);
+        assert!(chat_message_present(
+            &messages,
+            "1楼｜🐴 天秀操作怪｜胜率62.5%｜KD 3.2\n2楼"
+        ));
+        assert!(!chat_message_present(&messages, "不存在的消息"));
     }
 }
 

@@ -7,7 +7,7 @@ use super::discovery::{
     query_ux_install_dir_win32, read_valid_lockfile,
 };
 use super::{ClientPhase, ClientStatusSnapshot};
-use chrono::Utc;
+use crate::timefmt::now_rfc3339;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -220,6 +220,6 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
         lobby_session_id: None,
         match_session_id: None,
         last_error: None,
-        updated_at: Utc::now().to_rfc3339(),
+        updated_at: now_rfc3339(),
     }
 }

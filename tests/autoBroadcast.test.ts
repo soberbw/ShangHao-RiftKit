@@ -214,7 +214,7 @@ it("预设列表保留三个模板，默认是五字概括", () => {
   expect(LOBBY_REPORT_PRESETS.some((p) => p.label === "双行战绩")).toBe(false);
 });
 
-it("按当前队列隔离战绩池：排位房不混入大乱斗，无同类战绩时兜底全模式", () => {
+it("按当前队列隔离战绩池：同类有效局足够时隔离，样本不足 3 场时回退全模式", () => {
   const player = slot(0, "MID", true);
   player.matches = [
     { ...match(1), mode: "ranked_solo", win: true },
@@ -222,14 +222,15 @@ it("按当前队列隔离战绩池：排位房不混入大乱斗，无同类战�
     { ...match(3), mode: "aram_hex", win: false },
     { ...match(4), mode: "aram_hex", win: false },
   ];
-  // 进单双排(420)：仅算峡谷对局，不被3场海斗败局拉低到25%胜率
+  // 进单双排(420)：排位只有 1 场有效局，样本不足 3 场，回退全部模式有效局(1胜3负 -> 25%)；
+  // 避免用单场战绩给出 100% / 0% 这种误导结果
   const rankedLines = buildAutoBroadcastLines([player], {
     horseTiers: DEFAULT_HORSE_TIERS,
     includeSelf: true,
     queueId: 420,
     format: { preset: "standard" },
   });
-  expect(rankedLines[1]).toContain("100%");
+  expect(rankedLines[1]).toContain("25%");
 
   // 进海斗(2400)：有3场海斗有效局，只算海斗战绩(0%胜率)
   const hexLines = buildAutoBroadcastLines([player], {
@@ -248,6 +249,23 @@ it("按当前队列隔离战绩池：排位房不混入大乱斗，无同类战�
     format: { preset: "standard" },
   });
   expect(arenaFallback[1]).toContain("25%");
+
+  // 排位有 3 场有效局时保持队列隔离：3 胜排位 + 3 负海斗只算排位 -> 100%
+  player.matches = [
+    { ...match(1), mode: "ranked_solo", win: true },
+    { ...match(2), mode: "ranked_solo", win: true },
+    { ...match(5), mode: "ranked_solo", win: true },
+    { ...match(3), mode: "aram_hex", win: false },
+    { ...match(4), mode: "aram_hex", win: false },
+    { ...match(6), mode: "aram_hex", win: false },
+  ];
+  const isolated = buildAutoBroadcastLines([player], {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    queueId: 420,
+    format: { preset: "standard" },
+  });
+  expect(isolated[1]).toContain("100%");
 });
 
 it("双行战绩模板已删除：旧 detail 配置也只输出每名玩家 1 行五字概括", () => {

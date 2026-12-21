@@ -655,25 +655,23 @@ function noteTeam(
 }
 
 /**
- * 计分板两列归属：
- * - 游戏默认开启「记分板使用镜像布局」（`game.cfg` `[HUD] MirroredScoreboard=1`）时，
- *   计分板按己方视角镜像，己方永远在左列、敌方在右列；
- * - 关掉镜像布局（=0）时按固定蓝左红右排：ORDER 在左、CHAOS 在右。
- * （旧实现把 1 当成「己方去右列」，正好和游戏实际相反，导致简述和称号都跑到对面。）
+ * 计分板两列归属（实机核对）：
+ * - 计分板固定蓝方（ORDER）在左列、红方（CHAOS）在右列，与自己是蓝方还是红方无关；
+ * - `MirroredScoreboard` 只控制右列面板本身的镜像排布（头像贴右缘），不会把己方整列挪到左边。
+ * 之前误把镜像开关当成「己方永远在左」，红方对局会把己方数据整列标到对手头上。
  */
 export function tabSidesFor(
   allyTeam: LiveTeam,
-  mirrored: boolean,
+  _mirrored?: boolean,
 ): { allySide: "left" | "right"; enemySide: "left" | "right" } {
-  const allyOnLeft = mirrored || allyTeam === "ORDER";
-  return allyOnLeft
+  return allyTeam === "ORDER"
     ? { allySide: "left", enemySide: "right" }
     : { allySide: "right", enemySide: "left" };
 }
 
 /**
  * 生成整局 10 人的 Tab 注释 + 档位称号（原生 label 列表）。
- * ORDER / CHAOS 各占一列，己方默认在左列（详见 tabSidesFor）。
+ * 蓝方（ORDER）在左列、红方（CHAOS）在右列；己方在哪边按自己所属阵营自动跟随。
  */
 export function buildTabLabels(
   bounds: { width: number; height: number },

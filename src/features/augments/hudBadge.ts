@@ -1,4 +1,5 @@
 import { INLINE_AUGMENT_ICONS } from "@/data/augmentIconInline";
+import { INLINE_RUNE_ICONS } from "@/data/runeIconInline";
 
 type Bounds = { width:number; height:number; draft:boolean };
 type Anchor = { centerX:number; centerY:number };
@@ -6,8 +7,10 @@ type Spec = {x:number; y:number; w:number; h:number; first:string; color:string}
 
 // 物理像素布局，避开头像、换位按钮、召唤师技能和下一行的分割线。
 // 单行战绩条：近 N 场胜率 / 近 5 场红绿点 / KDA，字号跟游戏内文字比例走（1350p 约 46px 高、20px 大字）。
+// 纵坐标按 2400×1350 实机标定：客户端每楼名字行距约 0.111H（之前用 0.108H，越往下越贴近名字，
+// 一楼反而明显偏低），起点从 0.218H 上提到 0.2135H，五楼战绩条统一落在名字下方约 6px 处，不挡名字。
 export function teamBox({width,height}:Bounds, floor:number) {
-  return {x:Math.round(width*.1),y:Math.round(height*(.218+(floor-1)*.108)),
+  return {x:Math.round(width*.1),y:Math.round(height*(.2135+(floor-1)*.111)),
     w:Math.min(460,Math.round(width*.137)),h:Math.min(64,Math.round(height*.034))};
 }
 
@@ -470,9 +473,9 @@ function drawHudIcon(
     ctx.fillText(ch, x + size / 2, y + size * 0.54);
     ctx.restore();
   };
-  // 海克斯图标优先用内联 data URL：隐藏 WebView 里异步加载 /lol-assets 偶发失败时
-  // 画布就只剩占位空框；内联后不依赖资源服务，且加载完成仍会触发重绘。
-  const resolved = url ? (INLINE_AUGMENT_ICONS[url] ?? url) : null;
+  // 海克斯 / 符文图标优先用内联 data URL：隐藏 WebView 里异步加载 /lol-assets 很慢或偶发失败时
+  // 画布会停在占位空框里等很久；内联后不依赖资源服务，点开英雄说明立即可见。
+  const resolved = url ? (INLINE_AUGMENT_ICONS[url] ?? INLINE_RUNE_ICONS[url] ?? url) : null;
   if (!resolved) {
     drawFallback();
     return false;
@@ -543,6 +546,35 @@ function wrapFullLines(ctx: CanvasRenderingContext2D, text: string, maxW: number
   return lines.length ? lines : [""];
 }
 
+/**
+ * 均衡换行：末行太短（只剩一两个字 + 标点）时，把上一行末尾的字挪下来，
+ * 让各行长度尽量接近，避免出现「刷新技 / 能。」这种孤字尾巴。
+ */
+function wrapBalancedLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxW: number,
+  maxLines: number,
+): string[] {
+  const greedy = wrapFullLines(ctx, text, maxW);
+  if (greedy.length <= 1 || greedy.length > maxLines) return greedy;
+  const lastW = ctx.measureText(greedy[greedy.length - 1]).width;
+  if (lastW >= maxW * 0.5) return greedy;
+  let best = greedy;
+  let bestMin = Math.min(...greedy.map((line) => ctx.measureText(line).width));
+  const floor = Math.max(1, maxW * 0.42);
+  for (let target = maxW - 6; target >= floor; target -= 6) {
+    const lines = wrapFullLines(ctx, text, target);
+    if (lines.length !== greedy.length) continue;
+    const minW = Math.min(...lines.map((line) => ctx.measureText(line).width));
+    if (minW > bestMin + 0.5) {
+      bestMin = minW;
+      best = lines;
+    }
+  }
+  return best;
+}
+
 /** 在 maxLines 行内完整放下整段文字：从 startSize 逐级缩小字号，必要时用最小字号多占一行，绝不截断 */
 function fitWrappedBlock(
   ctx: CanvasRenderingContext2D,
@@ -555,11 +587,11 @@ function fitWrappedBlock(
 ): { size: number; lines: string[] } {
   for (let size = Math.max(minSize, startSize); size >= minSize; size--) {
     ctx.font = fontAt(size);
-    const lines = wrapFullLines(ctx, text, maxW);
+    const lines = wrapBalancedLines(ctx, text, maxW, maxLines);
     if (lines.length <= maxLines) return { size, lines };
   }
   ctx.font = fontAt(minSize);
-  return { size: minSize, lines: wrapFullLines(ctx, text, maxW) };
+  return { size: minSize, lines: wrapBalancedLines(ctx, text, maxW, maxLines) };
 }
 
 /**

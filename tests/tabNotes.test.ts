@@ -65,15 +65,13 @@ describe("Tab 名字线简述：只写胜率与 KD", () => {
 });
 
 describe("计分板行外简述的左右侧", () => {
-  it("默认镜像布局（MirroredScoreboard=1）：己方在左、敌方在右，蓝红方都一样", () => {
-    // 实机：本机 game.cfg MirroredScoreboard=1，游戏里自己（ORDER）就在左边
-    expect(tabSidesFor("ORDER", true)).toEqual({ allySide: "left", enemySide: "right" });
-    expect(tabSidesFor("CHAOS", true)).toEqual({ allySide: "left", enemySide: "right" });
-  });
-
-  it("关闭镜像布局（=0）：按固定蓝左红右排", () => {
-    expect(tabSidesFor("ORDER", false)).toEqual({ allySide: "left", enemySide: "right" });
-    expect(tabSidesFor("CHAOS", false)).toEqual({ allySide: "right", enemySide: "left" });
+  it("计分板固定蓝方在左、红方在右：己方在哪边跟随自己在 ORDER 还是 CHAOS", () => {
+    // 实机核对：本机 MirroredScoreboard=1，红方（CHAOS）对局里自己就在右列；
+    // 镜像设置只影响右列面板内头像贴右缘的排布，不会交换两列队伍。
+    for (const mirrored of [true, false]) {
+      expect(tabSidesFor("ORDER", mirrored)).toEqual({ allySide: "left", enemySide: "right" });
+      expect(tabSidesFor("CHAOS", mirrored)).toEqual({ allySide: "right", enemySide: "left" });
+    }
   });
 });
 

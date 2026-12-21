@@ -850,7 +850,7 @@ fn pipe_log(message: &str) {
         .append(true)
         .open(dir.join("host-pipe.log"))
     {
-        let stamp = chrono::Utc::now().to_rfc3339();
+        let stamp = crate::timefmt::now_rfc3339();
         let _ = writeln!(file, "[{stamp}] {message}");
     }
 }

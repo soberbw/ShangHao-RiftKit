@@ -93,8 +93,11 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
       listen<{ show: boolean }>("riftkit://tactics-show", ({ payload }) => {
         if (alive) applyShow(Boolean(payload.show));
       }),
+      // 独立隐藏窗口同样要自己订阅状态中心，否则 currentQueueId 为空会把各模式战绩混在一起算
+      desktopBridge.onGameState((snapshot) => useAppStore.getState().applyGameState(snapshot)),
       desktopBridge.onLobbySlots((payload) => useAppStore.getState().applyLobbySlotsEvent(payload)),
     ];
+    void useAppStore.getState().refreshClientStatus().catch(() => {});
     void useAppStore.getState().restoreLobbySlots().catch(() => {});
     // 轮询可见状态：即使 show 事件在 WebView 就绪前发出也不丢
     const timer = window.setInterval(() => {

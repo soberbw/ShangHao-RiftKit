@@ -148,6 +148,8 @@ static BUILD_FOUNTAIN_HINT: AtomicBool = AtomicBool::new(false);
 static LIVE_SELF_DEAD: AtomicBool = AtomicBool::new(false);
 /// 当前模式能不能回城（大乱斗/海斗/斗魂没有回城，按回城键不该触发出装面板）
 static LIVE_CAN_RECALL: AtomicBool = AtomicBool::new(true);
+/// 是否已经真正进入游戏地图（live client 的 allgamedata 成功返回过）；加载页阶段为 false
+static LIVE_GAME_READY: AtomicBool = AtomicBool::new(false);
 /// 回城按键（默认 B，读自游戏 PersistedSettings 的 evtUseItem7）
 static HOOK_RECALL_VK: AtomicI32 = AtomicI32::new(0x42);
 
@@ -226,9 +228,14 @@ static SPELL_DOCK_VISIBLE: AtomicBool = AtomicBool::new(false);
 static HOOK_SPELL_TOGGLE: AtomicBool = AtomicBool::new(false);
 static HOOK_SPELL_DOWN: AtomicBool = AtomicBool::new(false);
 
-/// 技能计时侧栏的尺寸（逻辑像素）：窄竖条，停在小地图正上方，避开击杀播报和聊天框。
+/// 敌方技能计时侧栏的尺寸（逻辑像素）：窄竖条，停在小地图左侧，避开小地图/敌方头像。
 const SPELL_DOCK_W: f64 = 162.0;
 const SPELL_DOCK_H: f64 = 282.0;
+/// 小地图在 1080p、MinimapScale=1.0 时的边长（约 264px），按游戏窗口高度和 MinimapScale 缩放。
+const MINIMAP_BASE_PX: f64 = 264.0;
+/// 「技能就绪」单行提醒窗口的尺寸（逻辑像素）：放在屏幕上方 60% 处，加宽加大更显眼。
+const SPELL_ALERT_W: f64 = 440.0;
+const SPELL_ALERT_H: f64 = 62.0;
 
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -337,29 +344,86 @@ fn collect_due_alerts(timers: &mut Vec<SpellTimer>, now: Instant, out: &mut VecD
     }
 }
 
-/// 敌方技能计时侧栏的矩形：贴右缘、停在小地图正上方，避开顶部击杀播报和左下聊天。
-fn spell_dock_rect(x: i32, y: i32, w: i32, h: i32, scale: f64) -> (i32, i32, i32, i32) {
+/// 读取游戏内小地图缩放（`Game/Config/game.cfg` 的 `[HUD] MinimapScale`）；读不到按 1.0。
+/// 小地图越大，计时栏越往左让位，避免不同玩家的小地图大小不同导致压图。
+fn read_minimap_scale(install_path: Option<&str>) -> f64 {
+    let Some(dir) = install_path.map(str::trim).filter(|s| !s.is_empty()) else {
+        return 1.0;
+    };
+    let root = std::path::Path::new(dir);
+    let candidates = [
+        root.join("Game").join("Config").join("game.cfg"),
+        root.join("Config").join("game.cfg"),
+    ];
+    let Some(text) = candidates
+        .into_iter()
+        .find_map(|path| std::fs::read_to_string(path).ok())
+    else {
+        return 1.0;
+    };
+    let mut in_hud = false;
+    for line in text.lines() {
+        let line = line.trim();
+        if line.starts_with('[') && line.ends_with(']') {
+            in_hud = line.eq_ignore_ascii_case("[HUD]");
+            continue;
+        }
+        if !in_hud {
+            continue;
+        }
+        if let Some((key, value)) = line.split_once('=') {
+            if key.trim().eq_ignore_ascii_case("MinimapScale") {
+                if let Ok(v) = value.trim().parse::<f64>() {
+                    if v.is_finite() {
+                        return v.clamp(0.5, 2.5);
+                    }
+                }
+            }
+        }
+    }
+    1.0
+}
+
+/// 敌方技能计时侧栏的矩形：停在小地图左侧（按 MinimapScale 自动左移，不压小地图和敌方头像），
+/// 竖向底部对齐到 0.80H（实机红框位置，避开底部技能栏）。
+fn spell_dock_rect(
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+    scale: f64,
+    minimap_scale: f64,
+) -> (i32, i32, i32, i32) {
     let dw = (SPELL_DOCK_W * scale).round() as i32;
     let dh = (SPELL_DOCK_H * scale).round() as i32;
-    let margin = (14.0 * scale).round() as i32;
-    let px = (x + w - dw - margin).max(x);
-    let py = (y + (h as f64 * 0.78).round() as i32 - dh).max(y);
+    let gap = (14.0 * scale).round() as i32;
+    let edge = (10.0 * scale).round() as i32;
+    let minimap =
+        (MINIMAP_BASE_PX * (h as f64 / 1080.0) * minimap_scale.clamp(0.5, 2.5)).round() as i32;
+    let minimap_left = x + w - edge - minimap;
+    let px = (minimap_left - gap - dw).max(x);
+    let py = (y + (h as f64 * 0.80).round() as i32 - dh).max(y);
     (px, py, dw, dh)
 }
 
-/// 单行提醒窗口的矩形：贴在技能计时侧栏正上方（右侧靠边），不再占顶部击杀播报的位置。
+/// 敌方技能计时栏是否该显示：必须已经真正进入游戏地图（拿到过 allgamedata），
+/// 加载页阶段即使对局窗口已在前台也不显示，避免在加载界面提前出现。
+fn spell_dock_should_show(live_ready: bool, tab_mode: bool, tab_held: bool, dock_on: bool) -> bool {
+    live_ready && if tab_mode { tab_held } else { dock_on }
+}
+
+/// 右侧 60% 提醒矩形：屏幕上方偏上、水平 60% 处居中（比正中略偏右），醒目但不挡技能栏和小地图。
 fn spell_alert_rect(x: i32, y: i32, w: i32, h: i32, scale: f64) -> (i32, i32, i32, i32) {
-    let (dx, dy, dw, _dh) = spell_dock_rect(x, y, w, h, scale);
-    let pw = (360.0 * scale).round() as i32;
-    let ph = (48.0 * scale).round() as i32;
-    let gap = (8.0 * scale).round() as i32;
-    let px = (dx + dw - pw).max(x);
-    let py = (dy - ph - gap).max(y);
+    let pw = (SPELL_ALERT_W * scale).round() as i32;
+    let ph = (SPELL_ALERT_H * scale).round() as i32;
+    let cx = x + (w as f64 * 0.60).round() as i32;
+    let px = (cx - pw / 2).clamp(x, (x + w - pw).max(x));
+    let py = (y + (h as f64 * 0.105).round() as i32).clamp(y, (y + h - ph).max(y));
     (px, py, pw, ph)
 }
 
 /// 定位并显示/隐藏敌方技能计时侧栏；显示时通知前端立刻刷新对局数据与计时状态。
-fn place_spell_dock(app: &tauri::AppHandle, f: Option<&Frame>, visible: bool) {
+fn place_spell_dock(app: &tauri::AppHandle, f: Option<&Frame>, visible: bool, minimap_scale: f64) {
     let app2 = app.clone();
     let rect = f.map(|fr| (fr.x, fr.y, fr.width, fr.height));
     let _ = app.run_on_main_thread(move || {
@@ -384,7 +448,7 @@ fn place_spell_dock(app: &tauri::AppHandle, f: Option<&Frame>, visible: bool) {
             return;
         };
         let scale = win.scale_factor().unwrap_or(1.0);
-        let (px, py, pw, ph) = spell_dock_rect(x, y, w, h, scale);
+        let (px, py, pw, ph) = spell_dock_rect(x, y, w, h, scale, minimap_scale);
         SPELL_DOCK_VISIBLE.store(true, Ordering::Relaxed);
         unsafe {
             let _ = SetWindowPos(
@@ -546,7 +610,7 @@ pub fn hide_panels(app: &tauri::AppHandle) {
     BUILD_VISIBLE.store(false, Ordering::Relaxed);
     clear_spell_timers();
     hide_spell_alert(app);
-    place_spell_dock(app, None, false);
+    place_spell_dock(app, None, false, 1.0);
     push_tab_state(app, &crate::game_ui::GameUiPrefs::default(), false, false);
     let app2 = app.clone();
     let _ = app.run_on_main_thread(move || {
@@ -1224,6 +1288,8 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
         let mut alert_until: Option<Instant> = None;
         let mut dock_on = true;
         let mut dock_shown = false;
+        let mut dock_minimap_scale = 1.0_f64;
+        let mut dock_scale_checked = Instant::now() - Duration::from_secs(5);
         let mut prev_spell_down = false;
         let mut last_spell_tab_mode = false;
 
@@ -1281,7 +1347,7 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 }
                 if dock_shown || SPELL_DOCK_VISIBLE.load(Ordering::Relaxed) {
                     dock_shown = false;
-                    place_spell_dock(&app, None, false);
+                    place_spell_dock(&app, None, false, 1.0);
                 }
                 prev_spell_down = false;
                 last_frame = None;
@@ -1362,10 +1428,32 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 crate::game_ui::diag("keys", &format!("spell dock toggled on={dock_on}"));
             }
             prev_spell_down = spell_down;
-            let want_dock = if tab_mode { tab_held } else { dock_on };
+            let want_dock = spell_dock_should_show(
+                LIVE_GAME_READY.load(Ordering::Relaxed),
+                tab_mode,
+                tab_held,
+                dock_on,
+            );
             if want_dock != dock_shown {
                 dock_shown = want_dock;
-                place_spell_dock(&app, Some(&f), want_dock);
+                if want_dock {
+                    dock_minimap_scale =
+                        read_minimap_scale(service.snapshot().status.install_path.as_deref());
+                    dock_scale_checked = Instant::now();
+                }
+                place_spell_dock(&app, Some(&f), want_dock, dock_minimap_scale);
+            } else if dock_shown && dock_scale_checked.elapsed() >= Duration::from_secs(2) {
+                // 玩家在局内改了「小地图大小」时重新读取并挪动侧栏，避免压住地图
+                dock_scale_checked = Instant::now();
+                let next = read_minimap_scale(service.snapshot().status.install_path.as_deref());
+                if (next - dock_minimap_scale).abs() > 0.001 {
+                    dock_minimap_scale = next;
+                    place_spell_dock(&app, Some(&f), true, dock_minimap_scale);
+                    crate::game_ui::diag(
+                        "keys",
+                        &format!("minimap scale changed -> dock repositioned scale={next:.2}"),
+                    );
+                }
             }
 
             // ---- 出装跟随：阵亡期间一直显示；复活后保留 15 秒方便买装备并提醒离开泉水 ----
@@ -1518,14 +1606,23 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
 
             // ---- 召唤师技能计时：剩 5 秒时单独弹一条提醒（不用按任何键） ----
             let now = Instant::now();
-            if let Ok(mut timers) = SPELL_TIMERS.lock() {
-                collect_due_alerts(&mut timers, now, &mut alert_queue);
+            let live_ready = LIVE_GAME_READY.load(Ordering::Relaxed);
+            if !live_ready && alert_until.is_some() {
+                // 还在加载页或刚离开对局：不弹提醒
+                alert_queue.clear();
+                alert_until = None;
+                hide_spell_alert(&app);
+            }
+            if live_ready {
+                if let Ok(mut timers) = SPELL_TIMERS.lock() {
+                    collect_due_alerts(&mut timers, now, &mut alert_queue);
+                }
             }
             if alert_until.is_some_and(|until| now >= until) {
                 alert_until = None;
                 hide_spell_alert(&app);
             }
-            if alert_until.is_none() {
+            if live_ready && alert_until.is_none() {
                 if let Some(alert) = alert_queue.pop_front() {
                     let scale = app
                         .get_webview_window("spell-alert")
@@ -1744,6 +1841,7 @@ pub fn track(
                                 LIVE_SELF_DEAD.store(dead, Ordering::Relaxed);
                             }
                             LIVE_CAN_RECALL.store(game_allows_recall(&data), Ordering::Relaxed);
+                            LIVE_GAME_READY.store(true, Ordering::Relaxed);
                             let _ = app.emit_to("tactics-overlay", "riftkit://live-game", &data);
                             let _ = app.emit_to("build-overlay", "riftkit://live-game", &data);
                             let _ = app.emit_to("spell-dock", "riftkit://live-game", &data);
@@ -1755,6 +1853,7 @@ pub fn track(
                 live_at = None;
                 LIVE_SELF_DEAD.store(false, Ordering::Relaxed);
                 LIVE_CAN_RECALL.store(true, Ordering::Relaxed);
+                LIVE_GAME_READY.store(false, Ordering::Relaxed);
                 clear_spell_timers();
             }
             // 帧变化立刻广播（不再等轮询计数），其余时间按节拍心跳兜底重发
@@ -2801,20 +2900,43 @@ fn spell_timer_short_cooldown_alerts_immediately_with_real_seconds() {
 }
 
 #[test]
-fn spell_dock_rect_sits_right_above_minimap_and_alert_is_above_dock() {
-    let (dx, dy, dw, dh) = spell_dock_rect(0, 0, 1920, 1080, 1.0);
+fn spell_dock_stays_hidden_until_live_game_ready() {
+    // 加载页阶段 live_ready=false：即使开着直接浮现/按住 Tab 也不显示
+    assert!(!spell_dock_should_show(false, false, false, true));
+    assert!(!spell_dock_should_show(false, true, true, true));
+    // 真正进入地图后按原规则显示
+    assert!(spell_dock_should_show(true, false, false, true));
+    assert!(!spell_dock_should_show(true, false, false, false));
+    assert!(spell_dock_should_show(true, true, true, false));
+    assert!(!spell_dock_should_show(true, true, false, true));
+}
+
+#[test]
+fn spell_dock_rect_sits_left_of_minimap_and_alert_is_top_60_percent() {
+    // 1920×1080、小地图默认大小：侧栏停在小地图左侧，不压地图/敌方头像
+    let (dx, dy, dw, dh) = spell_dock_rect(0, 0, 1920, 1080, 1.0, 1.0);
     assert_eq!(dw, 162);
     assert_eq!(dh, 282);
-    assert_eq!(dx, 1920 - 162 - 14);
-    assert_eq!(dy, (1080.0 * 0.78) as i32 - 282);
+    // 小地图左边 = 1920 - 10(edge) - 264(base) = 1646；侧栏右边 = 1646 - 14(gap) = 1632
+    assert_eq!(dx + dw, 1632);
+    assert_eq!(dx, 1470);
+    // 底部对齐 0.80H
+    assert_eq!(dy, 864 - 282);
     assert!(dx + dw <= 1920);
     assert!(dy + dh <= 1080);
 
+    // 小地图放大到 1.5 倍：侧栏自动往左让位 132px
+    let (bx, _, _, _) = spell_dock_rect(0, 0, 1920, 1080, 1.0, 1.5);
+    assert_eq!(bx, 1470 - 132);
+    // 小地图缩小到 0.75 倍：侧栏右移，但仍不压小地图
+    let (sx, _, sw, _) = spell_dock_rect(0, 0, 1920, 1080, 1.0, 0.75);
+    assert_eq!(sx + sw, 1920 - 10 - 198 - 14);
+
+    // 就绪提醒：屏幕上方偏上、水平 60% 居中（中心 1152），加宽加大更显眼
     let (ax, ay, aw, ah) = spell_alert_rect(0, 0, 1920, 1080, 1.0);
-    assert_eq!(aw, 360);
-    assert_eq!(ah, 48);
-    // 提醒贴在技能计时栏正上方、右侧对齐，不再占顶部击杀播报区域
-    assert_eq!(ax + aw, dx + dw);
-    assert_eq!(ay + ah, dy - 8);
-    assert!(ay > 1080 / 3);
+    assert_eq!(aw, 440);
+    assert_eq!(ah, 62);
+    assert_eq!(ax + aw / 2, (1920.0_f64 * 0.60).round() as i32);
+    assert_eq!(ay, (1080.0_f64 * 0.105).round() as i32);
+    assert!(ay < 1080 / 3);
 }

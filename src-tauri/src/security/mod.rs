@@ -1,4 +1,3 @@
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::{Component, Path, PathBuf};
@@ -166,7 +165,6 @@ pub fn save_dpapi_secret(vault_dir: &Path, key_name: &str, secret: &str) -> Resu
     let cipher = secret.as_bytes().to_vec();
 
     std::fs::write(&target, &cipher).map_err(|e| e.to_string())?;
-    let _ = Utc::now();
     Ok(mask_secret(secret))
 }
 
