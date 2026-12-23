@@ -75,9 +75,10 @@ describe("选人提示的物理像素边界", () => {
     expect(rows[0].x+rows[0].w/2).toBeCloseTo(width/2-offset,0);
     expect(rows[1].x+rows[1].w/2).toBeCloseTo(width/2+offset,0);
     expect(rows[0].x+rows[0].w).toBeLessThan(rows[1].x);
-    const mid=rows.map((_,i)=>cardBox({width,height,draft:false},two,i));
-    expect(mid[0].x+mid[0].w/2).toBeCloseTo(width/2-0.5*0.345*height,0);
-    expect(mid[1].x+mid[1].w/2).toBeCloseTo(width/2+0.5*0.345*height,0);
+    const leftAndCenter=[{centerX:centerX(width/2-0.345*height),centerY:.5},{centerX:centerX(width/2),centerY:.5}];
+    const mid=leftAndCenter.map((_,i)=>cardBox({width,height,draft:false},leftAndCenter,i));
+    expect(mid[0].x+mid[0].w/2).toBeCloseTo(width/2-0.345*height,0);
+    expect(mid[1].x+mid[1].w/2).toBeCloseTo(width/2,0);
     expect(mid[0].x+mid[0].w).toBeLessThan(mid[1].x);
   });
   it("强化卡标签各自独立",()=>{

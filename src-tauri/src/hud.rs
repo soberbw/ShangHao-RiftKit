@@ -1232,6 +1232,19 @@ impl BuildSources {
 
 /// 独立的局内热键轮询任务（约 16ms 一次）。
 ///
+fn cursor_hovers_bottom_hud(f: &Frame) -> bool {
+    let mut pt = POINT::default();
+    if unsafe { GetCursorPos(&mut pt) }.is_err() {
+        return false;
+    }
+    // 鼠标停在计分板下方战况条区域或底部技能/海克斯/状态栏区域（>= 0.65H）时，
+    // 自动让位隐藏战况洞察条，避免挡住 LoL 原生技能/海克斯悬浮提示框。
+    pt.x >= f.x
+        && pt.x <= f.x + f.width
+        && pt.y >= f.y + (f.height as f64 * 0.65).round() as i32
+        && pt.y <= f.y + f.height
+}
+
 /// 之前热键轮询塞在主循环里，被每 1.1 秒一次的 live-game 网络请求阻塞，且只在
 /// 短暂的 224ms 窗口里读键；按住 Tab 很容易正好落在请求等待里而完全没反应。
 /// 现在独立成任务：读键不再依赖网络请求，也不再用上一轮的窗口句柄做前台校验。
@@ -1239,6 +1252,7 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
     tauri::async_runtime::spawn(async move {
         use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
         let mut tab_held = false;
+        let mut want_tactics_shown = false;
         let mut build = BuildSources::default();
         let mut build_shown = false;
         let mut prev_dead = false;
@@ -1292,8 +1306,9 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
             }
             let current = ACTIVE.lock().ok().and_then(|g| g.clone());
             let Some(f) = current.filter(|f| f.tab && !f.draft && game_in_foreground()) else {
-                if tab_held {
+                if tab_held || want_tactics_shown {
                     tab_held = false;
+                    want_tactics_shown = false;
                     push_tab_state(&app, &crate::game_ui::GameUiPrefs::default(), false, false);
                     if let Some(lf) = last_frame.as_ref() {
                         place_tactics(&app, lf, false, false);
@@ -1382,8 +1397,12 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                     &format!("held={tab_held} detail={tab_held} vk=0x{vk:X}"),
                 );
                 push_tab_state(&app, &prefs, tab_held, tab_held);
-                // 按住计分板键时同屏显示两块：计分板名字线注释 + 下方战况分析长框；松开一起收起
-                place_tactics(&app, &f, tab_held, tab_held);
+            }
+            // 按住计分板键时默认在下方显示战况分析长框；当鼠标移到下方技能/海克斯提示区时自动让位隐藏，不挡游戏悬浮说明
+            let want_tactics = tab_held && !cursor_hovers_bottom_hud(&f);
+            if want_tactics != want_tactics_shown {
+                want_tactics_shown = want_tactics;
+                place_tactics(&app, &f, want_tactics, want_tactics);
             }
 
             // ---- 敌方技能计时侧栏：直接浮现（默认，可按热键收起）或跟随 Tab ----

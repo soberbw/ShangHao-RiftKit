@@ -177,7 +177,7 @@ describe("计分板行首段位徽章：紧跟称号胶囊内侧，敌方镜像"
 
   it("左侧面板：排在 KDA 上方留白带（有胶囊时在胶囊右侧）", () => {
     const geo = tabGeometry(bounds.width, bounds.height);
-    const startX = Math.round(geo.panelLeft + geo.panelW * 0.168);
+    const startX = Math.round(geo.panelLeft + geo.panelW * 0.184);
     const withPill = rankTagBox(bounds, "left", 0, 112, 112, 84)!;
     expect(withPill.x).toBeGreaterThan(startX + 112);
     expect(withPill.w).toBe(84);
@@ -186,10 +186,13 @@ describe("计分板行首段位徽章：紧跟称号胶囊内侧，敌方镜像"
     expect(withoutPill.x).toBe(startX);
   });
 
-  it("右侧面板镜像：段位徽章对称落在右列留白带", () => {
+  it("右侧面板：排在右列 KDA 上方、玩家名字左侧，不压玩家名字", () => {
+    const geo = tabGeometry(bounds.width, bounds.height);
     const left = rankTagBox(bounds, "left", 2, 112, 112, 84)!;
     const right = rankTagBox(bounds, "right", 2, 112, 112, 84)!;
-    expect(right.x + right.w).toBeCloseTo(bounds.width - left.x, -1);
+    const rightStart = Math.round(geo.panelLeft + geo.panelW * 0.625);
+    expect(right.x).toBeGreaterThan(rightStart + 112);
+    expect(right.x + right.w).toBeLessThanOrEqual(Math.round(geo.panelLeft + geo.panelW * 0.755));
     expect(right.x).toBeGreaterThan(bounds.width / 2);
     expect(right.y).toBe(left.y);
   });
@@ -205,7 +208,7 @@ describe("计分板行内称号：放在头像与 ID 之间的 KDA 上方留白�
   it("左侧面板：称号落在 KDA 上方留白带，处于第一行安全位置", () => {
     const box = tierTagBox(bounds, "left", 0, 112, 84)!;
     const geo = tabGeometry(bounds.width, bounds.height);
-    expect(box.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.168));
+    expect(box.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.184));
     expect(box.w).toBe(84 + 24);
     expect(box.h).toBe(40);
     // 远离屏幕边缘，满足 Rust accepts("tab") 的中段安全带
@@ -213,11 +216,12 @@ describe("计分板行内称号：放在头像与 ID 之间的 KDA 上方留白�
     expect(box.y + box.h).toBeLessThan((2160 * 5) / 6);
   });
 
-  it("左右两侧互为镜像：右半面板称号对称落在右列留白带", () => {
+  it("右侧面板：称号落在右列 KDA 上方、玩家名字左侧", () => {
+    const geo = tabGeometry(bounds.width, bounds.height);
     const left = tierTagBox(bounds, "left", 2, 112, 84)!;
     const right = tierTagBox(bounds, "right", 2, 112, 84)!;
     const center = bounds.width / 2;
-    expect(right.x + right.w).toBeCloseTo(2 * center - left.x, -1);
+    expect(right.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.625));
     expect(right.x).toBeGreaterThan(center);
     expect(right.y).toBe(left.y);
     expect(right.w).toBe(left.w);

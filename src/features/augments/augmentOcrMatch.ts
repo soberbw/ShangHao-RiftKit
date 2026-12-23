@@ -222,10 +222,11 @@ export function cardLabels(capture: OcrCapture, champion?: number, draft = false
     });
   }
   if (!result.available) return [];
-  const hits = result.matches.map((m, i) => ({ ...m, ...capture.lines[i] }))
-    .filter((m) => m.matched && m.confidence >= 0.9
+  const allCandidates = result.matches.map((m, i) => ({ ...m, ...capture.lines[i] }))
+    .filter((m) => m.matched
       && (draft || normalizeOcrText(m.text).length <= normalizeOcrText(m.name).length + 2)
       && m.centerX >= 0 && m.centerX <= 1 && m.centerY >= 0 && m.centerY <= 1);
+  const hits = allCandidates.filter((m) => m.confidence >= 0.9);
   let best: typeof hits = [];
   for (const base of hits) {
     const row: typeof hits = [];
@@ -237,5 +238,16 @@ export function cardLabels(capture: OcrCapture, champion?: number, draft = false
     if (row.length > best.length) best = row;
   }
   if (draft && !best.some((item) => item.confidence === 1)) return [];
+  // 如果同排已经稳稳命中 2 张卡，说明三选一界面确实开着：在同一水平带里放宽第 3 张卡的容错门槛（>= 0.65），补全漏掉的那张卡
+  if (!draft && best.length === 2) {
+    const bandY = (best[0].centerY + best[1].centerY) / 2;
+    for (const cand of allCandidates
+      .filter((m) => m.confidence >= 0.65 && Math.abs(m.centerY - bandY) < 0.082)
+      .sort((a, b) => b.confidence - a.confidence)) {
+      if (best.some((r) => r.name === cand.name || Math.abs(r.centerX - cand.centerX) < 0.19)) continue;
+      best.push(cand);
+      if (best.length >= 3) break;
+    }
+  }
   return best.length >= 2 && best.length <= 4 ? best.sort((a, b) => a.centerX - b.centerX) : [];
 }

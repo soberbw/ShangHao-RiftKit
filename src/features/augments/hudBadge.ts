@@ -95,7 +95,10 @@ const INGAME_CARD_STEP_4 = 0.324;
  * 即使两张卡 OCR 中心坐标靠近同一个槽位，也强制 1 对 1 分配，绝不叠在一起。
  */
 function assignCardSlots(bounds: Bounds, cards: Anchor[], draft: boolean): number[] {
-  const count = cards.length >= 4 ? 4 : cards.length === 2 ? 2 : 3;
+  // 局内海克斯三选一固定为 3 槽位（仅 4 张时切 4 槽位）；
+  // 绝不能在 OCR 漏掉 1 张时退化成 2 槽位，否则两张卡的提示会歪到三张卡之间的缝隙里。
+  // 选人阶段（draft=true）确实存在只有 2 张牌的情况，保留 2 槽位居中。
+  const count = cards.length >= 4 ? 4 : draft && cards.length === 2 ? 2 : 3;
   const step = count === 4
     ? (draft ? DRAFT_CARD_STEP_4 : INGAME_CARD_STEP_4)
     : (draft ? DRAFT_CARD_STEP_3 : INGAME_CARD_STEP_3);
@@ -127,7 +130,7 @@ export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number)
   const rawW=Math.min(560,Math.max(120,Math.floor(width*.72*CARD_SLOT_SPACING*CARD_BADGE_RATIO)-6));
   const w=rawW%2?rawW-1:rawW; // 偶数宽保证以卡片中心为轴对称，不出现 0.5px 偏移
   const h=Math.min(72,Math.round(height*.036));
-  const count=cards.length>=4?4:cards.length===2?2:3;
+  const count=cards.length>=4?4:draft&&cards.length===2?2:3;
   const step=count===4
     ? (draft ? DRAFT_CARD_STEP_4 : INGAME_CARD_STEP_4)
     : (draft ? DRAFT_CARD_STEP_3 : INGAME_CARD_STEP_3);
@@ -399,7 +402,7 @@ export function badge({x,y,w,h,first,color}:Spec) {
 export function augmentCardBox(bounds: Bounds, cards: Anchor[], index: number) {
   const c = cards[index];
   if (!c) return null;
-  const count = cards.length >= 4 ? 4 : cards.length === 2 ? 2 : 3;
+  const count = cards.length >= 4 ? 4 : 3;
   const step = count === 4 ? INGAME_CARD_STEP_4 : INGAME_CARD_STEP_3;
   const centers = Array.from({ length: count }, (_, i) => bounds.width / 2 + (i - (count - 1) / 2) * step * bounds.height);
   const slots = assignCardSlots(bounds, cards, false);

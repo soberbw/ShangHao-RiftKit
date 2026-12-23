@@ -76,7 +76,9 @@ const TIER_FONT_RATIO = 0.175;
 const INNER_LIMIT_LEFT_RATIO = 0.418;
 const INNER_LIMIT_RIGHT_RATIO = 0.43;
 /** 行内「段位 + 档位」徽章区起点（头像右缘之后、玩家 ID 之前，相对面板宽） */
-const TAG_BAND_START_RATIO = 0.168;
+const TAG_BAND_START_LEFT_RATIO = 0.184;
+/** 右列计分板同样是「英雄头像 → KDA 留白 → 玩家 ID」，起点在右半面板 0.625 处（名字左侧） */
+const TAG_BAND_START_RIGHT_RATIO = 0.625;
 /** 行内简述的高度相对行高 */
 const NOTE_HEIGHT_RATIO = 0.4;
 /** 段位徽章字号相对行高（略小于称号胶囊） */
@@ -334,10 +336,10 @@ export function tierTagBox(
   const w = Math.ceil(tagWidth) + padX * 2;
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
   if (side === "left") {
-    const x = Math.round(geo.panelLeft + geo.panelW * TAG_BAND_START_RATIO);
+    const x = Math.round(geo.panelLeft + geo.panelW * TAG_BAND_START_LEFT_RATIO);
     return { x, y, w, h };
   }
-  const x = Math.round(geo.panelRight - geo.panelW * TAG_BAND_START_RATIO - w);
+  const x = Math.round(geo.panelLeft + geo.panelW * TAG_BAND_START_RIGHT_RATIO);
   return { x, y, w, h };
 }
 
@@ -445,12 +447,12 @@ export function rankTagBox(
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
   const offset = pillWidth > 0 ? pillWidth + gap : 0;
   if (side === "left") {
-    const x = Math.round(geo.panelLeft + geo.panelW * TAG_BAND_START_RATIO + offset);
+    const x = Math.round(geo.panelLeft + geo.panelW * TAG_BAND_START_LEFT_RATIO + offset);
     if (x + w > geo.panelLeft + geo.panelW * 0.415) return null;
     return { x, y, w, h };
   }
-  const x = Math.round(geo.panelRight - geo.panelW * TAG_BAND_START_RATIO - offset - w);
-  if (x < geo.panelRight - geo.panelW * 0.415) return null;
+  const x = Math.round(geo.panelLeft + geo.panelW * TAG_BAND_START_RIGHT_RATIO + offset);
+  if (x + w > geo.panelLeft + geo.panelW * 0.755) return null;
   return { x, y, w, h };
 }
 
