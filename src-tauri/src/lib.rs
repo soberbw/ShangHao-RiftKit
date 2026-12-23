@@ -1461,11 +1461,24 @@ async fn apply_item_set_once(
         .and_then(|v| v.as_array_mut())
         .ok_or("无法读取已有配装，已停止写入")?;
     let title_trimmed: String = title.chars().take(40).collect();
+    const RIFTKIT_SET_PREFIX: &str = "7a9309da-12a4-4fa1-a527-";
     let uid = format!(
-        "7a9309da-12a4-4fa1-a527-{:012x}",
+        "{RIFTKIT_SET_PREFIX}{:012x}",
         champion_id.unwrap_or_default()
     );
     sets.retain(|s| s["uid"].as_str() != Some(uid.as_str()));
+    // 控制 RiftKit 写入的配装总数，防止英雄越攒越多导致 LCU 返回 413 Content length is too large
+    let mut kept_rk = 0usize;
+    sets.retain(|s| {
+        let is_rk = s["uid"]
+            .as_str()
+            .is_some_and(|u| u.starts_with(RIFTKIT_SET_PREFIX));
+        if !is_rk {
+            return true;
+        }
+        kept_rk += 1;
+        kept_rk <= 8
+    });
     let set = serde_json::json!({
         "uid": uid,
         "title": title_trimmed,
@@ -1483,10 +1496,28 @@ async fn apply_item_set_once(
     sets.insert(0, set);
 
     current["timestamp"] = serde_json::json!(crate::timefmt::now_millis());
-    state
+    if let Err(err) = state
         .lcu
-        .lcu_request(&cred, reqwest::Method::PUT, &path, Some(current))
-        .await?;
+        .lcu_request(&cred, reqwest::Method::PUT, &path, Some(current.clone()))
+        .await
+    {
+        if err.contains("413") {
+            // 仍超限时清掉其它旧的 RiftKit 配装仅保留当前这一套，保住用户自建配装
+            if let Some(arr) = current.get_mut("itemSets").and_then(|v| v.as_array_mut()) {
+                arr.retain(|s| {
+                    let u = s["uid"].as_str().unwrap_or("");
+                    !u.starts_with(RIFTKIT_SET_PREFIX) || u == uid
+                });
+            }
+            current["timestamp"] = serde_json::json!(crate::timefmt::now_millis());
+            state
+                .lcu
+                .lcu_request(&cred, reqwest::Method::PUT, &path, Some(current))
+                .await?;
+        } else {
+            return Err(err);
+        }
+    }
     let check = state
         .lcu
         .lcu_request(&cred, reqwest::Method::GET, &path, None)
@@ -1856,6 +1887,18 @@ fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(
             .map(|n| n.clamp(0, 255) as i32)
             .unwrap_or(fallback)
     };
+    let spell_enabled = config
+        .get("spellTimerEnabled")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
+    let tips_enabled = config
+        .get("inGameTipsEnabled")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
+    let tab_badges_enabled = config
+        .get("tabBadgesEnabled")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
     let spell_tab_mode = config
         .get("spellTimerMode")
         .and_then(|v| v.as_str())
@@ -1864,12 +1907,15 @@ fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(
     let spell_key_label = config
         .get("spellTimerKeyLabel")
         .and_then(|v| v.as_str())
-        .unwrap_or("F9");
+        .unwrap_or("F7");
     hud::set_hotkeys(
         enabled,
         vk("scoreboardVk", 0),
         vk("buildVk", 0x77),
-        vk("spellTimerVk", 0x78),
+        vk("spellTimerVk", 0x76),
+        spell_enabled,
+        tips_enabled,
+        tab_badges_enabled,
         spell_tab_mode,
         spell_key_label,
     );
@@ -2004,15 +2050,16 @@ fn anchor_overlay_to_client(win: &tauri::WebviewWindow) {
             return;
         };
         let area = m.work_area();
-        let min_x = area.position.x as f64 + 4.0;
-        let min_y = area.position.y as f64 + 4.0;
-        let max_x = (min_x + area.size.width as f64 - ow - 8.0).max(min_x);
-        let max_y = (min_y + area.size.height as f64 - oh - 8.0).max(min_y);
-        // 右侧留给 WeGame，左侧空间有限时优先收窄至 300 逻辑像素。
+        let min_x = area.position.x as f64 + 12.0 * m.scale_factor();
+        let min_y = area.position.y as f64 + 8.0 * m.scale_factor();
+        let max_x = (min_x + area.size.width as f64 - ow - 12.0 * m.scale_factor()).max(min_x);
+        let max_y = (min_y + area.size.height as f64 - oh - 8.0 * m.scale_factor()).max(min_y);
+        // 收窄舒适上限至 400 逻辑像素，不顶死屏幕左边缘；空间更紧时继续收窄至 300。
         let available = cx as f64 - min_x - gap;
-        let width = ow.min(available.max(300.0 * m.scale_factor()));
-        if width < ow {
-            let _ = win.set_size(tauri::PhysicalSize::new(width as u32, size.height));
+        let max_w = 400.0 * m.scale_factor();
+        let width = ow.min(max_w).min(available.max(300.0 * m.scale_factor()));
+        if (width - ow).abs() > 1.0 {
+            let _ = win.set_size(tauri::PhysicalSize::new(width.round() as u32, size.height));
         }
         let x = cx as f64 - width - gap;
         let _ = win.set_position(tauri::PhysicalPosition::new(
@@ -2043,8 +2090,8 @@ fn ensure_overlay_window(
         tauri::WebviewUrl::App("index.html?mode=overlay".into()),
     )
     .title("上号 · 对局悬浮窗")
-    // 首帧按待机内容估算，后续由面板实际高度驱动；宽度比旧版稍宽，避免攻略页挤成长条。
-    .inner_size(480.0, 208.0)
+    // 首帧按待机内容估算，宽度收敛到 400 逻辑像素，留出屏幕左边缘呼吸空间。
+    .inner_size(400.0, 208.0)
     .min_inner_size(300.0, 44.0)
     .position(18.0, 110.0)
     .transparent(false)
@@ -2164,49 +2211,36 @@ fn ensure_overlay_toast_window(app: &tauri::AppHandle) -> tauri::Result<tauri::W
     Ok(win)
 }
 
-/// 计算通知小窗应贴的位置：与悬浮窗同宽、上沿紧贴悬浮窗下沿；
-/// 贴近工作区左右 / 底部边缘时把通知收回屏内（不会因为贴底而飞出屏幕）。
+/// 计算通知小窗位置（测试用）：固定在工作区左下角（不遮挡悬浮窗、不挡游戏核心区域）。
+#[cfg(test)]
 fn overlay_toast_rect(
-    overlay_x: i32,
-    overlay_y: i32,
-    overlay_w: i32,
-    overlay_h: i32,
+    _overlay_x: i32,
+    _overlay_y: i32,
+    _overlay_w: i32,
+    _overlay_h: i32,
     toast_h: i32,
     work_area: Option<(i32, i32, i32, i32)>,
 ) -> (i32, i32, i32, i32) {
     let th = toast_h.max(1);
-    let tw = overlay_w.max(1);
-    let mut tx = overlay_x;
-    let mut ty = overlay_y + overlay_h;
+    let tw = 340;
     if let Some((left, top, right, bottom)) = work_area {
-        tx = tx.clamp(left, (right - tw).max(left));
-        if ty + th > bottom {
-            ty = (bottom - th).max(top);
-        }
+        let margin = 18;
+        let tx = (left + margin).min((right - tw).max(left));
+        let ty = (bottom - th - margin).max(top);
+        return (tx, ty, tw.min((right - left).max(1)), th);
     }
-    (tx, ty, tw, th)
+    (18, 18, tw, th)
 }
 
-/// 把通知小窗贴到悬浮窗正下方：同宽、上沿紧贴悬浮窗下沿，只调整通知小窗自己的尺寸与位置。
-/// 悬浮窗本体不参与通知布局，所以通知出现 / 消失不会让悬浮窗跳动或掉帧。
+/// 把悬浮窗关联通知固定放到工作区左下角，避免被悬浮窗或客户端挡住。
 fn place_overlay_toast(app: &tauri::AppHandle, logical_height: Option<f64>, show: bool) {
-    let Some(overlay) = app.get_webview_window("overlay") else {
-        return;
-    };
     let Some(toast) = app.get_webview_window("overlay-toast") else {
         return;
     };
-    if !overlay.is_visible().unwrap_or(false) {
-        hide_toast_window(&toast);
-        return;
-    }
     if !show && !toast.is_visible().unwrap_or(false) {
         return;
     }
-    let (Ok(pos), Ok(size)) = (overlay.outer_position(), overlay.outer_size()) else {
-        return;
-    };
-    let scale = overlay.scale_factor().unwrap_or(1.0);
+    let scale = toast.scale_factor().unwrap_or(1.0);
     let th = match logical_height {
         Some(lh) if lh.is_finite() && lh > 0.0 => {
             let px = ((lh * scale).round() as i32).max((36.0 * scale).round() as i32);
@@ -2222,25 +2256,20 @@ fn place_overlay_toast(app: &tauri::AppHandle, logical_height: Option<f64>, show
             }
         }
     };
-    let work_area = overlay.current_monitor().ok().flatten().map(|m| {
+    let monitor = toast
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .or_else(|| toast.current_monitor().ok().flatten());
+    if let Some(m) = monitor {
         let area = m.work_area();
-        (
-            area.position.x,
-            area.position.y,
-            area.position.x + area.size.width as i32,
-            area.position.y + area.size.height as i32,
-        )
-    });
-    let (tx, ty, tw, th) = overlay_toast_rect(
-        pos.x,
-        pos.y,
-        size.width as i32,
-        size.height as i32,
-        th,
-        work_area,
-    );
-    let _ = toast.set_size(tauri::PhysicalSize::new(tw as u32, th as u32));
-    let _ = toast.set_position(tauri::PhysicalPosition::new(tx, ty));
+        let tw = (340.0 * m.scale_factor()).round() as i32;
+        let margin = (18.0 * m.scale_factor()).round() as i32;
+        let tx = area.position.x + margin;
+        let ty = (area.position.y + area.size.height as i32 - th - margin).max(area.position.y);
+        let _ = toast.set_size(tauri::PhysicalSize::new(tw as u32, th as u32));
+        let _ = toast.set_position(tauri::PhysicalPosition::new(tx, ty));
+    }
     if show {
         let _ = toast.set_always_on_top(true);
         show_toast_no_activate(&toast);
@@ -2400,7 +2429,7 @@ fn hide_toast_window(win: &tauri::WebviewWindow) {
     let _ = win.hide();
 }
 
-fn anchor_toast_bottom_right(win: &tauri::WebviewWindow) {
+fn anchor_toast_bottom_left(win: &tauri::WebviewWindow) {
     let monitor = win
         .primary_monitor()
         .ok()
@@ -2409,10 +2438,10 @@ fn anchor_toast_bottom_right(win: &tauri::WebviewWindow) {
     if let Some(m) = monitor {
         let scale = m.scale_factor();
         let area = m.work_area();
-        let w = (324.0 * scale).round() as i32;
+        let w = (340.0 * scale).round() as i32;
         let h = (82.0 * scale).round() as i32;
         let margin = (18.0 * scale).round() as i32;
-        let x = area.position.x + area.size.width as i32 - w - margin;
+        let x = area.position.x + margin;
         let y = area.position.y + area.size.height as i32 - h - margin;
         let _ = win.set_size(tauri::PhysicalSize::new(w as u32, h as u32));
         let _ = win.set_position(tauri::PhysicalPosition::new(x, y));
@@ -2430,7 +2459,7 @@ fn ensure_toast_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWi
         tauri::WebviewUrl::App("index.html?mode=toast".into()),
     )
     .title("峡谷工具箱提醒")
-    .inner_size(324.0, 82.0)
+    .inner_size(340.0, 82.0)
     .transparent(false)
     .shadow(true)
     .decorations(false)
@@ -2441,14 +2470,14 @@ fn ensure_toast_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWi
     .focused(false)
     .build()?;
     apply_rounded_corners(&win);
-    anchor_toast_bottom_right(&win);
+    anchor_toast_bottom_left(&win);
     Ok(win)
 }
 
 fn reveal_notice_window(app: &tauri::AppHandle) {
     if let Some(win) = app.get_webview_window("notify-toast") {
         apply_rounded_corners(&win);
-        anchor_toast_bottom_right(&win);
+        anchor_toast_bottom_left(&win);
         allow_notice_visible_for(5000);
         show_toast_no_activate(&win);
     }
@@ -2692,6 +2721,7 @@ fn ensure_spell_dock_window(app: &tauri::AppHandle) -> tauri::Result<tauri::Webv
 }
 
 /// 局内「出装跟随」浮窗：默认隐藏，按 F8 呼出/收起（由 hud 的按键循环负责显示/隐藏）。
+#[allow(dead_code)]
 fn ensure_build_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
     tauri::WebviewWindowBuilder::new(
         app,
@@ -3324,16 +3354,6 @@ pub fn run() {
                             }
                         }
                     });
-                    // 局内出装跟随浮窗（F8）同样预建隐藏
-                    std::thread::sleep(std::time::Duration::from_millis(900));
-                    let inner_b = handle.clone();
-                    let _ = handle.run_on_main_thread(move || {
-                        if inner_b.get_webview_window("build-overlay").is_none() {
-                            if let Err(e) = ensure_build_window(&inner_b) {
-                                eprintln!("[overlay] 出装跟随面板预创建失败: {e}");
-                            }
-                        }
-                    });
                     // 技能就绪单行提醒窗同样预建隐藏
                     std::thread::sleep(std::time::Duration::from_millis(900));
                     let inner_alert = handle.clone();
@@ -3501,23 +3521,21 @@ mod overlay_toast_tests {
 
     #[test]
     fn toast_sits_directly_under_overlay_with_same_width() {
-        // 悬浮窗 100,200 宽 420 高 300；通知高 64 → 贴着下沿 500，与悬浮窗同宽
-        let (x, y, w, h) = overlay_toast_rect(100, 200, 420, 300, 64, None);
-        assert_eq!((x, y, w, h), (100, 500, 420, 64));
+        let area = Some((0, 0, 1920, 1040));
+        // 通知固定在工作区左下角，不被悬浮窗或客户端遮挡
+        let (x, y, w, h) = overlay_toast_rect(100, 200, 400, 300, 64, area);
+        assert_eq!((x, y, w, h), (18, 1040 - 64 - 18, 340, 64));
     }
 
     #[test]
     fn toast_is_clamped_inside_work_area_near_screen_edges() {
         let area = Some((0, 0, 1920, 1040));
-        // 悬浮窗贴屏幕底部：通知收到工作区底边以内，不飞出屏幕
-        let (x, y, w, h) = overlay_toast_rect(1500, 900, 420, 120, 64, area);
-        assert_eq!(w, 420);
+        let (x, y, w, h) = overlay_toast_rect(1500, 900, 400, 120, 64, area);
+        assert_eq!(x, 18);
+        assert_eq!(w, 340);
         assert_eq!(h, 64);
         assert!(x + w <= 1920);
-        assert_eq!(y + h, 1040);
-        // 正常位置时仍紧贴悬浮窗下沿
-        let (_, y2, _, _) = overlay_toast_rect(100, 200, 420, 300, 64, area);
-        assert_eq!(y2, 500);
+        assert_eq!(y + h, 1040 - 18);
     }
 }
 

@@ -299,7 +299,7 @@ export const MatchHistoryPage = () => {
 
           <ScrollEdgeFade
             className="min-h-0"
-            innerClassName="sg-scroll flex flex-col gap-2.5 pb-1 pr-1"
+            innerClassName="sg-scroll flex flex-col gap-2.5 pb-1 [scrollbar-gutter:auto]"
           >
             {growthProfile ? (
               <GrowthRadarCard profile={growthProfile} className="shrink-0" />
@@ -323,9 +323,9 @@ export const MatchHistoryPage = () => {
                 // 内容（含 AI 报告）允许在详情内部滚动，但不撑破卡片
                 <ScrollEdgeFade
                   className="min-h-0 flex-1"
-                  innerClassName="sg-scroll space-y-2 pr-1"
+                  innerClassName="sg-scroll space-y-2 [scrollbar-gutter:auto]"
                 >
-                  <div className="rk-hero-inset flex h-[138px] shrink-0 flex-col justify-between rounded-[14px] p-2.5">
+                  <div className="rk-hero-inset flex min-h-[138px] shrink-0 flex-col justify-between gap-2 rounded-[14px] p-2.5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <ChampionAvatar
@@ -345,13 +345,13 @@ export const MatchHistoryPage = () => {
                               <RankCrestBadge tierText={clientStatus.rankedTier} compact />
                             ) : null}
                           </div>
-                          <div className="mt-1 flex min-w-0 items-center gap-2 truncate text-[12px] tabular-nums text-[var(--sg-ink-2)]">
+                          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] tabular-nums text-[var(--sg-ink-2)]">
                             <span className="text-[10px] font-medium text-[var(--sg-ink-2)]" title={KDA_TONE_LEGEND}>KDA</span>
                             <span className={`shrink-0 font-bold ${kdaToneClass(selectedMatch)}`} title={kdaToneHint(selectedMatch)}>
                               {selectedMatch.kills}/{selectedMatch.deaths}/{selectedMatch.assists}
                             </span>
                             <span aria-hidden="true" className="h-3 w-px shrink-0 bg-[var(--sg-divider)]" />
-                            <span className="truncate">
+                            <span className="whitespace-nowrap">
                               经济 {selectedMatch.gold} · 视野 {selectedMatch.visionScore} · 承伤 {selectedMatch.damageTaken}
                             </span>
                           </div>

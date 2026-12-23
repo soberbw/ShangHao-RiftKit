@@ -83,6 +83,13 @@ function useGameHud() {
           if (token === epoch) {
             if (performance.now() - started > 2000) { setCards([]); return; }
             const rawCards = f.draft || hero ? cardLabels(capture, hero, f.draft) : [];
+            if (rawCards.length >= 3) {
+              // 整组识别齐全时清理旧锚点，防止重随/换牌后旧坐标残留
+              const rawNames = new Set(rawCards.map((c) => (f.draft ? "d:" : "g:") + c.name));
+              for (const k of anchors.keys()) {
+                if (!rawNames.has(k)) anchors.delete(k);
+              }
+            }
             const nextCards = rawCards.map((card) => {
               const key = (f.draft ? "d:" : "g:") + card.name;
               const frozen = anchors.get(key);
@@ -100,7 +107,7 @@ function useGameHud() {
                 if (nextCards.length === 0) return [];
                 if (prev.length >= nextCards.length) return nextCards;
                 // 少了某张卡：只更新识别到的槽位，保留上一组里其余槽位，直到整组消失
-                const kept = prev.filter((p) => !nextCards.some((n) => n.name === p.name || Math.abs(n.centerX - p.centerX) < 0.08));
+                const kept = prev.filter((p) => !nextCards.some((n) => n.name === p.name || Math.abs(n.centerX - p.centerX) < 0.14));
                 const merged = [...nextCards, ...kept];
                 return merged.length <= 4 ? merged.sort((a, b) => a.centerX - b.centerX) : nextCards;
               });
@@ -138,6 +145,7 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
   const slots = useAppStore(s => s.liveLobbySlots);
   const queueId = useAppStore(s => s.clientStatus.currentQueueId);
   const account = useAppStore(getActiveAccount);
+  const tabBadgesEnabled = useAppStore((s) => s.hudHotkeys.tabBadgesEnabled);
   const tiers = account.horseTiers;
   const session = useAppStore(s => s.slotsSessionId);
   const own = slots.find(s => s.isSelf)?.team ?? "blue";
@@ -287,9 +295,9 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
     return () => { alive = false; window.clearInterval(timer); };
   }, [frame.draft, frame.champion]);
 
-  // 按住 Tab：拉取公开对局数据，给每行文字注释用（松开清空，下一次保持新鲜）
+  // 进局后提前预热公开对局数据并缓存：按住 Tab 时直接秒出，不再临时现拉数据、现画 30 张图
   useEffect(() => {
-    if (!tabHeld) { setLive(null); return; }
+    if (frame.draft || !frame.tab) { setLive(null); return; }
     let alive = true;
     void useAppStore.getState().restoreLobbySlots().catch(() => {});
     const load = async () => {
@@ -301,16 +309,26 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
       }
     };
     void load();
-    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 1200);
+    const timer = window.setInterval(() => {
+      if (!document.hidden && (!live || tabHeld)) void load();
+    }, 2500);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [tabHeld]);
+  }, [frame.draft, frame.tab, tabHeld, Boolean(live)]);
+
+  const tabPlayersKey = live
+    ? live.players.map((p) => `${p.team}:${p.championName}:${p.name}`).join("|")
+    : "";
+  const liveRef = useRef<LiveGame | null>(null);
+  liveRef.current = live;
 
   const tabLabels = useMemo(
-    () => (tabHeld && live ? buildTabLabels(frame, live, {
-      slots, queueId, tiers, mirrored: Boolean(tab?.mirrored),
-      onRankIconReady: () => setRankIconTick((tick) => tick + 1),
-    }) : []),
-    [tabHeld, live, frame, slots, queueId, tiers, tab?.mirrored, rankIconTick],
+    () => (tabBadgesEnabled && !frame.draft && frame.tab && tabPlayersKey && liveRef.current
+      ? buildTabLabels(frame, liveRef.current, {
+          slots, queueId, tiers, mirrored: Boolean(tab?.mirrored),
+          onRankIconReady: () => setRankIconTick((tick) => tick + 1),
+        })
+      : []),
+    [tabBadgesEnabled, frame.draft, frame.tab, frame.width, frame.height, tabPlayersKey, slots, queueId, tiers, tab?.mirrored, rankIconTick],
   );
 
   // 客户端匹配大厅：五格卡槽玩家卡牌下方的战绩卡（胜率 / KD / 最近几场红绿点）
@@ -462,7 +480,7 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
       : frame.draft && (skinLabel || teamCards.length > 0 || benchSpecs.length > 0) ? "draft"
       : "clear";
     const tabSig = tabHeld
-      ? `${tabLabels.map((l) => `${l.x},${l.y},${l.w},${l.h},${pixelsSig(l.pixels)}`).join(";")}|${live?.players.map((p) => `${p.kills}/${p.deaths}/${p.assists}/${p.isDead ? Math.ceil(p.respawnTimer) : 0}`).join(",") ?? ""}`
+      ? tabLabels.map((l) => `${l.x},${l.y},${l.w},${l.h},${pixelsSig(l.pixels)}`).join(";")
       : "";
     const augSig = augSpecs.map((s) => [s.id, s.grade, s.color, s.pickText, s.note]);
     const key = JSON.stringify([frame.epoch, kind, cardSpecs, augSig, teamCards, benchCorners, benchRates, tabSig, skinSig, lobby?.sig ?? ""]);

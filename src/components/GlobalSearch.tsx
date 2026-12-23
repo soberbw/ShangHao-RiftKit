@@ -27,7 +27,7 @@ const PAGE_TARGETS: Array<{ title: string; keywords: string; page: NavPageId }> 
   { title: "装备", keywords: "装备 出装", page: "guides" },
   { title: "符文", keywords: "符文", page: "guides" },
   { title: "海克斯", keywords: "海克斯 强化 augment", page: "specialModes" },
-  { title: "自动化", keywords: "自动化 自动接受 选人 大乱斗", page: "autoRules" },
+  { title: "辅助", keywords: "辅助 自动化 自动接受 选人 大乱斗 闪现 提示", page: "autoRules" },
   { title: "设置", keywords: "设置", page: "settings" },
 ];
 

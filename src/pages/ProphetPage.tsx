@@ -187,9 +187,7 @@ export const ProphetPage = () => {
       <OnboardingGuide />
 
       <SectionCard
-        className={`flex min-h-[240px] flex-col ${
-          isProphetEnabled && sourceSlots.length > 0 ? "shrink-0" : "flex-1"
-        }`}
+        className="flex min-h-0 flex-1 flex-col"
         title="战局洞察"
         headerAction={
           <div className="flex items-center gap-2">

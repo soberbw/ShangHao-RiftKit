@@ -90,24 +90,50 @@ const DRAFT_CARD_STEP_4 = 0.324;
 const INGAME_CARD_STEP_3 = 0.345;
 const INGAME_CARD_STEP_4 = 0.324;
 
+/**
+ * 为识别到的 1~4 张卡牌分配互不重叠的固定槽位下标（0..count-1）：
+ * 即使两张卡 OCR 中心坐标靠近同一个槽位，也强制 1 对 1 分配，绝不叠在一起。
+ */
+function assignCardSlots(bounds: Bounds, cards: Anchor[], draft: boolean): number[] {
+  const count = cards.length >= 4 ? 4 : cards.length === 2 ? 2 : 3;
+  const step = count === 4
+    ? (draft ? DRAFT_CARD_STEP_4 : INGAME_CARD_STEP_4)
+    : (draft ? DRAFT_CARD_STEP_3 : INGAME_CARD_STEP_3);
+  const centers = Array.from({ length: count }, (_, i) => bounds.width / 2 + (i - (count - 1) / 2) * step * bounds.height);
+  const order = cards.map((c, idx) => ({ idx, x: bounds.width * (0.14 + c.centerX * 0.72) }));
+  order.sort((a, b) => a.x - b.x);
+  const assigned = new Array<number>(cards.length).fill(0);
+  if (order.length === count) {
+    order.forEach((item, slot) => { assigned[item.idx] = slot; });
+    return assigned;
+  }
+  const used = new Set<number>();
+  for (const item of order) {
+    let slot = 0;
+    let best = Infinity;
+    centers.forEach((cx, i) => {
+      if (used.has(i)) return;
+      const d = Math.abs(item.x - cx);
+      if (d < best) { best = d; slot = i; }
+    });
+    used.add(slot);
+    assigned[item.idx] = slot;
+  }
+  return assigned;
+}
+
 export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number) {
-  const c=cards[index];
   // 固定按三张卡的标准间距算宽度：OCR 偶尔只识别到 2 张或框抖动时宽度也不会忽长忽短
   const rawW=Math.min(560,Math.max(120,Math.floor(width*.72*CARD_SLOT_SPACING*CARD_BADGE_RATIO)-6));
   const w=rawW%2?rawW-1:rawW; // 偶数宽保证以卡片中心为轴对称，不出现 0.5px 偏移
   const h=Math.min(72,Math.round(height*.036));
-  // 选人牌面与局内强化按固定槽位对齐：OCR 只负责「认领是哪一张卡」，最终 x 永远落在对应卡槽正中。
-  // 两张牌时（部分模式/重随）两张卡以屏中心对称、中心距与三张牌相邻卡距相同，
-  // 必须按 2 个槽位算半间距，否则两张都会落到中间槽、只剩一个徽章。
   const count=cards.length>=4?4:cards.length===2?2:3;
   const step=count===4
     ? (draft ? DRAFT_CARD_STEP_4 : INGAME_CARD_STEP_4)
     : (draft ? DRAFT_CARD_STEP_3 : INGAME_CARD_STEP_3);
   const centers=Array.from({length:count},(_,i)=>width/2+(i-(count-1)/2)*step*height);
-  const globalX=width*(.14+c.centerX*.72);
-  let slot=0;
-  let best=Infinity;
-  centers.forEach((cx,i)=>{const d=Math.abs(globalX-cx); if(d<best){best=d;slot=i;}});
+  const slots=assignCardSlots({width,height,draft},cards,draft);
+  const slot=slots[index]??0;
   const x=Math.round(centers[slot]-w/2);
   if (!draft) {
     // 局内强化：纵向贴在卡内标题上方（比旧位置略往下移、框体略加高，与标题和插画的留白更均衡）
@@ -163,47 +189,60 @@ export function teamCard({x,y,w,h,tone,games,rate,dots,kda}:TeamCardSpec) {
   const ink=(t:string)=>theme.getPropertyValue("--hud-"+t).trim();
   const toneColor=ink(tone)||ink("aqua");
   const font=(weight:number,size:number)=>`${weight} ${size}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
-  const dark=(alpha:number)=>hexToRgba(ink("base"),alpha);
 
-  // 底：无硬边框的深色渐变，左右两侧羽化到全透明
+  // 底：深曜石玻璃渐变 + 顶部极细香槟金微光，左右两侧羽化到全透明
   const bg=ctx.createLinearGradient(0,0,w,0);
-  bg.addColorStop(0,dark(0));
-  bg.addColorStop(.07,dark(.58));
-  bg.addColorStop(.16,dark(.86));
-  bg.addColorStop(.5,dark(.9));
-  bg.addColorStop(.84,dark(.86));
-  bg.addColorStop(.93,dark(.58));
-  bg.addColorStop(1,dark(0));
+  bg.addColorStop(0,"rgba(9,13,20,0)");
+  bg.addColorStop(.06,"rgba(9,13,20,.62)");
+  bg.addColorStop(.16,"rgba(11,16,24,.88)");
+  bg.addColorStop(.5,"rgba(14,19,28,.92)");
+  bg.addColorStop(.84,"rgba(11,16,24,.88)");
+  bg.addColorStop(.94,"rgba(9,13,20,.62)");
+  bg.addColorStop(1,"rgba(9,13,20,0)");
   ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
 
-  // 左侧档位色不再画成硬竖条，改成融进底色的柔和色晕
+  // 左侧档位微光指示条 + 柔和色晕
   ctx.save();
   ctx.globalCompositeOperation="source-atop";
-  const glow=ctx.createLinearGradient(0,0,w*.34,0);
-  glow.addColorStop(0,hexToRgba(toneColor,.46));
-  glow.addColorStop(.5,hexToRgba(toneColor,.14));
+  const glow=ctx.createLinearGradient(0,0,w*.26,0);
+  glow.addColorStop(0,hexToRgba(toneColor,.28));
+  glow.addColorStop(.5,hexToRgba(toneColor,.08));
   glow.addColorStop(1,hexToRgba(toneColor,0));
-  ctx.fillStyle=glow; ctx.fillRect(0,0,w*.34,h);
+  ctx.fillStyle=glow; ctx.fillRect(0,0,w*.26,h);
+  const topLine=ctx.createLinearGradient(0,0,w,0);
+  topLine.addColorStop(.08,"rgba(214,182,118,0)");
+  topLine.addColorStop(.5,"rgba(214,182,118,.26)");
+  topLine.addColorStop(.92,"rgba(214,182,118,0)");
+  ctx.fillStyle=topLine; ctx.fillRect(0,0,w,1);
   ctx.restore();
 
   // 上下再做一次淡出，四边一起羽化，像游戏 UI 自带的柔和暗角
   ctx.save();
   ctx.globalCompositeOperation="destination-out";
   const vfade=ctx.createLinearGradient(0,0,0,h);
-  vfade.addColorStop(0,"rgba(0,0,0,.9)");
-  vfade.addColorStop(.16,"rgba(0,0,0,0)");
-  vfade.addColorStop(.84,"rgba(0,0,0,0)");
-  vfade.addColorStop(1,"rgba(0,0,0,.9)");
+  vfade.addColorStop(0,"rgba(0,0,0,.85)");
+  vfade.addColorStop(.14,"rgba(0,0,0,0)");
+  vfade.addColorStop(.86,"rgba(0,0,0,0)");
+  vfade.addColorStop(1,"rgba(0,0,0,.85)");
   ctx.fillStyle=vfade; ctx.fillRect(0,0,w,h);
   ctx.restore();
 
-  const padX=Math.max(10,Math.round(w*.085));
-  const big=Math.max(12,Math.round(h*.45));
-  const small=Math.max(9,Math.round(h*.29));
-  const gap=Math.max(4,Math.round(h*.12));
+  // 左侧精致竖向指示线（替代整块色雾）
+  const barX=Math.max(4,Math.round(w*.045));
+  const barGrad=ctx.createLinearGradient(0,h*.22,0,h*.78);
+  barGrad.addColorStop(0,hexToRgba(toneColor,0));
+  barGrad.addColorStop(.5,toneColor);
+  barGrad.addColorStop(1,hexToRgba(toneColor,0));
+  ctx.fillStyle=barGrad;
+  ctx.fillRect(barX,Math.round(h*.22),Math.max(2,Math.round(h*.055)),Math.round(h*.56));
+
+  const padX=Math.max(12,Math.round(w*.085));
+  const big=Math.max(12,Math.round(h*.44));
+  const small=Math.max(9,Math.round(h*.28));
+  const gap=Math.max(4,Math.round(h*.11));
   const cy=Math.round(h*.52);
   ctx.textBaseline="middle";
-  ctx.shadowColor="rgba(0,0,0,.5)";
+  ctx.shadowColor="rgba(0,0,0,.55)";
   ctx.shadowBlur=Math.max(2,Math.round(h*.12));
   ctx.shadowOffsetY=1;
 
@@ -221,10 +260,11 @@ export function teamCard({x,y,w,h,tone,games,rate,dots,kda}:TeamCardSpec) {
   ctx.fillText(rate,rateX,cy);
   const leftEnd=rateX+ctx.measureText(rate).width;
 
-  // 右：KDA + 数值
+  // 右：KDA + 数值（高 KDA 香槟金点亮）
   ctx.textAlign="right";
+  const kdaNum=Number.parseFloat(kda);
   ctx.font=font(800,big);
-  ctx.fillStyle=ink("ink");
+  ctx.fillStyle=Number.isFinite(kdaNum)&&kdaNum>=5?ink("gold"):ink("ink");
   ctx.fillText(kda,w-padX,cy);
   const kdaW=ctx.measureText(kda).width;
   const kdaLabelX=w-padX-kdaW-gap;
@@ -233,13 +273,19 @@ export function teamCard({x,y,w,h,tone,games,rate,dots,kda}:TeamCardSpec) {
   ctx.fillText("KDA",kdaLabelX,cy);
   const rightStart=kdaLabelX-ctx.measureText("KDA").width;
 
-  // 中：最近 5 场红绿点，居中在左右两组之间的空档
-  const dotR=Math.max(3,Math.round(h*.14));
-  const dotGap=Math.max(dotR*2+2,Math.round(h*.4));
+  // 中：最近 5 场竖向微胶囊，与大厅战绩卡保持统一语言
+  const barW=Math.max(3,Math.round(h*.11));
+  const winH=Math.max(8,Math.round(h*.36));
+  const lossH=Math.max(5,Math.round(h*.22));
+  const dotGap=Math.max(barW+2,Math.round(h*.26));
+  const dotR=Math.max(1.5,barW*.45);
   const mid=(leftEnd+rightStart)/2;
   let cx=Math.round(mid-((dots.length-1)*dotGap)/2);
+  ctx.shadowBlur=0;
+  ctx.shadowOffsetY=0;
   for(const win of dots){
-    ctx.beginPath(); ctx.arc(cx,cy,dotR,0,Math.PI*2);
+    const bh=win?winH:lossH;
+    ctx.beginPath(); ctx.roundRect(cx-barW/2,cy-bh/2,barW,bh,dotR);
     ctx.fillStyle=win?ink("aqua"):ink("danger");
     ctx.fill();
     cx+=dotGap;
@@ -308,20 +354,20 @@ export function badge({x,y,w,h,first,color}:Spec) {
   const ctx=canvas.getContext("2d")!;
   const r=Math.max(4,Math.round(h*.3));
 
-  // 完整的圆角框（不再左右羽化消失）：深色底 + 一圈细描边，像贴在牌面下的标签
+  // 完整的圆角框：深曜石底 + 极细香槟金微光边，像贴在牌面下的精致铭牌
   ctx.beginPath();
   ctx.roundRect(.5,.5,aw-1,h-1,r);
   const fill=ctx.createLinearGradient(0,0,0,h);
-  fill.addColorStop(0,hexToRgba(ink("base"),.94));
-  fill.addColorStop(1,hexToRgba(ink("start"),.92));
+  fill.addColorStop(0,"rgba(11, 16, 24, 0.94)");
+  fill.addColorStop(1,"rgba(18, 24, 35, 0.92)");
   ctx.fillStyle=fill;
   ctx.fill();
   ctx.save();
   ctx.clip();
-  ctx.fillStyle=hexToRgba(ink("divider"),.35);
+  ctx.fillStyle="rgba(255, 255, 255, 0.06)";
   ctx.fillRect(0,0,aw,1);
   ctx.restore();
-  ctx.strokeStyle=hexToRgba(ink("divider"),.95);
+  ctx.strokeStyle="rgba(214, 182, 118, 0.32)";
   ctx.lineWidth=1;
   ctx.beginPath();
   ctx.roundRect(.5,.5,aw-1,h-1,r);
@@ -356,13 +402,8 @@ export function augmentCardBox(bounds: Bounds, cards: Anchor[], index: number) {
   const count = cards.length >= 4 ? 4 : cards.length === 2 ? 2 : 3;
   const step = count === 4 ? INGAME_CARD_STEP_4 : INGAME_CARD_STEP_3;
   const centers = Array.from({ length: count }, (_, i) => bounds.width / 2 + (i - (count - 1) / 2) * step * bounds.height);
-  const globalX = bounds.width * (0.14 + c.centerX * 0.72);
-  let slot = 0;
-  let best = Infinity;
-  centers.forEach((cx, i) => {
-    const d = Math.abs(globalX - cx);
-    if (d < best) { best = d; slot = i; }
-  });
+  const slots = assignCardSlots(bounds, cards, false);
+  const slot = slots[index] ?? 0;
   const cx = centers[slot];
   const cardW = Math.round(Math.min(620, Math.max(150, step * bounds.height * 0.846))) & ~1;
   const titleY = 0.31 + Math.min(...cards.map((m) => m.centerY)) * 0.36;
@@ -398,8 +439,12 @@ export function augmentCardInfoLabel(spec: {
     `${weight} ${px}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
   const accent = ink(color) || ink("gold");
 
-  // 细分隔线
-  ctx.strokeStyle = "rgba(236, 243, 255, 0.24)";
+  // 香槟金渐变细分隔线
+  const lineGrad = ctx.createLinearGradient(Math.round(w * 0.13), 0, Math.round(w * 0.87), 0);
+  lineGrad.addColorStop(0, "rgba(214, 182, 118, 0)");
+  lineGrad.addColorStop(0.5, "rgba(214, 182, 118, 0.48)");
+  lineGrad.addColorStop(1, "rgba(214, 182, 118, 0)");
+  ctx.strokeStyle = lineGrad;
   ctx.lineWidth = Math.max(1, Math.round(w * 0.0035));
   ctx.beginPath();
   ctx.moveTo(Math.round(w * 0.13), Math.round(h * 0.055));
@@ -634,16 +679,16 @@ export function champSkinInfoLabel(spec: {
   const pad = Math.max(10, Math.round(h * 0.105));
   const r = Math.max(8, Math.round(h * 0.11));
 
-  // 半透明深色底板 + 细描边：压在任意英雄原画上都读得清
+  // 深曜石磨砂底板 + 细香槟金描边：压在任意英雄原画上都高级且读得清
   ctx.beginPath();
   ctx.roundRect(1, 1, w - 2, h - 2, r);
   const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, "rgba(4, 12, 22, 0.68)");
-  bg.addColorStop(1, "rgba(8, 20, 34, 0.56)");
+  bg.addColorStop(0, "rgba(9, 13, 20, 0.84)");
+  bg.addColorStop(1, "rgba(16, 22, 32, 0.78)");
   ctx.fillStyle = bg;
   ctx.fill();
-  ctx.lineWidth = 1.2;
-  ctx.strokeStyle = "rgba(240, 230, 210, 0.22)";
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(214, 182, 118, 0.28)";
   ctx.stroke();
 
   // 左列略宽一点，保证长的一句话简介也能完整放下
@@ -654,8 +699,12 @@ export function champSkinInfoLabel(spec: {
   const leftW = leftRight - pad;
   const rightW = w - rightLeft - pad;
 
-  // 中间细分隔线
-  ctx.strokeStyle = "rgba(240, 230, 210, 0.16)";
+  // 中间细分隔线（上下淡出）
+  const divGrad = ctx.createLinearGradient(0, pad, 0, h - pad);
+  divGrad.addColorStop(0, "rgba(214, 182, 118, 0)");
+  divGrad.addColorStop(0.5, "rgba(214, 182, 118, 0.24)");
+  divGrad.addColorStop(1, "rgba(214, 182, 118, 0)");
+  ctx.strokeStyle = divGrad;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(mid, pad);
@@ -734,8 +783,7 @@ export function champSkinInfoLabel(spec: {
 }
 
 /**
- * 备战席头像左上角档位角标：实心色块 + T1~T5。
- * 色块用档位色，字形粗壮，缩到 20px 仍可辨认。
+ * 备战席头像左上角档位角标：深曜石哑光底 + 档位色细边与字色，精致耐看。
  */
 export function benchCorner({x,y,w,h,grade,color}:{x:number;y:number;w:number;h:number;grade:string;color:string}) {
   const canvas=document.createElement("canvas");
@@ -743,22 +791,15 @@ export function benchCorner({x,y,w,h,grade,color}:{x:number;y:number;w:number;h:
   const ctx=canvas.getContext("2d")!;
   const theme=getComputedStyle(document.documentElement);
   const ink=(t:string)=>theme.getPropertyValue("--hud-"+t).trim();
-  const r=Math.max(4,Math.round(h*.24));
+  const r=Math.max(4,Math.round(h*.26));
   const base=ink(color)||ink("aqua");
-  // 档位色渐变块 + 深色外描边：压在任意英雄头像上都醒目
   ctx.beginPath(); ctx.roundRect(.5,.5,w-1,h-1,r);
-  const grad=ctx.createLinearGradient(0,0,0,h);
-  grad.addColorStop(0,base);
-  grad.addColorStop(1,hexToRgba(base,.82));
-  ctx.fillStyle=grad; ctx.fill();
-  ctx.save(); ctx.clip();
-  ctx.fillStyle="rgba(255,255,255,.2)"; ctx.fillRect(0,0,w,Math.round(h*.42));
-  ctx.restore();
-  ctx.lineWidth=Math.max(1.5,Math.round(h*.06));
-  ctx.strokeStyle=ink("start"); ctx.beginPath(); ctx.roundRect(.5,.5,w-1,h-1,r); ctx.stroke();
-  ctx.fillStyle=ink("start");
+  ctx.fillStyle="rgba(10,14,22,.92)"; ctx.fill();
+  ctx.lineWidth=1;
+  ctx.strokeStyle=hexToRgba(base,.72); ctx.stroke();
+  ctx.fillStyle=base;
   ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.font=`800 ${Math.round(h*(grade.length>1?.54:.68))}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
+  ctx.font=`800 ${Math.round(h*(grade.length>1?.52:.64))}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
   ctx.fillText(grade,w*.5,h*.54,w*.9);
   const data=ctx.getImageData(0,0,w,h).data;
   let raw="";
@@ -767,8 +808,7 @@ export function benchCorner({x,y,w,h,grade,color}:{x:number;y:number;w:number;h:
 }
 
 /**
- * 备战席头像下方的胜率：无底条，仅带深色描边的粗字（绿=高/红=低）。
- * 字号跟「可用」等客户端文字比例走，并按槽宽自动收窄，长数字也不裁切。
+ * 备战席头像下方的胜率：深曜石小胶囊 + 细微边线 + 清晰胜率数字。
  */
 export function benchRate({x,y,w,h,rate,color}:{x:number;y:number;w:number;h:number;rate:number;color:string}) {
   const canvas=document.createElement("canvas");
@@ -776,27 +816,22 @@ export function benchRate({x,y,w,h,rate,color}:{x:number;y:number;w:number;h:num
   const ctx=canvas.getContext("2d")!;
   const theme=getComputedStyle(document.documentElement);
   const ink=(t:string)=>theme.getPropertyValue("--hud-"+t).trim();
+  const r=Math.max(4,Math.round(h*.32));
+  ctx.beginPath(); ctx.roundRect(.5,.5,w-1,h-1,r);
+  ctx.fillStyle="rgba(10,14,22,.84)"; ctx.fill();
+  ctx.lineWidth=1;
+  ctx.strokeStyle="rgba(214,182,118,.2)"; ctx.stroke();
   ctx.textAlign="center"; ctx.textBaseline="middle";
   const text=rate.toFixed(1)+"%";
-  const font=(size:number)=>`800 ${size}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
-  let size=Math.max(12,Math.round(h*.78));
-  for(;size>10;size--){
+  const font=(size:number)=>`700 ${size}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
+  let size=Math.max(11,Math.round(h*.66));
+  for(;size>9;size--){
     ctx.font=font(size);
-    if(ctx.measureText(text).width<=w*.96) break;
+    if(ctx.measureText(text).width<=w*.88) break;
   }
   ctx.font=font(size);
-  // 深色描边 + 轻阴影，压在游戏画面上也读得清
-  ctx.lineJoin="round";
-  ctx.shadowColor="rgba(2,8,14,.75)";
-  ctx.shadowBlur=Math.max(2,Math.round(h*.1));
-  ctx.shadowOffsetY=Math.max(1,Math.round(h*.04));
-  ctx.lineWidth=Math.max(2.5,Math.round(size*.2));
-  ctx.strokeStyle=ink("start");
-  ctx.strokeText(text,w*.5,h*.52);
-  ctx.shadowColor="transparent";
-  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
   ctx.fillStyle=ink(color)||ink("aqua");
-  ctx.fillText(text,w*.5,h*.52);
+  ctx.fillText(text,w*.5,h*.54);
   const data=ctx.getImageData(0,0,w,h).data;
   let raw="";
   for(let i=0;i<data.length;i+=8192) raw+=String.fromCharCode(...data.subarray(i,i+8192));

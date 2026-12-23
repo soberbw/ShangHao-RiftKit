@@ -1,6 +1,6 @@
 [package]
 name = "shanghao-lol"
-version = "0.8.26"
+version = "0.8.27"
 description = "上号 · 峡谷工具箱 (ShangHao RiftKit)"
 authors = ["ShangHao Team"]
 license = "AGPL-3.0-or-later"

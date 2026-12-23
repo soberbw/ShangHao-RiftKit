@@ -218,10 +218,16 @@ static SPELL_ALERT_EPOCH: AtomicU64 = AtomicU64::new(0);
 static SPELL_ALERT_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
 static SPELL_ALERT_VISIBLE: AtomicBool = AtomicBool::new(false);
 static LAST_SPELL_ALERT: Mutex<Option<(u64, SpellAlert)>> = Mutex::new(None);
+/// 敌方技能计时总开关：false = 彻底关闭（不显示侧栏也不弹提醒）
+static SPELL_TIMER_ENABLED: AtomicBool = AtomicBool::new(true);
+/// 游戏提示总开关：false = 彻底关闭（不显示底部战况洞察条与左侧出装跟随浮窗）
+static IN_GAME_TIPS_ENABLED: AtomicBool = AtomicBool::new(true);
+/// 段位与档位显示开关：false = 按 Tab 不显示计分板段位与档位徽章
+static TAB_BADGES_ENABLED: AtomicBool = AtomicBool::new(true);
 /// 敌方技能计时显示模式：false = 直接浮现（默认，热键收起/展开），true = 跟随 Tab 显示
 static SPELL_TIMER_TAB_MODE: AtomicBool = AtomicBool::new(false);
-/// 直接浮现模式下收起/展开计时栏的按键（默认 F9），以及给前端显示的键名
-static USER_SPELL_VK: AtomicI32 = AtomicI32::new(0x78);
+/// 直接浮现模式下收起/展开计时栏的按键（默认 F7，避开游戏 F9 锁屏），以及给前端显示的键名
+static USER_SPELL_VK: AtomicI32 = AtomicI32::new(0x76);
 static SPELL_TIMER_KEY_LABEL: Mutex<String> = Mutex::new(String::new());
 static SPELL_DOCK_VISIBLE: AtomicBool = AtomicBool::new(false);
 /// 键盘钩子记录的计时栏开关按下状态（边沿触发）
@@ -253,7 +259,7 @@ pub fn spell_dock_info() -> SpellDockInfo {
         .unwrap_or_default();
     SpellDockInfo {
         tab_mode: SPELL_TIMER_TAB_MODE.load(Ordering::Relaxed),
-        key_label: if label.is_empty() { "F9".into() } else { label },
+        key_label: if label.is_empty() { "F7".into() } else { label },
     }
 }
 
@@ -384,8 +390,8 @@ fn read_minimap_scale(install_path: Option<&str>) -> f64 {
     1.0
 }
 
-/// 敌方技能计时侧栏的矩形：停在小地图左侧（按 MinimapScale 自动左移，不压小地图和敌方头像），
-/// 竖向底部对齐到 0.80H（实机红框位置，避开底部技能栏）。
+/// 敌方技能计时侧栏的矩形：停在屏幕最右侧、小地图与敌方头像上方，
+/// 按界面高度与 MinimapScale 自动避让，不挡 Tab 计分板、外侧徽章与小地图。
 fn spell_dock_rect(
     x: i32,
     y: i32,
@@ -396,20 +402,27 @@ fn spell_dock_rect(
 ) -> (i32, i32, i32, i32) {
     let dw = (SPELL_DOCK_W * scale).round() as i32;
     let dh = (SPELL_DOCK_H * scale).round() as i32;
-    let gap = (14.0 * scale).round() as i32;
-    let edge = (10.0 * scale).round() as i32;
-    let minimap =
-        (MINIMAP_BASE_PX * (h as f64 / 1080.0) * minimap_scale.clamp(0.5, 2.5)).round() as i32;
-    let minimap_left = x + w - edge - minimap;
-    let px = (minimap_left - gap - dw).max(x);
-    let py = (y + (h as f64 * 0.80).round() as i32 - dh).max(y);
+    let gap = (12.0 * scale).round() as i32;
+    let edge = (12.0 * scale).round() as i32;
+    let ms = minimap_scale.clamp(0.5, 2.5);
+    let minimap = (MINIMAP_BASE_PX * (h as f64 / 1080.0) * ms).round() as i32;
+    let portraits = (64.0 * (h as f64 / 1080.0) * ms).round() as i32;
+    let px = (x + w - edge - dw).max(x);
+    let py =
+        (y + h - edge - minimap - portraits - gap - dh).max(y + (h as f64 * 0.18).round() as i32);
     (px, py, dw, dh)
 }
 
-/// 敌方技能计时栏是否该显示：必须已经真正进入游戏地图（拿到过 allgamedata），
-/// 加载页阶段即使对局窗口已在前台也不显示，避免在加载界面提前出现。
-fn spell_dock_should_show(live_ready: bool, tab_mode: bool, tab_held: bool, dock_on: bool) -> bool {
-    live_ready && if tab_mode { tab_held } else { dock_on }
+/// 敌方技能计时栏是否该显示：必须开启开关且真正进入游戏地图（拿到过 allgamedata）；
+/// 按住 Tab 时必定出现（即使平时按热键收起了，按 Tab 也能顺便看一眼），松开恢复原状。
+fn spell_dock_should_show(
+    live_ready: bool,
+    enabled: bool,
+    tab_mode: bool,
+    tab_held: bool,
+    dock_on: bool,
+) -> bool {
+    enabled && live_ready && (tab_held || (!tab_mode && dock_on))
 }
 
 /// 右侧 60% 提醒矩形：屏幕上方偏上、水平 60% 处居中（比正中略偏右），醒目但不挡技能栏和小地图。
@@ -570,6 +583,9 @@ pub fn set_hotkeys(
     scoreboard_vk: i32,
     build_vk: i32,
     spell_timer_vk: i32,
+    spell_timer_enabled: bool,
+    in_game_tips_enabled: bool,
+    tab_badges_enabled: bool,
     spell_timer_tab_mode: bool,
     spell_timer_key_label: &str,
 ) {
@@ -577,6 +593,9 @@ pub fn set_hotkeys(
     USER_SCOREBOARD_VK.store(scoreboard_vk.clamp(0, 255), Ordering::Relaxed);
     USER_BUILD_VK.store(build_vk.clamp(1, 255), Ordering::Relaxed);
     USER_SPELL_VK.store(spell_timer_vk.clamp(1, 255), Ordering::Relaxed);
+    SPELL_TIMER_ENABLED.store(spell_timer_enabled, Ordering::Relaxed);
+    IN_GAME_TIPS_ENABLED.store(in_game_tips_enabled, Ordering::Relaxed);
+    TAB_BADGES_ENABLED.store(tab_badges_enabled, Ordering::Relaxed);
     SPELL_TIMER_TAB_MODE.store(spell_timer_tab_mode, Ordering::Relaxed);
     if let Ok(mut label) = SPELL_TIMER_KEY_LABEL.lock() {
         *label = spell_timer_key_label.trim().chars().take(12).collect();
@@ -773,6 +792,7 @@ pub fn reveal_tactics(app: &tauri::AppHandle) {
 /// 按住 Tab 的「战况分析」长框（与名字线注释同屏）：紧贴官方计分板下沿、与计分板同宽，像计分板的下半截。
 /// 按住 Tab 的轻量文字注释不由窗口渲染，而是原生分层文字（present_hud kind="tab"）。
 fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool) {
+    let visible = visible && IN_GAME_TIPS_ENABLED.load(Ordering::Relaxed);
     let app2 = app.clone();
     let (x, y, w, h) = (f.x, f.y, f.width, f.height);
     let _ = app.run_on_main_thread(move || {
@@ -792,12 +812,12 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool)
             return;
         }
         TACTICS_VISIBLE.store(true, Ordering::Relaxed);
-        // 紧贴官方计分板下沿、比计分板略窄（0.965H），高度收到 0.21H，落在底部英雄/技能栏上方
+        // 战况洞察条：紧跟计分板下方（0.665H），高度 0.088H，停在底部 Buff 状态栏上方
         let hh = h as f64;
         let pw = (hh * 0.965).round() as i32;
         let px = x + (w - pw) / 2;
-        let py = y + (hh * 0.645).round() as i32 - 2;
-        let ph = (hh * 0.21).max(220.0).round() as i32;
+        let py = y + (hh * 0.665).round() as i32;
+        let ph = (hh * 0.088).max(84.0).round() as i32;
         *TACTICS_RECT.lock().unwrap() = Some([px, py, pw, ph]);
         // 先把事件送给前端渲染，前端画完会回调 tactics_ready 再真正显示窗口；
         // 同时留 120ms 兜底，防止隐藏 WebView 漏事件时窗口一直不出来。
@@ -808,7 +828,7 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool)
         );
         let fallback = app2.clone();
         tauri::async_runtime::spawn(async move {
-            tokio::time::sleep(std::time::Duration::from_millis(120)).await;
+            tokio::time::sleep(std::time::Duration::from_millis(80)).await;
             let inner = fallback.clone();
             let _ = fallback.run_on_main_thread(move || reveal_tactics_now(&inner));
         });
@@ -823,29 +843,17 @@ fn push_tab_state(
     held: bool,
     detail: bool,
 ) {
+    let badges_held = held && TAB_BADGES_ENABLED.load(Ordering::Relaxed);
     let _ = app.emit_to(
         "augment-overlay",
         "riftkit://tab-state",
         serde_json::json!({
-            "held": held,
+            "held": badges_held,
             "detail": detail,
             "scale": prefs.clamped_scale(),
             "mirrored": prefs.mirrored,
         }),
     );
-}
-
-/// 出装跟随浮窗的位置与尺寸：左侧中部空区（顶部队友栏/计分条下方、聊天框上方、
-/// Tab 计分板左侧之外），不压技能栏与小地图，也不和商店面板抢位置。
-/// 设计稿 320×188（只加高不加宽，文字与图标等比放大）；按对局窗口宽度的 13.5% 取宽，最小 300 逻辑像素。
-fn build_panel_rect(x: i32, y: i32, w: i32, h: i32, scale: f64) -> (i32, i32, i32, i32) {
-    let wf = w as f64;
-    let hf = h as f64;
-    let pw = (wf * 0.135).max(300.0 * scale).round() as i32;
-    let ph = ((pw as f64) * (188.0 / 320.0)).round() as i32;
-    let px = x + (wf * 0.012).round() as i32;
-    let py = y + (hf * 0.44).round() as i32;
-    (px, py, pw, ph)
 }
 
 /// 从 live client 的 allgamedata 里读当前玩家是否阵亡。
@@ -949,47 +957,11 @@ pub fn reveal_build(app: &tauri::AppHandle) {
     let _ = app.run_on_main_thread(move || reveal_build_now(&app2));
 }
 
-/// 出装跟随浮窗：左侧中部空区。回城完成 / 阵亡 / 打开商店时自动显示。
-fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
-    let app2 = app.clone();
-    let (x, y, w, h) = (f.x, f.y, f.width, f.height);
-    let _ = app.run_on_main_thread(move || {
-        if !visible {
-            BUILD_VISIBLE.store(false, Ordering::Relaxed);
-            BUILD_FOUNTAIN_HINT.store(false, Ordering::Relaxed);
-            *BUILD_RECT.lock().unwrap() = None;
-            if let Some(win) = app2.get_webview_window("build-overlay") {
-                if let Ok(hwnd) = win.hwnd() {
-                    hide_hwnd(hwnd);
-                }
-            }
-            let _ = app2.emit_to(
-                "build-overlay",
-                "riftkit://build-show",
-                serde_json::json!({ "show": false }),
-            );
-            return;
-        }
-        let Some(win) = app2.get_webview_window("build-overlay") else {
-            return;
-        };
-        let scale = win.scale_factor().unwrap_or(1.0);
-        let (px, py, pw, ph) = build_panel_rect(x, y, w, h, scale);
-        BUILD_VISIBLE.store(true, Ordering::Relaxed);
-        *BUILD_RECT.lock().unwrap() = Some([px, py, pw, ph]);
-        // 先让前端确认内容已渲染（build_ready 后显示），120ms 兜底
-        let _ = app2.emit_to(
-            "build-overlay",
-            "riftkit://build-show",
-            serde_json::json!({ "show": true }),
-        );
-        let fallback = app2.clone();
-        tauri::async_runtime::spawn(async move {
-            tokio::time::sleep(std::time::Duration::from_millis(120)).await;
-            let inner = fallback.clone();
-            let _ = fallback.run_on_main_thread(move || reveal_build_now(&inner));
-        });
-    });
+/// 出装跟随浮窗已下线，始终保持隐藏。
+fn place_build_panel(_app: &tauri::AppHandle, _f: &Frame, _visible: bool) {
+    BUILD_VISIBLE.store(false, Ordering::Relaxed);
+    BUILD_FOUNTAIN_HINT.store(false, Ordering::Relaxed);
+    *BUILD_RECT.lock().unwrap() = None;
 }
 
 /// 客户端是否真的停在房间页面：房间底部中央常驻「寻找对局 / 取消」按钮。
@@ -1415,6 +1387,7 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
             }
 
             // ---- 敌方技能计时侧栏：直接浮现（默认，可按热键收起）或跟随 Tab ----
+            let spell_enabled = SPELL_TIMER_ENABLED.load(Ordering::Relaxed);
             let tab_mode = SPELL_TIMER_TAB_MODE.load(Ordering::Relaxed);
             if tab_mode != last_spell_tab_mode {
                 last_spell_tab_mode = tab_mode;
@@ -1423,13 +1396,14 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
             }
             let spell_down = HOOK_SPELL_DOWN.load(Ordering::Relaxed)
                 || unsafe { GetAsyncKeyState(spell_vk) < 0 };
-            if spell_down && !prev_spell_down && !tab_mode {
+            if spell_enabled && spell_down && !prev_spell_down && !tab_mode {
                 dock_on = !dock_on;
                 crate::game_ui::diag("keys", &format!("spell dock toggled on={dock_on}"));
             }
             prev_spell_down = spell_down;
             let want_dock = spell_dock_should_show(
                 LIVE_GAME_READY.load(Ordering::Relaxed),
+                spell_enabled,
                 tab_mode,
                 tab_held,
                 dock_on,
@@ -2622,29 +2596,6 @@ fn native_history_cannot_outlive_draft() {
     }
 }
 
-/// 出装跟随浮窗放在左侧中部空区：不压顶部、不越过计分板左缘、不压底部技能栏与小地图
-#[test]
-fn build_panel_sits_in_left_middle_empty_zone() {
-    let (px, py, pw, ph) = build_panel_rect(0, 0, 3840, 2160, 1.5);
-    // 宽取 13.5% 屏宽，高按 320×188 设计稿等比
-    assert_eq!(pw, (3840.0 * 0.135_f64).round() as i32);
-    assert_eq!(ph, ((pw as f64) * (188.0 / 320.0)).round() as i32);
-    assert_eq!(px, (3840.0 * 0.012_f64).round() as i32);
-    assert_eq!(py, (2160.0 * 0.44_f64).round() as i32);
-    // 左侧留白、垂直居中偏下：顶部 30% 以上放队友栏/计时条，底部 70% 以下是聊天框/技能栏
-    assert!(px > 0 && px + pw < 3840 / 5);
-    assert!(py > 2160 * 30 / 100);
-    assert!(py + ph < 2160 * 65 / 100);
-    // 小窗口按最小 300 逻辑像素兜底，不缩成看不清；加高后底边仍不压聊天框/技能栏
-    let (_, py720, pw720, ph720) = build_panel_rect(0, 0, 1280, 720, 1.0);
-    assert_eq!(pw720, 300);
-    assert!(py720 + ph720 < 720 * 70 / 100);
-    // 多显示器偏移时跟随游戏窗口平移
-    let (ox, oy, _, _) = build_panel_rect(1920, 200, 3840, 2160, 1.5);
-    assert_eq!(ox - px, 1920);
-    assert_eq!(oy - py, 200);
-}
-
 #[test]
 fn build_sources_keep_panel_for_respawn_and_death() {
     assert!(BuildSources {
@@ -2901,36 +2852,37 @@ fn spell_timer_short_cooldown_alerts_immediately_with_real_seconds() {
 
 #[test]
 fn spell_dock_stays_hidden_until_live_game_ready() {
+    // 关闭总开关时无论什么状态都不显示
+    assert!(!spell_dock_should_show(true, false, false, false, true));
+    assert!(!spell_dock_should_show(true, false, true, true, true));
     // 加载页阶段 live_ready=false：即使开着直接浮现/按住 Tab 也不显示
-    assert!(!spell_dock_should_show(false, false, false, true));
-    assert!(!spell_dock_should_show(false, true, true, true));
-    // 真正进入地图后按原规则显示
-    assert!(spell_dock_should_show(true, false, false, true));
-    assert!(!spell_dock_should_show(true, false, false, false));
-    assert!(spell_dock_should_show(true, true, true, false));
-    assert!(!spell_dock_should_show(true, true, false, true));
+    assert!(!spell_dock_should_show(false, true, false, false, true));
+    assert!(!spell_dock_should_show(false, true, true, true, true));
+    // 真正进入地图后：直接浮现看 dock_on；按住 Tab 时必定显示（即使 dock_on=false）
+    assert!(spell_dock_should_show(true, true, false, false, true));
+    assert!(!spell_dock_should_show(true, true, false, false, false));
+    assert!(spell_dock_should_show(true, true, false, true, false));
+    assert!(spell_dock_should_show(true, true, true, true, false));
+    assert!(!spell_dock_should_show(true, true, true, false, true));
 }
 
 #[test]
 fn spell_dock_rect_sits_left_of_minimap_and_alert_is_top_60_percent() {
-    // 1920×1080、小地图默认大小：侧栏停在小地图左侧，不压地图/敌方头像
+    // 1920×1080、小地图默认大小：侧栏停在最右侧、小地图与敌方头像上方，不挡 Tab 计分板
     let (dx, dy, dw, dh) = spell_dock_rect(0, 0, 1920, 1080, 1.0, 1.0);
     assert_eq!(dw, 162);
     assert_eq!(dh, 282);
-    // 小地图左边 = 1920 - 10(edge) - 264(base) = 1646；侧栏右边 = 1646 - 14(gap) = 1632
-    assert_eq!(dx + dw, 1632);
-    assert_eq!(dx, 1470);
-    // 底部对齐 0.80H
-    assert_eq!(dy, 864 - 282);
+    assert_eq!(dx, 1920 - 12 - 162);
+    assert_eq!(dy, 1080 - 12 - 264 - 64 - 12 - 282);
     assert!(dx + dw <= 1920);
     assert!(dy + dh <= 1080);
 
-    // 小地图放大到 1.5 倍：侧栏自动往左让位 132px
-    let (bx, _, _, _) = spell_dock_rect(0, 0, 1920, 1080, 1.0, 1.5);
-    assert_eq!(bx, 1470 - 132);
-    // 小地图缩小到 0.75 倍：侧栏右移，但仍不压小地图
-    let (sx, _, sw, _) = spell_dock_rect(0, 0, 1920, 1080, 1.0, 0.75);
-    assert_eq!(sx + sw, 1920 - 10 - 198 - 14);
+    // 小地图放大到 1.5 倍：侧栏自动往上让位，不压地图与头像
+    let (_, by, _, _) = spell_dock_rect(0, 0, 1920, 1080, 1.0, 1.5);
+    assert!(by < dy);
+    // 小地图缩小到 0.75 倍：侧栏下移贴近小地图上方
+    let (_, sy, _, _) = spell_dock_rect(0, 0, 1920, 1080, 1.0, 0.75);
+    assert!(sy > dy);
 
     // 就绪提醒：屏幕上方偏上、水平 60% 居中（中心 1152），加宽加大更显眼
     let (ax, ay, aw, ah) = spell_alert_rect(0, 0, 1920, 1080, 1.0);

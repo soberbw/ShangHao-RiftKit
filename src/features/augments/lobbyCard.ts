@@ -101,17 +101,25 @@ export function lobbyCard(
     `${weight} ${size}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
   const s = h / BASE_H;
 
-  // 底：深色半透明底，左右两侧渐变到全透明（不留硬边）
+  // 底：深色曜石渐变，左右两侧渐变到全透明（不留硬边）
   const bg = ctx.createLinearGradient(0, 0, w, 0);
-  bg.addColorStop(0, "rgba(7, 8, 22, 0)");
-  bg.addColorStop(0.12, "rgba(7, 8, 22, 0.34)");
-  bg.addColorStop(0.28, "rgba(7, 8, 22, 0.62)");
-  bg.addColorStop(0.5, "rgba(8, 9, 26, 0.72)");
-  bg.addColorStop(0.72, "rgba(7, 8, 22, 0.62)");
-  bg.addColorStop(0.88, "rgba(7, 8, 22, 0.34)");
-  bg.addColorStop(1, "rgba(7, 8, 22, 0)");
+  bg.addColorStop(0, "rgba(9, 13, 20, 0)");
+  bg.addColorStop(0.12, "rgba(9, 13, 20, 0.42)");
+  bg.addColorStop(0.28, "rgba(11, 16, 24, 0.72)");
+  bg.addColorStop(0.5, "rgba(14, 19, 28, 0.8)");
+  bg.addColorStop(0.72, "rgba(11, 16, 24, 0.72)");
+  bg.addColorStop(0.88, "rgba(9, 13, 20, 0.42)");
+  bg.addColorStop(1, "rgba(9, 13, 20, 0)");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
+
+  // 顶部一缕极细香槟金微光：居中淡出，提升卡槽质感
+  const hairline = ctx.createLinearGradient(0, 0, w, 0);
+  hairline.addColorStop(0.15, "rgba(214, 182, 118, 0)");
+  hairline.addColorStop(0.5, "rgba(214, 182, 118, 0.28)");
+  hairline.addColorStop(0.85, "rgba(214, 182, 118, 0)");
+  ctx.fillStyle = hairline;
+  ctx.fillRect(0, Math.round(h * 0.16), w, Math.max(1, Math.round(s)));
 
   // 上下再羽化一次：四边一起淡出，像卡牌自带的一层柔光暗角
   ctx.save();
@@ -136,21 +144,21 @@ export function lobbyCard(
     ctx.fillText("暂无近期战绩", w / 2, h * 0.52);
     ctx.shadowBlur = 0;
   } else {
-    const padX = Math.round(w * 0.085);
+    const padX = Math.round(w * 0.08);
     const colW = (w - padX * 2) / 3;
     const centers = [0, 1, 2].map((i) => padX + colW * (i + 0.5));
-    const labelSize = Math.max(10, Math.round(12 * s));
-    const valueSize = Math.max(13, Math.round(25 * s));
-    const labelY = Math.round(h * 0.33);
-    const valueY = Math.round(h * 0.615);
+    const labelSize = Math.max(10, Math.round(11.5 * s));
+    const valueSize = Math.max(13, Math.round(23 * s));
+    const labelY = Math.round(h * 0.34);
+    const valueY = Math.round(h * 0.63);
 
-    // 两条竖向分隔线：上下两端淡出，不是硬线
-    const divTop = Math.round(h * 0.22);
+    // 两条竖向分隔线：香槟金极细渐变，上下淡出
+    const divTop = Math.round(h * 0.24);
     const divBottom = Math.round(h * 0.78);
     const divFade = ctx.createLinearGradient(0, divTop, 0, divBottom);
-    divFade.addColorStop(0, "rgba(160, 155, 140, 0)");
-    divFade.addColorStop(0.5, "rgba(160, 155, 140, 0.38)");
-    divFade.addColorStop(1, "rgba(160, 155, 140, 0)");
+    divFade.addColorStop(0, "rgba(214, 182, 118, 0)");
+    divFade.addColorStop(0.5, "rgba(214, 182, 118, 0.26)");
+    divFade.addColorStop(1, "rgba(214, 182, 118, 0)");
     ctx.save();
     ctx.strokeStyle = divFade;
     ctx.lineWidth = Math.max(1, Math.round(s));
@@ -164,7 +172,7 @@ export function lobbyCard(
     ctx.restore();
 
     // 文字统一加一点柔和暗影，压在卡牌渐变上也清晰
-    ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.6)";
     ctx.shadowBlur = Math.max(2, Math.round(4 * s));
     ctx.shadowOffsetY = Math.max(1, Math.round(s));
 
@@ -177,28 +185,32 @@ export function lobbyCard(
     ctx.fillStyle = rate >= 50 ? ink("aqua") : ink("danger");
     ctx.fillText(`${rate}%`, centers[0], valueY);
 
-    // 中栏：KD
+    // 中栏：KD（高 KD 用香槟金点缀）
     ctx.font = font(500, labelSize);
     ctx.fillStyle = ink("sub");
     ctx.fillText("KD", centers[1], labelY);
     const kdText = data.kd > 99.9 ? "99+" : data.kd.toFixed(1);
     ctx.font = font(800, valueSize);
-    ctx.fillStyle = ink("ink");
+    ctx.fillStyle = data.kd >= 5 ? ink("gold") : ink("ink");
     ctx.fillText(kdText, centers[1], valueY);
 
-    // 右栏：最近几场胜负（绿=胜 / 红=负）
+    // 右栏：最近几场胜负（精简竖向微胶囊：胜=高翡翠条，负=低珊瑚条）
     ctx.font = font(500, labelSize);
     ctx.fillStyle = ink("sub");
     ctx.fillText(data.dots.length > 0 ? `近 ${data.dots.length} 场` : "最近战绩", centers[2], labelY);
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
     if (data.dots.length > 0) {
-      const dotR = Math.max(3, Math.round(5 * s));
-      const gap = Math.max(dotR * 2 + 2, Math.round(15 * s));
+      const barW = Math.max(4, Math.round(6 * s));
+      const winH = Math.max(10, Math.round(16 * s));
+      const lossH = Math.max(6, Math.round(10 * s));
+      const gap = Math.max(barW + 3, Math.round(11 * s));
+      const r = Math.max(2, Math.round(barW * 0.45));
       let cx = Math.round(centers[2] - ((data.dots.length - 1) * gap) / 2);
       for (const win of data.dots) {
+        const bh = win ? winH : lossH;
         ctx.beginPath();
-        ctx.arc(cx, valueY, dotR, 0, Math.PI * 2);
+        ctx.roundRect(cx - barW / 2, valueY - bh / 2, barW, bh, r);
         ctx.fillStyle = win ? ink("aqua") : ink("danger");
         ctx.fill();
         cx += gap;

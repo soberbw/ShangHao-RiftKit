@@ -3,9 +3,9 @@
  * 只保存 VK 数字，交给 Rust 的低级键盘钩子读取；不注入按键、不改游戏设置。
  */
 
-export type HudHotkeyAction = "scoreboard" | "build" | "spellTimer";
+export type HudHotkeyAction = "scoreboard" | "spellTimer";
 type SpellTimerMode = "direct" | "tab";
-type HudHotkeyField = "scoreboardVk" | "buildVk" | "spellTimerVk";
+type HudHotkeyField = "scoreboardVk" | "spellTimerVk";
 
 export interface HudHotkeysConfig {
   /** 总开关：关掉后局内面板和快捷键一起停用 */
@@ -13,23 +13,34 @@ export interface HudHotkeysConfig {
   /** 0 = 跟随游戏内计分板键（默认 Tab）；按住同时显示计分板注释与战况分析 */
   scoreboardVk: number;
   buildVk: number;
+  /** 敌方技能计时总开关：关掉后不显示右下角技能计时栏与提醒 */
+  spellTimerEnabled: boolean;
+  /** 游戏提示总开关：关掉后不显示底部战况洞察条与左侧出装跟随浮窗 */
+  inGameTipsEnabled: boolean;
+  /** 段位与档位（等马）显示开关：关掉后按 Tab 不在计分板内显示段位与档位徽章 */
+  tabBadgesEnabled: boolean;
   /** 敌方技能计时显示方式：direct = 进游戏直接浮现（热键收起/展开），tab = 跟随 Tab 显示 */
   spellTimerMode: SpellTimerMode;
-  /** 直接浮现模式下收起/展开技能计时栏的按键（默认 F9） */
+  /** 直接浮现模式下收起/展开技能计时栏的按键（默认 F7，避开游戏 F9 锁屏键） */
   spellTimerVk: number;
+  /** 一次性迁移标记：把老版本默认 F9(0x78) 迁到 F7(0x76) */
+  spellTimerF7Migrated?: boolean;
 }
 
 export const DEFAULT_HUD_HOTKEYS: HudHotkeysConfig = {
   enabled: true,
   scoreboardVk: 0,
   buildVk: 0x77,
+  spellTimerEnabled: true,
+  inGameTipsEnabled: true,
+  tabBadgesEnabled: true,
   spellTimerMode: "direct",
-  spellTimerVk: 0x78,
+  spellTimerVk: 0x76,
+  spellTimerF7Migrated: true,
 };
 
 export const HOTKEY_FIELD: Record<HudHotkeyAction, HudHotkeyField> = {
   scoreboard: "scoreboardVk",
-  build: "buildVk",
   spellTimer: "spellTimerVk",
 };
 
@@ -38,9 +49,8 @@ export const HUD_HOTKEY_ACTIONS: ReadonlyArray<{
   label: string;
   description: string;
 }> = [
-  { id: "scoreboard", label: "本局战力 + 战况分析", description: "按住同时显示计分板名字线注释与下方战况分析，松开收起" },
-  { id: "build", label: "出装跟随", description: "回城 / 阵亡 / 复活后 15 秒 / 商店自动弹出，也可按键手动开关" },
-  { id: "spellTimer", label: "敌方技能计时开关", description: "直接浮现模式下按一下收起 / 再按展开（跟随 TAB 模式不需要按键）" },
+  { id: "scoreboard", label: "本局战力 + 战况分析", description: "按住同时显示计分板段位/档位与下方战况分析，松开收起" },
+  { id: "spellTimer", label: "敌方技能计时开关", description: "直接浮现模式下按一下收起 / 再按展开（按住 TAB 必现）" },
 ];
 
 const CODE_TO_VK: Record<string, number> = {
@@ -166,11 +176,29 @@ function validVk(value: unknown, fallback: number, allowZero: boolean): number {
 export function normalizeHotkeys(raw: unknown): HudHotkeysConfig {
   if (!raw || typeof raw !== "object") return { ...DEFAULT_HUD_HOTKEYS };
   const value = raw as Record<string, unknown>;
+  const migrated = value.spellTimerF7Migrated === true;
+  let spellTimerVk = validVk(value.spellTimerVk, DEFAULT_HUD_HOTKEYS.spellTimerVk, false);
+  if (!migrated && spellTimerVk === 0x78) {
+    spellTimerVk = DEFAULT_HUD_HOTKEYS.spellTimerVk;
+  }
   return {
     enabled: typeof value.enabled === "boolean" ? value.enabled : DEFAULT_HUD_HOTKEYS.enabled,
     scoreboardVk: validVk(value.scoreboardVk, DEFAULT_HUD_HOTKEYS.scoreboardVk, true),
     buildVk: validVk(value.buildVk, DEFAULT_HUD_HOTKEYS.buildVk, false),
+    spellTimerEnabled:
+      typeof value.spellTimerEnabled === "boolean"
+        ? value.spellTimerEnabled
+        : DEFAULT_HUD_HOTKEYS.spellTimerEnabled,
+    inGameTipsEnabled:
+      typeof value.inGameTipsEnabled === "boolean"
+        ? value.inGameTipsEnabled
+        : DEFAULT_HUD_HOTKEYS.inGameTipsEnabled,
+    tabBadgesEnabled:
+      typeof value.tabBadgesEnabled === "boolean"
+        ? value.tabBadgesEnabled
+        : DEFAULT_HUD_HOTKEYS.tabBadgesEnabled,
     spellTimerMode: value.spellTimerMode === "tab" ? "tab" : "direct",
-    spellTimerVk: validVk(value.spellTimerVk, DEFAULT_HUD_HOTKEYS.spellTimerVk, false),
+    spellTimerVk,
+    spellTimerF7Migrated: true,
   };
 }

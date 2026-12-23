@@ -23,7 +23,6 @@ const SHELL_MODES = new Set([
   "overlay-toast",
   "augment-overlay",
   "tactics-overlay",
-  "build-overlay",
   "spell-alert",
   "spell-dock",
 ]);
@@ -62,8 +61,6 @@ if (isOverlayMode) {
   document.documentElement.setAttribute("data-shell", "augment-overlay");
 } else if (modeParam === "tactics-overlay") {
   document.documentElement.setAttribute("data-shell", "tactics-overlay");
-} else if (modeParam === "build-overlay") {
-  document.documentElement.setAttribute("data-shell", "build-overlay");
 } else if (modeParam === "spell-alert") {
   document.documentElement.setAttribute("data-shell", "spell-alert");
 } else if (modeParam === "spell-dock") {
@@ -149,14 +146,6 @@ async function bootstrap() {
     ReactDOM.createRoot(document.getElementById("root")!).render(
       <div className="p-2"><HudHotkeyStrip demo /></div>,
     );
-    return;
-  }
-
-  // 局内出装跟随浮窗（默认隐藏，回城/阵亡/打开商店自动弹出，F8 可手动开关）
-  if (modeParam === "build-overlay") {
-    const { BuildFollowOverlay } = await import("@/pages/BuildFollowOverlay");
-    clearBootSplash();
-    ReactDOM.createRoot(document.getElementById("root")!).render(<BuildFollowOverlay demo={panelDemo} />);
     return;
   }
 

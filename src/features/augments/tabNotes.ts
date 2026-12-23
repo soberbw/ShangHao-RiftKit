@@ -56,32 +56,31 @@ const ROW_RATIO = 0.0705;
 const PANEL_BOTTOM_RATIO = 0.65;
 /**
  * 玩家名在名字线上的对齐锚点（距面板相应外侧边的比例，相对面板宽）：
- * 实机计分板里左列名字右对齐到 0.226（名字右缘固定，长名字向左伸），
- * 右列名字左对齐到 0.304（名字左缘固定，长名字向右伸）——所以左侧简述挨着 0.226 起排、
- * 右侧简述挨着 0.304 向左排，不再用估算字宽去猜名字边界，长 ID 也不会压到简述。
+ * 实机核实：左列玩家名在头像与 KDA 之间（约 0.16~0.28），右侧留白带在装备上方（0.301~0.418）；
+ * 右列名字左对齐到 0.304，简述紧贴名字左侧（落在 KDA 上方），不压名字。
  */
-const NAME_ANCHOR_LEFT_RATIO = 0.226;
+const NAME_ANCHOR_LEFT_RATIO = 0.255;
 const NAME_ANCHOR_RIGHT_RATIO = 0.304;
 /**
  * 简述相对名字锚点的让位（距面板外侧边的比例，相对面板宽）：
- * - 左列名字右对齐到 0.226，简述再向右让 0.046，避免压住长 ID；
- * - 右列名字左对齐到 0.304，简述紧贴名字左侧（只留 gap 与内边距），落在名字前的 KDA 上方。
+ * - 左列放在 0.301~0.418 装备上方留白带，避开左侧玩家 ID；
+ * - 右列紧贴名字左侧（只留 gap 与内边距），落在名字前的 KDA 上方。
  */
 const NOTE_SHIFT_LEFT_RATIO = 0.046;
 const NOTE_SHIFT_RIGHT_RATIO = 0;
 /** 名字线相对行中心的上移量（相对行高；名字在行内上半行） */
 const ID_LINE_OFFSET = -0.277;
 /** 称号字号相对行高 */
-const TIER_FONT_RATIO = 0.22;
-/** 名字线内侧留白带的终点（距面板外侧边的比例）：再往内就是英雄头像（左缘 ≈ 0.421 / 右缘 ≈ 0.430 反向），不可越界 */
-const INNER_LIMIT_LEFT_RATIO = 0.412;
+const TIER_FONT_RATIO = 0.175;
+/** 名字线内侧留白带的终点（距面板外侧边的比例），不可越过头像/中线 */
+const INNER_LIMIT_LEFT_RATIO = 0.418;
 const INNER_LIMIT_RIGHT_RATIO = 0.43;
-/** 行首称号胶囊距面板外侧边的固定留白（相对面板宽） */
-const OUTER_PAD_RATIO = 0.012;
+/** 行内「段位 + 档位」徽章区起点（头像右缘之后、玩家 ID 之前，相对面板宽） */
+const TAG_BAND_START_RATIO = 0.168;
 /** 行内简述的高度相对行高 */
 const NOTE_HEIGHT_RATIO = 0.4;
-/** 行首段位徽章字号相对行高（略小于称号胶囊） */
-const RANK_FONT_RATIO = 0.2;
+/** 段位徽章字号相对行高（略小于称号胶囊） */
+const RANK_FONT_RATIO = 0.165;
 
 function cleanRankText(raw?: string | null): string | null {
   const text = (raw ?? "").trim();
@@ -136,15 +135,15 @@ export function tabGeometry(width: number, height: number): TabGeometry {
   };
 }
 
-/** 详细战况框：紧贴计分板下沿、比计分板略窄，高度收在底部技能栏上方。 */
+/** 战况洞察条：紧跟计分板下方（0.665H），高度 0.088H，停在底部 Buff 状态栏上方不遮挡。 */
 export function tabDetailRect(width: number, height: number) {
-  const geo = tabGeometry(width, height);
+  tabGeometry(width, height);
   const w = Math.round(height * 0.965);
   return {
     x: Math.round((width - w) / 2),
-    y: geo.panelBottom - 2,
+    y: Math.round(height * 0.665),
     w,
-    h: Math.max(220, Math.round(height * 0.21)),
+    h: Math.max(84, Math.round(height * 0.088)),
   };
 }
 
@@ -316,37 +315,29 @@ function tabNote(
 }
 
 /**
- * 称号胶囊的位置：每行行首的固定留白（左列贴面板左缘，右列贴右缘），与玩家 ID 同一条名字线；
- * 名字特别长时会往内收，避免压到 ID。
+ * 称号胶囊的位置：放在头像右缘与玩家 ID 之间的留白带（约 0.168~0.302 面板宽，即 KDA 上方），
+ * 右列对称镜像。不挡面板外侧，也不压玩家名字。
  */
 export function tierTagBox(
   bounds: { width: number; height: number },
   side: "left" | "right",
   rowIndex: number,
-  nameWidth: number,
+  _nameWidth: number,
   tagWidth: number,
 ): { x: number; y: number; w: number; h: number } | null {
   const geo = tabGeometry(bounds.width, bounds.height);
   const yCenter = geo.rows[rowIndex];
   if (yCenter === undefined) return null;
-  const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
-  const padX = Math.max(5, Math.round(font * 0.5));
-  const gap = Math.max(5, Math.round(font * 0.4));
-  const h = Math.max(18, Math.round(font * 1.5));
+  const font = Math.max(10, Math.round(geo.rowH * TIER_FONT_RATIO));
+  const padX = Math.max(4, Math.round(font * 0.45));
+  const h = Math.max(16, Math.round(font * 1.48));
   const w = Math.ceil(tagWidth) + padX * 2;
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
-  const outerPad = Math.max(8, Math.round(geo.panelW * OUTER_PAD_RATIO));
   if (side === "left") {
-    const edge = Math.round(geo.panelLeft + outerPad);
-    // 左列名字右对齐：名字左缘 = 锚点 - 名字宽
-    const nameLeft = Math.round(geo.panelLeft + geo.panelW * NAME_ANCHOR_LEFT_RATIO - nameWidth - gap);
-    const x = Math.min(edge, Math.max(geo.panelLeft + 2, nameLeft - w));
+    const x = Math.round(geo.panelLeft + geo.panelW * TAG_BAND_START_RATIO);
     return { x, y, w, h };
   }
-  const edge = Math.round(geo.panelRight - outerPad - w);
-  // 右列名字左对齐：名字右缘 = 锚点 + 名字宽
-  const nameRight = Math.round(geo.panelRight - geo.panelW * NAME_ANCHOR_RIGHT_RATIO + nameWidth + gap);
-  const x = Math.max(edge, Math.min(geo.panelRight - 2 - w, nameRight));
+  const x = Math.round(geo.panelRight - geo.panelW * TAG_BAND_START_RATIO - w);
   return { x, y, w, h };
 }
 
@@ -357,7 +348,7 @@ interface TierTagSpec {
 }
 
 function tierTagTextWidth(geo: TabGeometry, tier: string): number {
-  const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
+  const font = Math.max(10, Math.round(geo.rowH * TIER_FONT_RATIO));
   const probe = document.createElement("canvas");
   const measure = probe.getContext("2d")!;
   measure.font = `700 ${font}px ${NOTE_FONT}`;
@@ -427,43 +418,39 @@ function drawRankCrest(ctx: CanvasRenderingContext2D, url: string, x: number, y:
 }
 
 function rankBadgeHeight(geo: TabGeometry): number {
-  const font = Math.max(12, Math.round(geo.rowH * RANK_FONT_RATIO));
-  const pillFont = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
-  return Math.max(Math.round(font * 1.5), Math.round(pillFont * 1.5), 20);
+  const font = Math.max(10, Math.round(geo.rowH * RANK_FONT_RATIO));
+  const pillFont = Math.max(10, Math.round(geo.rowH * TIER_FONT_RATIO));
+  return Math.max(Math.round(font * 1.48), Math.round(pillFont * 1.48), 16);
 }
 
 /**
- * 行首段位徽章的位置：紧跟在档位胶囊内侧（没有胶囊时贴外侧边同一位置），与 ID 同一条名字线；
- * 会撞到玩家 ID 时返回 null（宁可不显示也不压名字）。
+ * 段位徽章的位置：紧跟在称号胶囊内侧（都在头像右缘与玩家 ID 之间的 KDA 上方留白带里），
+ * 右列对称镜像。
  */
 export function rankTagBox(
   bounds: { width: number; height: number },
   side: "left" | "right",
   rowIndex: number,
-  nameWidth: number,
+  _nameWidth: number,
   pillWidth: number,
   badgeWidth: number,
 ): { x: number; y: number; w: number; h: number } | null {
   const geo = tabGeometry(bounds.width, bounds.height);
   const yCenter = geo.rows[rowIndex];
   if (yCenter === undefined) return null;
-  const font = Math.max(12, Math.round(geo.rowH * RANK_FONT_RATIO));
-  const gap = Math.max(5, Math.round(font * 0.4));
+  const font = Math.max(10, Math.round(geo.rowH * RANK_FONT_RATIO));
+  const gap = Math.max(4, Math.round(font * 0.34));
   const h = rankBadgeHeight(geo);
   const w = Math.ceil(badgeWidth);
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
-  const outerPad = Math.max(8, Math.round(geo.panelW * OUTER_PAD_RATIO));
   const offset = pillWidth > 0 ? pillWidth + gap : 0;
   if (side === "left") {
-    const x = Math.round(geo.panelLeft + outerPad + offset);
-    const nameLeft = Math.round(geo.panelLeft + geo.panelW * NAME_ANCHOR_LEFT_RATIO - nameWidth - gap);
-    if (x + w > nameLeft) return null;
+    const x = Math.round(geo.panelLeft + geo.panelW * TAG_BAND_START_RATIO + offset);
+    if (x + w > geo.panelLeft + geo.panelW * 0.415) return null;
     return { x, y, w, h };
   }
-  const rightEdge = Math.round(geo.panelRight - outerPad - offset);
-  const nameRight = Math.round(geo.panelRight - geo.panelW * NAME_ANCHOR_RIGHT_RATIO + nameWidth + gap);
-  const x = rightEdge - w;
-  if (x < nameRight) return null;
+  const x = Math.round(geo.panelRight - geo.panelW * TAG_BAND_START_RATIO - offset - w);
+  if (x < geo.panelRight - geo.panelW * 0.415) return null;
   return { x, y, w, h };
 }
 
@@ -491,12 +478,12 @@ function rankBadge(
   onReady?: () => void,
 ): HudLabel | null {
   const parts = rankBadgeParts(text);
-  const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
-  const divFont = Math.max(10, Math.round(font * 0.78));
+  const font = Math.max(10, Math.round(geo.rowH * TIER_FONT_RATIO));
+  const divFont = Math.max(9, Math.round(font * 0.8));
   const h = rankBadgeHeight(geo);
-  const iconSize = Math.round(h * 0.82);
-  const padX = Math.max(4, Math.round(font * 0.3));
-  const iconGap = Math.max(2, Math.round(font * 0.18));
+  const iconSize = Math.round(h * 0.78);
+  const padX = Math.max(4, Math.round(font * 0.28));
+  const iconGap = Math.max(2, Math.round(font * 0.16));
   const tierW = parts.unranked ? 0 : measureTextWidth(parts.tier, `600 ${divFont}px ${NOTE_FONT}`, divFont);
   const divGap = parts.division ? Math.max(2, Math.round(font * 0.14)) : 0;
   const divW = parts.division ? measureTextWidth(parts.division, `700 ${divFont}px ${NOTE_FONT}`, divFont) : 0;
@@ -516,13 +503,13 @@ function rankBadge(
   const sub = theme.getPropertyValue("--hud-sub").trim() || ink;
   if (!ink) return null;
 
-  const r = Math.max(4, Math.round(h * 0.32));
+  const r = Math.max(6, Math.round(h * 0.35));
   ctx.beginPath();
   ctx.roundRect(0.5, 0.5, w - 1, h - 1, r);
-  ctx.fillStyle = "rgba(4, 12, 20, 0.74)";
+  ctx.fillStyle = "rgba(8, 17, 27, 0.86)";
   ctx.fill();
-  ctx.lineWidth = Math.max(1.2, Math.round(h * 0.06));
-  ctx.strokeStyle = "rgba(240, 230, 210, 0.3)";
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(240, 230, 210, 0.22)";
   ctx.stroke();
 
   if (parts.unranked) {
@@ -576,7 +563,7 @@ function tierTag(
   nameWidth: number,
   spec: TierTagSpec,
 ): HudLabel | null {
-  const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
+  const font = Math.max(10, Math.round(geo.rowH * TIER_FONT_RATIO));
   const tagWidth = tierTagTextWidth(geo, spec.tier);
   const box = tierTagBox(bounds, side, rowIndex, nameWidth, tagWidth);
   if (!box) return null;
@@ -589,14 +576,16 @@ function tierTag(
   const theme = getComputedStyle(document.documentElement);
   const color = theme.getPropertyValue(`--hud-${spec.tone}`).trim() || theme.getPropertyValue("--hud-ink").trim();
   if (!color) return null;
-  const r = Math.max(4, Math.round(h * 0.32));
+  const r = Math.max(6, Math.round(h * 0.35));
   ctx.beginPath();
   ctx.roundRect(0.5, 0.5, w - 1, h - 1, r);
-  ctx.fillStyle = "rgba(4, 12, 20, 0.74)";
+  ctx.fillStyle = "rgba(8, 17, 27, 0.86)";
   ctx.fill();
-  ctx.lineWidth = Math.max(1.2, Math.round(h * 0.06));
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.65;
   ctx.strokeStyle = color;
   ctx.stroke();
+  ctx.globalAlpha = 1;
   ctx.font = `700 ${font}px ${NOTE_FONT}`;
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
@@ -636,10 +625,8 @@ function noteTeam(
       }
     }
     const heroWin = mayhem(p.championName)?.win;
-    const parts = tabNoteParts(scout, heroWin);
+    void heroWin;
     const nameWidth = measureNameWidth(p.name, geo.rowH);
-    const label = tabNote(bounds, side, i, parts);
-    if (label) out.push(label);
     let pillWidth = 0;
     if (scout) {
       pillWidth = tierTagBox(bounds, side, i, nameWidth, tierTagTextWidth(geo, scout.tier))?.w ?? 0;

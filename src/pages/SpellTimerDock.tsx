@@ -34,14 +34,14 @@ const DEMO_SPELL_PAIRS: LiveSpell[][] = [
 
 /**
  * 敌方召唤师技能计时侧栏（窄竖条，停在小地图左侧、避开小地图/敌方头像与顶部击杀播报）：
- * - 直接浮现（默认）：进游戏后一直显示，按热键（默认 F9）收起 / 再按展开，按键名写在侧栏顶部；
+ * - 直接浮现（默认）：进游戏后一直显示，按热键（默认 F7）收起 / 再按展开，按键名写在侧栏顶部；
  * - 跟随 TAB：按住 Tab 时和战况面板一起出现，松开收起。
  * 左键点技能圆标记冷却，右键取消；剩 5 秒时后端会在屏幕上方 60% 处单独弹一条就绪提醒。
  * 窗口 focusable=false，点击不会抢走游戏焦点。
  */
 export const SpellTimerDock = ({ demo = false }: { demo?: boolean } = {}) => {
   const [live, setLive] = useState<LiveGame | null>(null);
-  const [info, setInfo] = useState<DockInfo>({ tabMode: false, keyLabel: "F9" });
+  const [info, setInfo] = useState<DockInfo>({ tabMode: false, keyLabel: "F7" });
   const { timers, start, cancel, refresh } = useSpellTimers({ enabled: true, demo });
 
   useEffect(() => {

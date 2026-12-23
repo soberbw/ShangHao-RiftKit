@@ -45,7 +45,9 @@ export function LoadoutPanel({
     () => buildPresets(hero, sea).filter((b) => b.isSea === sea),
     [hero, sea],
   );
-  const savedLoadout = useAppStore((s) => getActiveAccount(s).championLoadouts?.[hero.id]);
+  const activeAccount = useAppStore(getActiveAccount);
+  const savedLoadout = activeAccount.championLoadouts?.[hero.id];
+  const autoApply = activeAccount.prophetConfig.autoApplyLoadout;
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
   // 符文页 ↔ 出装流派 双向配对：切出装时符文跟着换，切符文时出装跟着换
@@ -114,6 +116,48 @@ export function LoadoutPanel({
     }));
   };
 
+  const equip = async (withRunes: boolean, overrideBuildId?: string, overrideRuneId?: string) => {
+    if (busy) return;
+    if (!isTauriRuntime()) {
+      setOutcome(["请在桌面版连接游戏客户端"]);
+      return;
+    }
+    const targetBuildId = overrideBuildId ?? activeBuild?.id;
+    const targetRune = runesEnabled
+      ? (runePlans.find((r) => r.id === (overrideRuneId ?? activeRune?.id)) ?? activeRune)
+      : null;
+    setBusy(true);
+    setOutcome([]);
+    const status: string[] = [];
+    try {
+      if (withRunes && runesEnabled && targetRune) {
+        try {
+          await desktopBridge.applyRunes(
+            hero.id,
+            targetRune.primary,
+            targetRune.secondary,
+            targetRune.perks,
+            !selected,
+          );
+          status.push(`${targetRune.keystone}符文已启用`);
+        } catch {
+          status.push("符文写入失败，请确认客户端处于选人阶段");
+        }
+      }
+      const set = await desktopBridge.applyItemSet(
+        ITEM_SET_TITLE,
+        hero.id,
+        shopBlocks(hero, targetBuildId, sea),
+      );
+      status.push(set ? "已导入商店（当前流派置顶）" : "配装未确认");
+    } catch {
+      status.push("配装导入失败，请确认客户端已连接");
+    } finally {
+      setBusy(false);
+      setOutcome(status);
+    }
+  };
+
   const handleRuneChange = (nextRuneId: string) => {
     setRuneId(nextRuneId);
     let nextBuildId = activeBuild?.id ?? buildId;
@@ -125,6 +169,9 @@ export function LoadoutPanel({
       }
     }
     savePreferredLoadout(nextBuildId, nextRuneId);
+    if (selected && autoApply && isTauriRuntime()) {
+      void equip(true, nextBuildId, nextRuneId);
+    }
   };
 
   const handleBuildChange = (nextId: string) => {
@@ -138,43 +185,11 @@ export function LoadoutPanel({
       }
     }
     savePreferredLoadout(nextId, nextRuneId);
-  };
-
-  const equip = async (withRunes: boolean) => {
-    if (busy) return;
-    if (!isTauriRuntime()) {
-      setOutcome(["请在桌面版连接游戏客户端"]);
-      return;
-    }
-    setBusy(true);
-    setOutcome([]);
-    const status: string[] = [];
-    try {
-      if (withRunes && runesEnabled && activeRune) {
-        try {
-          await desktopBridge.applyRunes(
-            hero.id,
-            activeRune.primary,
-            activeRune.secondary,
-            activeRune.perks,
-            !selected,
-          );
-          status.push(`${activeRune.keystone}符文已启用`);
-        } catch (error) {
-          status.push("符文 · " + String(error));
-        }
-      }
-      const set = await desktopBridge.applyItemSet(
-        ITEM_SET_TITLE,
-        hero.id,
-        shopBlocks(hero, activeBuild?.id, sea),
-      );
-      status.push(set ? "已导入所选流派（附其他流派备选）" : "配装未确认");
-    } catch (error) {
-      status.push("配装 · " + String(error));
-    } finally {
-      setBusy(false);
-      setOutcome(status);
+    if (selected && autoApply && isTauriRuntime()) {
+      void equip(runesEnabled, nextId, nextRuneId);
+    } else {
+      const label = buildList.find((b) => b.id === nextId)?.label;
+      if (label) setOutcome([`已选「${label}」· 点下方按钮即可导入商店`]);
     }
   };
 

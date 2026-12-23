@@ -12,7 +12,6 @@ import {
   formatClock,
   formatGold,
   isRiftMode,
-  matchupRows,
   objectiveTimers,
   parseLiveGame,
   teamStatus,
@@ -23,15 +22,13 @@ import {
 import { isLoopbackEndpoint } from "@/features/ai/modelPresets";
 import { aiSituationKey, buildTacticsAiFacts, parseTacticsAiLines } from "@/features/prophet/tacticsAi";
 
-/** 设计稿尺寸 = 1080p 下浮窗（0.965H × 0.21H）的 CSS 尺寸，再整体 zoom 铺满实际窗口 */
+/** 设计稿尺寸 = 1080p 下战况洞察条（0.965H × 0.088H）的 CSS 尺寸，再整体 zoom 铺满实际窗口 */
 const DESIGN_W = 1042;
-const DESIGN_H = 227;
+const DESIGN_H = 95;
 
 /** 演示用 AI 建议（预览中心 ?mode=tactics-overlay&demo=1） */
 const DEMO_AI_LINES = [
   "对面打野在梦游，趁现在压塔开团",
-  "后排别扎堆，防辛德拉一套推三个",
-  "下一件先补魔抗，别被秒成渣",
 ];
 
 interface ScoutInfo {
@@ -104,7 +101,7 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
       void invoke<boolean>("tactics_state")
         .then((show) => { if (alive) applyShow(Boolean(show)); })
         .catch(() => {});
-    }, 250);
+    }, 150);
     return () => {
       alive = false;
       window.clearInterval(timer);
@@ -117,18 +114,12 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
   useLayoutEffect(() => {
     if (demo || !view.show) return;
     let cancelled = false;
-    let raf1 = 0;
-    let raf2 = 0;
-    const ack = () => {
+    const raf = window.requestAnimationFrame(() => {
       if (!cancelled) void invoke("tactics_ready").catch(() => {});
-    };
-    raf1 = window.requestAnimationFrame(() => {
-      raf2 = window.requestAnimationFrame(ack);
     });
     return () => {
       cancelled = true;
-      window.cancelAnimationFrame(raf1);
-      window.cancelAnimationFrame(raf2);
+      window.cancelAnimationFrame(raf);
     };
   }, [demo, view.show]);
 
@@ -273,7 +264,6 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
   const enemyTeam: LiveTeam = allyTeam === "ORDER" ? "CHAOS" : "ORDER";
   const odds = estimateWinOdds(live, allyTeam);
   const advice = buildAdvice(live, allyTeam);
-  const rows = matchupRows(live, allyTeam);
   const self = teamStatus(live, allyTeam);
   const foe = teamStatus(live, enemyTeam);
   const summaryTone =
@@ -283,60 +273,38 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
         ? "text-[var(--hud-ink)]"
         : "text-[var(--hud-danger)]";
 
-  // 资源计时：只给召唤师峡谷类地图（大乱斗/海斗/斗魂没有小龙大龙，也不出现任何相关字样）
+  // 资源计时：只给召唤师峡谷类地图（大乱斗/海斗/斗魂没有小龙大龙）
   const isRift = isRiftMode(live);
   const baronSeen = live.events.some((e) => e.name === "BaronKill");
   const shownTimers = isRift
     ? objectiveTimers(live).filter((t) => t.key === "dragon" || live.gameTime >= 900 || baronSeen)
     : [];
+  const nextObj = shownTimers[0] ?? null;
 
-  // 选手成色：从选人前侦察里挑敌方最强 / 敌方最弱 / 我方最强
-  const scoutOf = (p: LivePlayer | null, side: "ally" | "enemy") =>
-    p ? scoutMap.get(`${side}:${p.championCn}`) ?? null : null;
-  const allyScouts = live.players
-    .filter((p) => p.team === allyTeam)
-    .map((p) => ({ p, s: scoutMap.get(`ally:${p.championCn}`) }))
-    .filter((x): x is { p: LivePlayer; s: ScoutInfo } => Boolean(x.s));
+  // 选人前侦察 + 局内重点盯防对象：只挑最关键的 1 个敌方大腿
   const enemyScouts = live.players
     .filter((p) => p.team === enemyTeam)
     .map((p) => ({ p, s: scoutMap.get(`enemy:${p.championCn}`) }))
     .filter((x): x is { p: LivePlayer; s: ScoutInfo } => Boolean(x.s));
-  const sortedEnemy = [...enemyScouts].sort((a, b) => b.s.score - a.s.score);
-  const bestEnemy = sortedEnemy[0] ?? null;
-  const worstEnemy = sortedEnemy.length >= 2 ? sortedEnemy[sortedEnemy.length - 1] : null;
-  const bestAlly = [...allyScouts].sort((a, b) => b.s.score - a.s.score)[0] ?? null;
-  const hasScout = Boolean(bestEnemy || bestAlly);
+  const bestEnemy = [...enemyScouts].sort((a, b) => b.s.score - a.s.score)[0] ?? null;
+  const topCarryEnemy = [...live.players]
+    .filter((p) => p.team === enemyTeam)
+    .sort((a, b) => b.kills * 2 + b.assists - (a.kills * 2 + a.assists))[0];
+  const focusEnemyText = bestEnemy
+    ? `${bestEnemy.p.championCn} · ${bestEnemy.s.tier} ${Math.round(bestEnemy.s.winRate)}%`
+    : topCarryEnemy
+      ? `${topCarryEnemy.championCn} ${topCarryEnemy.kills}/${topCarryEnemy.deaths}/${topCarryEnemy.assists}`
+      : "";
 
-  const chip = (label: string, value: string, tone = "text-[var(--hud-ink)]", key?: string) => (
-    <div key={key} className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] bg-[var(--hud-end)] px-1.5 py-0.5">
-      <span className="text-[10px] text-[var(--hud-sub)]">{label}</span>
-      <span className={`text-[12px] font-semibold tabular-nums ${tone}`}>{value}</span>
-    </div>
-  );
-
-  const scoutRow = (tag: string, tagCls: string, item: { p: LivePlayer; s: ScoutInfo }) => (
-    <li key={tag} className="flex items-baseline gap-1.5 truncate">
-      <span className={`shrink-0 text-[9.5px] font-bold ${tagCls}`}>{tag}</span>
-      <span className="truncate">
-        <span className="font-medium text-[var(--hud-ink)]">{item.p.championCn}</span>
-        <span className="mx-1 text-[var(--hud-sub)]">·</span>
-        <span className="font-semibold" style={{ color: item.s.color }}>{item.s.tier}</span>
-        <span className="ml-1 tabular-nums text-[var(--hud-sub)]">
-          {Math.round(item.s.winRate)}% · KD {item.s.kd > 99.9 ? "99+" : item.s.kd.toFixed(1)}
-        </span>
-      </span>
-    </li>
-  );
-
-  const rowLine2 = (p: LivePlayer | null, side: "ally" | "enemy") => {
-    if (!p) return "";
-    if (p.isDead) return `阵亡 ${Math.ceil(p.respawnTimer)}s · ${p.kills}/${p.deaths}/${p.assists}`;
-    const base = `${p.kills}/${p.deaths}/${p.assists} · ${p.cs} 刀`;
-    const scout = scoutOf(p, side);
-    return scout ? `${base} · ${Math.round(scout.winRate)}%` : base;
-  };
-
-  const visibleRows = rows.some((r) => r.ally || r.enemy) ? rows.filter((r) => r.ally || r.enemy) : rows;
+  const mainCall = aiVisible && aiLines.length > 0 ? aiLines[0] : advice.call;
+  const subTip = aiVisible && aiLines.length > 1 ? aiLines[1] : advice.tip;
+  const itemHint = advice.items.slice(0, 2).join(" · ");
+  const goldDiffText = formatGold(odds.edge.gold);
+  const goldTone = odds.edge.gold >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]";
+  const dmgTotal = Math.max(1, advice.damage.ad + advice.damage.ap + advice.damage.mixed);
+  const adPct = Math.round((advice.damage.ad / dmgTotal) * 100);
+  const apPct = Math.round((advice.damage.ap / dmgTotal) * 100);
+  const mixPct = Math.max(0, 100 - adPct - apPct);
 
   return (
     <div
@@ -345,162 +313,75 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
     >
       <div
         style={{ zoom: canvas.zoom, width: canvas.width, height: DESIGN_H }}
-        className="flex flex-col overflow-hidden border-2 border-t-0 border-[var(--hud-divider)] bg-[var(--hud-start)] px-3 py-1.5 text-[var(--hud-ink)]"
+        className="flex flex-col justify-between overflow-hidden rounded-[8px] border border-[var(--hud-gold)]/28 bg-[var(--hud-start)] px-3 py-1.5 text-[var(--hud-ink)]"
       >
         <header className="flex shrink-0 items-center gap-2 border-b border-[var(--hud-divider)] pb-1">
-          <span className="shrink-0 text-[14.5px] font-bold text-[var(--hud-gold)]">战况分析</span>
-          <span className={`shrink-0 text-[12px] font-semibold ${summaryTone}`}>{advice.summary}</span>
-          <span className="max-w-[130px] shrink-0 truncate text-[10.5px] text-[var(--hud-sub)]">{advice.vibe}</span>
-          <span className="mr-1 shrink-0 text-[10.5px] tabular-nums text-[var(--hud-sub)]">{formatClock(live.gameTime)}</span>
-          <div className="flex min-w-0 items-center gap-1 overflow-hidden">
-            {chip("人头", `${self.kills} : ${foe.kills}`)}
-            {chip("经济差", formatGold(odds.edge.gold), odds.edge.gold >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]")}
-            {chip("等级差", `${odds.edge.level > 0 ? "+" : ""}${odds.edge.level}`, odds.edge.level >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]")}
-            {chip("存活", `${self.alive} : ${foe.alive}`, self.alive >= foe.alive ? "text-[var(--hud-ink)]" : "text-[var(--hud-danger)]")}
-            {isRift ? chip("小龙", `${self.dragons} : ${foe.dragons}`) : null}
-            {isRift && self.barons + foe.barons > 0 ? chip("大龙", `${self.barons} : ${foe.barons}`) : null}
-            {chip("推塔", `${self.towers} : ${foe.towers}`)}
-            {shownTimers.map((t) =>
-              chip(
-                t.key === "dragon" ? "下条小龙" : "下条大龙",
-                t.ready ? "已刷新" : formatClock(t.eta),
-                t.ready ? "text-[var(--hud-aqua)]" : t.eta <= 45 ? "text-[var(--hud-gold)]" : "text-[var(--hud-ink)]",
-                t.key,
-              ),
-            )}
-          </div>
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 text-[11px]">
-            <span className="font-semibold text-[var(--hud-aqua)]">己方 {odds.ally}%</span>
-            <div className="h-2 w-16 overflow-hidden rounded-full bg-[var(--hud-divider)]">
-              <div className="h-full rounded-full bg-[var(--hud-gold)]" style={{ width: `${odds.ally}%` }} />
+          <span className={`shrink-0 rounded-[4px] bg-[var(--hud-end)] px-1.5 py-0.5 text-[11px] font-bold ${summaryTone}`}>
+            {advice.summary}
+          </span>
+          <div className="flex shrink-0 items-center gap-1.5 text-[10.5px]">
+            <span className="font-semibold tabular-nums text-[var(--hud-aqua)]">己方 {odds.ally}%</span>
+            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[var(--hud-divider)]">
+              <div className="h-full rounded-full bg-[var(--hud-aqua)]" style={{ width: `${odds.ally}%` }} />
             </div>
-            <span className="font-semibold text-[var(--hud-danger)]">敌方 {odds.enemy}%</span>
+            <span className="font-semibold tabular-nums text-[var(--hud-danger)]">{odds.enemy}% 敌方</span>
           </div>
+          <span className="h-3.5 w-px shrink-0 bg-[var(--hud-divider)]" />
+          <div className="flex shrink-0 items-center gap-1.5 text-[10.5px] tabular-nums">
+            <span className="rounded-[4px] bg-[var(--hud-end)] px-1.5 py-0.5 text-[var(--hud-sub)]">
+              人头 <b className="text-[var(--hud-ink)]">{self.kills}:{foe.kills}</b>
+            </span>
+            <span className="rounded-[4px] bg-[var(--hud-end)] px-1.5 py-0.5 text-[var(--hud-sub)]">
+              经济差 <b className={goldTone}>{goldDiffText}</b>
+            </span>
+            <span className="rounded-[4px] bg-[var(--hud-end)] px-1.5 py-0.5 text-[var(--hud-sub)]">
+              推塔 <b className="text-[var(--hud-ink)]">{self.towers}:{foe.towers}</b>
+            </span>
+            {nextObj ? (
+              <span className="rounded-[4px] bg-[var(--hud-end)] px-1.5 py-0.5 text-[var(--hud-gold)]">
+                {nextObj.key === "dragon" ? "下条小龙" : "下条大龙"} {nextObj.ready ? "已刷新" : formatClock(nextObj.eta)}
+              </span>
+            ) : null}
+          </div>
+          {focusEnemyText ? (
+            <div className="ml-auto flex min-w-0 items-center gap-1.5 text-[10.5px]">
+              <span className="shrink-0 rounded-[4px] bg-[var(--hud-danger)]/15 px-1.5 py-0.5 font-semibold text-[var(--hud-danger)]">
+                重点盯防
+              </span>
+              <span className="max-w-[180px] truncate font-medium text-[var(--hud-ink)]">{focusEnemyText}</span>
+            </div>
+          ) : null}
         </header>
 
-        <div className="mt-1 grid min-h-0 flex-1 grid-cols-[1.06fr_0.98fr_1.12fr] gap-2.5">
-          <div className="flex min-h-0 flex-col gap-1.5">
-            <section className="shrink-0 rounded-[7px] border border-[var(--hud-gold)]/45 bg-[var(--hud-end)] px-2.5 py-1">
-              <div className="mb-0.5 flex items-center justify-between gap-2 leading-[13px]">
-                <span className="text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">这波怎么打</span>
-                {aiVisible ? (
-                  <span className="inline-flex items-center rounded-[4px] bg-[var(--hud-aqua)]/15 px-1 text-[8.5px] font-bold leading-[13px] text-[var(--hud-aqua)]">
-                    AI 支招
-                  </span>
-                ) : null}
-              </div>
-              <p className="text-[12px] font-semibold leading-[16px] text-[var(--hud-ink)]">{advice.call}</p>
-              <p className="text-[10.5px] leading-[14px] text-[var(--hud-sub)]">{advice.tip}</p>
-              {aiVisible && aiLines.length > 0 ? (
-                <ul className="mt-0.5 border-t border-[var(--hud-divider)] pt-0.5 text-[11px] leading-[14px] text-[var(--hud-aqua)]">
-                  {aiLines.map((line, idx) => (
-                    <li key={`${idx}-${line}`} className="truncate">
-                      · {line}
-                    </li>
-                  ))}
-                </ul>
-              ) : aiVisible && aiLoading ? (
-                <div className="mt-0.5 text-[10px] leading-[13px] text-[var(--hud-sub)]">AI 正在掐指一算…</div>
-              ) : null}
-            </section>
-            <section className="shrink-0 rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1">
-              <div className="mb-0.5 flex items-center justify-between gap-2 leading-[13px]">
-                <span className="shrink-0 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">针对出装</span>
-                <span className="shrink-0 text-[9.5px] text-[var(--hud-sub)]">
-                  AD {advice.damage.ad} · AP {advice.damage.ap} · 混合 {advice.damage.mixed}
-                </span>
-              </div>
-              <ul className="text-[11px] leading-[14px]">
-                {advice.items.map((line) => (
-                  <li key={line}>· {line}</li>
-                ))}
-              </ul>
-            </section>
-          </div>
-
-          <div className="flex min-h-0 flex-col gap-1.5 overflow-hidden">
-            <section className="min-h-0 flex-1 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1.5">
-              <div className="mb-0.5 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">重点人物</div>
-              <ul className="space-y-0.5 text-[11px] leading-[14px]">
-                {advice.threats.map((line) => (
-                  <li key={line}>· {line}</li>
-                ))}
-              </ul>
-            </section>
-            {hasScout ? (
-              <section className="shrink-0 rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1">
-                <div className="mb-0.5 flex shrink-0 items-center justify-between">
-                  <span className="text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">选手成色</span>
-                  <span className="text-[9px] text-[var(--hud-sub)]">参考选人前战绩</span>
-                </div>
-                <ul className="space-y-0.5 text-[10.5px] leading-[14px]">
-                  {bestEnemy ? scoutRow("对面大腿", "text-[var(--hud-danger)]", bestEnemy) : null}
-                  {worstEnemy ? scoutRow("对面最菜", "text-[var(--hud-aqua)]", worstEnemy) : null}
-                  {bestAlly ? scoutRow("我方大腿", "text-[var(--hud-gold)]", bestAlly) : null}
-                </ul>
-              </section>
+        <div className="mt-1 grid min-h-0 flex-1 grid-cols-[1.2fr_1fr] gap-2.5">
+          <div className="flex min-w-0 flex-col justify-center rounded-[6px] bg-[var(--hud-end)] px-2.5 py-1">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="shrink-0 text-[10px] font-bold text-[var(--hud-gold)]">
+                {aiVisible ? (aiLoading && aiLines.length === 0 ? "AI 分析中" : "AI 战术") : "这波怎么打"}
+              </span>
+              <span className="truncate text-[11.5px] font-semibold text-[var(--hud-ink)]">{mainCall}</span>
+            </div>
+            {subTip ? (
+              <p className="mt-0.5 truncate text-[10px] text-[var(--hud-sub)]">{subTip}</p>
             ) : null}
           </div>
 
-          <section className="min-h-0 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2 py-1">
-            <div className="mb-0.5 flex items-center justify-between px-0.5">
-              <span className="text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">五路对位</span>
-              {hasScout ? <span className="text-[9px] text-[var(--hud-sub)]">行尾为选人前胜率</span> : null}
+          <div className="flex min-w-0 flex-col justify-center rounded-[6px] bg-[var(--hud-end)] px-2.5 py-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="shrink-0 text-[10px] font-bold text-[var(--hud-gold)]">针对出装</span>
+              <div className="flex items-center gap-1.5 text-[9.5px] tabular-nums text-[var(--hud-sub)]">
+                <span>AD {advice.damage.ad} · AP {advice.damage.ap}</span>
+                <div className="flex h-1.5 w-14 overflow-hidden rounded-full bg-[var(--hud-divider)]">
+                  <div className="bg-[var(--hud-danger)]" style={{ width: `${adPct}%` }} />
+                  <div className="bg-[var(--hud-aqua)]" style={{ width: `${apPct}%` }} />
+                  <div className="bg-[var(--hud-gold)]" style={{ width: `${mixPct}%` }} />
+                </div>
+              </div>
             </div>
-            <div className="space-y-[1px]">
-              {visibleRows.map((r, idx) => {
-                const isSelfRow = Boolean(r.ally && selfPlayer && r.ally === selfPlayer);
-                return (
-                  <div
-                    key={r.floor}
-                    className={`grid grid-cols-[13px_1fr_48px_1fr] items-center gap-1 rounded-[5px] px-1.5 text-[11px] ${
-                      isSelfRow ? "tactics-self-row" : idx % 2 === 1 ? "bg-[var(--hud-start)]" : ""
-                    }`}
-                  >
-                    <span className="text-[10px] text-[var(--hud-sub)]">{r.floor}</span>
-                    <div className="min-w-0">
-                      <div className="flex min-w-0 items-center gap-1">
-                        <span
-                          className={`truncate font-medium leading-[14px] ${
-                            r.ally?.isDead ? "text-[var(--hud-sub)] line-through" : "text-[var(--hud-aqua)]"
-                          }`}
-                        >
-                          {r.ally ? `${r.ally.championCn} · Lv${r.ally.level}` : "—"}
-                        </span>
-                        {isSelfRow ? (
-                          <span className="shrink-0 rounded-[3px] bg-[var(--hud-aqua)]/20 px-1 text-[8.5px] font-bold leading-[11px] text-[var(--hud-aqua)]">
-                            我
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="truncate text-[9.5px] leading-[12px] text-[var(--hud-sub)]">
-                        {rowLine2(r.ally, "ally")}
-                      </div>
-                    </div>
-                    <span
-                      className={`text-center text-[10.5px] tabular-nums ${
-                        r.goldDiff >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]"
-                      }`}
-                    >
-                      {formatGold(r.goldDiff)}
-                    </span>
-                    <div className="min-w-0 text-right">
-                      <div
-                        className={`truncate font-medium leading-[14px] ${
-                          r.enemy?.isDead ? "text-[var(--hud-sub)] line-through" : "text-[var(--hud-danger)]"
-                        }`}
-                      >
-                        {r.enemy ? `${r.enemy.championCn} · Lv${r.enemy.level}` : "—"}
-                      </div>
-                      <div className="truncate text-[9.5px] leading-[12px] text-[var(--hud-sub)]">
-                        {rowLine2(r.enemy, "enemy")}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+            <p className="mt-0.5 truncate text-[10.5px] font-medium text-[var(--hud-ink)]">
+              {itemHint || "按常规核心路线补足输出与保命装"}
+            </p>
+          </div>
         </div>
       </div>
     </div>

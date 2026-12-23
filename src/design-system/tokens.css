@@ -170,18 +170,18 @@ html[data-shell="overlay-toast"] #root {
 }
 
 :root {
-  --hud-base: #061620;
-  --hud-divider: #37505e;
-  --hud-muted: #f6e3b9;
-  --hud-danger: #ff948d;
-  --hud-gold: #ffda85;
-  --hud-aqua: #64e8c4;
-  --hud-start: rgba(6,22,32,.96);
-  --hud-end: rgba(8,18,29,.93);
-  /* Tab 附着条（原型色板补充）：暖白正文 / 灰蓝次要字 / 中性档位 */
-  --hud-ink: #f0e6d2;
-  --hud-sub: #a09b8c;
-  --hud-slate: #8b98a8;
+  --hud-base: #090d14;
+  --hud-divider: rgba(206, 178, 118, 0.22);
+  --hud-muted: #e9dcc2;
+  --hud-danger: #e07672;
+  --hud-gold: #d6b676;
+  --hud-aqua: #5ec9a8;
+  --hud-start: rgba(11, 16, 24, 0.94);
+  --hud-end: rgba(18, 24, 35, 0.92);
+  /* 暖象牙正文 / 冷静灰蓝次要字 / 中性档位 */
+  --hud-ink: #ede7dc;
+  --hud-sub: #9199a6;
+  --hud-slate: #7e8899;
 }
 
 /* 局内 HUD 浮层：不做透明合成（部分显卡驱动透明 WebView2 会白屏/卡死），
@@ -225,15 +225,15 @@ html[data-shell="spell-dock"] #root {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 8px rgba(0, 0, 0, 0.55);
 }
 .sg-spell-dock-row {
-  background: rgba(5, 17, 27, 0.34);
-  border: 1px solid rgba(125, 155, 178, 0.16);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  background: rgba(10, 14, 21, 0.56);
+  border: 1px solid rgba(206, 178, 118, 0.16);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 .sg-spell-dock-btn {
-  background: rgba(6, 22, 33, 0.6);
+  background: rgba(11, 16, 24, 0.78);
 }
 .sg-spell-dock-btn-warn {
-  background: rgba(8, 26, 33, 0.68);
+  background: rgba(24, 20, 14, 0.82);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -340,10 +340,12 @@ a,
   -webkit-backdrop-filter: blur(var(--sg-glass-card-blur)) saturate(calc(var(--sg-glass-saturate) - 18%));
 }
 
-/* 浮动提示气泡（挂载到 body Portal，不做嵌套 backdrop-filter，避免触发布局重排与视图缩放抖动） */
+/* 浮动提示气泡（挂载到 body Portal，高不透明磨砂陶瓷表面，防止底层文字透出重叠） */
 .sg-tooltip-surface {
   border: 1px solid var(--sg-hairline);
-  background: var(--sg-glass-bg-strong);
+  background: color-mix(in srgb, var(--sg-surface-panel) 94%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
   box-shadow:
     inset 0 1px 0 var(--sg-glass-rim-top),
     var(--sg-shadow-popover);
@@ -639,17 +641,19 @@ a,
 .rift-scroll[data-short] { overflow-x:hidden; overflow-y:auto; }
 .rift-tab:not([hidden]) { display:flex; flex-direction:column; gap:10px; }
 .rift-aug-block { display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--sg-divider); padding-top:10px; }
-.rift-panel { background:var(--sg-bg-0); border:1px solid var(--sg-glass-stroke); border-radius:10px; }
+.rift-panel { background:var(--sg-bg-0); border:1px solid var(--sg-glass-stroke); border-radius:12px; box-shadow:0 8px 28px rgba(0, 0, 0, 0.16); }
 .rift-panel .sg-scroll { overflow:visible; flex:none; }
 .rift-row {
   display:grid; align-items:center; gap:7px; width:100%; text-align:left;
   grid-template-columns:10px auto minmax(0,1fr) 47px 31px minmax(36px,auto);
   font-size:12px; line-height:1.42; font-variant-numeric:tabular-nums;
-  background:var(--sg-fill-1); color:var(--sg-ink-1); padding:5px 9px;
-  border-left:2px solid var(--sg-blue); border-radius:7px; cursor:pointer;
+  background:var(--sg-fill-1); color:var(--sg-ink-1); padding:6px 10px;
+  border:1px solid color-mix(in srgb, var(--sg-divider) 65%, transparent);
+  border-left:3px solid var(--sg-blue); border-radius:9px; cursor:pointer;
+  transition:background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
-.rift-row[data-side="red"] { border-color:var(--sg-danger); }
-.rift-row:hover, .rift-row:focus-visible { background:var(--sg-blue-soft); }
+.rift-row[data-side="red"] { border-left-color:var(--sg-danger); }
+.rift-row:hover, .rift-row:focus-visible { background:var(--sg-blue-soft); border-color:color-mix(in srgb, var(--sg-blue) 42%, transparent); }
 @media(max-width:360px){
   .rift-row { grid-template-columns:auto minmax(0,1fr) 44px 30px 40px; gap:4px; padding:5px; }
   .rift-row > :first-child { display:none; }
@@ -672,15 +676,16 @@ a,
 .rift-group[data-tier="避坑"] h3 { color:inherit; }
 .rift-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; min-width:0; }
 .rift-chip {
-  display:flex; align-items:center; min-width:0; gap:5px; padding:3px 6px; font-size:11.5px; text-align:left;
-  background:var(--sg-fill-1); border-radius:8px; border:1px solid var(--sg-divider); min-height:28px;
+  display:flex; align-items:center; min-width:0; gap:5px; padding:4px 7px; font-size:11.5px; text-align:left;
+  background:var(--sg-fill-1); border-radius:8px; border:1px solid color-mix(in srgb, var(--sg-divider) 75%, transparent); min-height:28px;
+  transition:background 0.15s ease, border-color 0.15s ease;
 }
 .rift-chip:hover,.rift-chip:focus-visible,.rift-chip[data-best=true] { background:var(--sg-blue-soft); border-color:var(--sg-blue); }
 .rift-mini { flex:none; pointer-events:none; }
 .rift-mini > div { width:20px; height:20px; padding:1px; border-radius:5px; }
 .rift-tip { position:fixed; z-index:80; left:10px; right:10px; pointer-events:none; padding:10px 12px;
-  background:var(--sg-bg-1); border:1px solid var(--sg-glass-stroke); border-radius:10px; font-size:12px;
-  line-height:1.55; color:var(--sg-ink-0); box-shadow:0 6px 22px #0005; }
+  background:var(--sg-bg-1); border:1px solid var(--sg-glass-stroke); border-radius:11px; font-size:12px;
+  line-height:1.55; color:var(--sg-ink-0); box-shadow:0 12px 32px rgba(0, 0, 0, 0.36); }
 .rift-tip b { color:var(--sg-blue); }
 .rift-tip p { margin-top:4px; }
 @container (max-width:350px) {
@@ -936,29 +941,28 @@ a,
   border:1px solid transparent; border-radius:6px; font-size:10px; font-weight:700; line-height:1;
   letter-spacing:.2px; white-space:nowrap;
 }
-/* MVP 金牌：金色渐变 + 微光，显著区别于其他徽章 */
+/* MVP：深曜石底 + 香槟金字，低调奢华 */
 .rk-badge--mvp {
-  height:20px; padding:0 7px; font-size:10.5px; color:#5b3702;
-  background:linear-gradient(135deg,#fff0b8 0%,#ffd35c 44%,#e2a12a 100%);
-  border-color:color-mix(in srgb,#c98a1a 62%,transparent);
-  box-shadow:0 1px 7px color-mix(in srgb,#e0a12a 48%,transparent), inset 0 1px 0 rgba(255,255,255,.8);
-  text-shadow:0 1px 0 rgba(255,255,255,.45);
+  height:20px; padding:0 7px; font-size:10px; color:#ebd299;
+  background:linear-gradient(145deg,#252b38 0%,#151922 100%);
+  border-color:rgba(206,178,118,.48);
+  box-shadow:0 1px 4px rgba(15,23,42,.18), inset 0 1px 0 rgba(255,255,255,.08);
 }
-/* SVP 银牌：银灰渐变，与金牌成对 */
+/* SVP：哑光浅石板银，克制高级 */
 .rk-badge--svp {
-  color:#3f4d68;
-  background:linear-gradient(135deg,#f8fafd 0%,#dfe6f0 52%,#c3cedf 100%);
-  border-color:color-mix(in srgb,#64748b 34%,transparent);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 4px color-mix(in srgb,#64748b 22%,transparent);
+  color:#475569;
+  background:linear-gradient(145deg,#f4f6fa 0%,#e7ecf4 100%);
+  border-color:rgba(100,116,139,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
 }
 .rk-badge--red {
-  color:var(--sg-danger); background:var(--sg-danger-soft);
-  border-color:color-mix(in srgb,var(--sg-danger) 24%,transparent);
+  color:#b64949; background:color-mix(in srgb,#c44b4b 8%,transparent);
+  border-color:color-mix(in srgb,#c44b4b 22%,transparent);
 }
-/* 最高输出：暖橙浅底，与金牌 MVP（实心渐变）和红色高光区分开 */
+/* 最高输出：温润古铜浅底，不刺眼 */
 .rk-badge--amber {
-  color:#b3540a; background:color-mix(in srgb,#f59e0b 14%,transparent);
-  border-color:color-mix(in srgb,#f59e0b 38%,transparent);
+  color:#945b28; background:color-mix(in srgb,#b47332 9%,transparent);
+  border-color:color-mix(in srgb,#b47332 24%,transparent);
 }
 /* 玩家数据概览（常玩模式 / 常玩英雄 / 总胜率 / MVP·SVP，无标题栏） */
 .rk-ov {
@@ -1003,18 +1007,18 @@ a,
 .rk-crystal-left { fill:#9ad7ff; fill-opacity:.96; }
 .rk-crystal-right { fill:#8f9bff; fill-opacity:.92; }
 .rk-crystal-lines { fill:none; stroke:#ffffff; stroke-opacity:.62; stroke-width:.75; stroke-linecap:round; }
-.rk-ov-emblem--hex { --crest-1:#7bdcff; --crest-2:#5a6bff; --crest-3:#351f8e; }
-.rk-ov-emblem--aram { --crest-1:#a5e8ff; --crest-2:#3aa9ff; --crest-3:#1842bd; }
-.rk-ov-emblem--solo { --crest-1:#fff1bd; --crest-2:#f2be44; --crest-3:#b97613; color:#5b3702; }
-.rk-ov-emblem--flex { --crest-1:#a9d4ff; --crest-2:#4b8df8; --crest-3:#1e46c7; }
-.rk-ov-emblem--normal { --crest-1:#d7dfe9; --crest-2:#7a8aa1; --crest-3:#404c61; }
-.rk-ov-emblem--arena { --crest-1:#ffb3c1; --crest-2:#f4405f; --crest-3:#941033; }
-.rk-ov-emblem--urf { --crest-1:#ffe79a; --crest-2:#fb923c; --crest-3:#b83a0a; }
+.rk-ov-emblem--hex { --crest-1:#8899b8; --crest-2:#4f5f82; --crest-3:#28324a; }
+.rk-ov-emblem--aram { --crest-1:#87b5d6; --crest-2:#4576a1; --crest-3:#213f5e; }
+.rk-ov-emblem--solo { --crest-1:#e6d3a7; --crest-2:#b69454; --crest-3:#6b5226; color:#2b2110; }
+.rk-ov-emblem--flex { --crest-1:#9cb5d9; --crest-2:#5373a6; --crest-3:#293c5e; }
+.rk-ov-emblem--normal { --crest-1:#cfd6e2; --crest-2:#748296; --crest-3:#3d4657; }
+.rk-ov-emblem--arena { --crest-1:#dca4ad; --crest-2:#a85564; --crest-3:#5e2531; }
+.rk-ov-emblem--urf { --crest-1:#e2c396; --crest-2:#b87e45; --crest-3:#663e1b; }
 .rk-ov-emblem--mvp {
-  width:31px; height:31px; border-radius:10px; color:#5b3702; filter:none;
-  border:1px solid color-mix(in srgb,#c98a1a 55%,transparent);
-  background:linear-gradient(135deg,#fff0b8 0%,#ffd35c 44%,#e2a12a 100%);
-  box-shadow:0 1px 6px color-mix(in srgb,#e0a12a 40%,transparent), inset 0 1px 0 rgba(255,255,255,.8);
+  width:32px; height:32px; border-radius:10px; color:#e6cb8e; filter:none;
+  border:1px solid rgba(206,178,118,.42);
+  background:linear-gradient(145deg,#252b38 0%,#151922 100%);
+  box-shadow:0 2px 8px rgba(15,23,42,.16), inset 0 1px 0 rgba(255,255,255,.08);
 }
 .rk-ov-emblem--mvp svg { width:16px; height:16px; }
 .rk-ov-avatars { display:flex; align-items:center; flex:none; }

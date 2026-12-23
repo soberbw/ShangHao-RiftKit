@@ -133,6 +133,86 @@ static CHAT_ATTEMPTS: LazyLock<Mutex<Vec<(i64, Instant)>>> =
 static CHAT_ELIGIBLE: LazyLock<Mutex<Vec<(i64, Instant)>>> =
     LazyLock::new(|| Mutex::new(Vec::new()));
 
+#[derive(Default)]
+struct AramGrabState {
+    session_id: i64,
+    last_grabbed: Option<i64>,
+    seen_wishlist: bool,
+    paused: bool,
+    grabbed: Vec<i64>,
+}
+
+static ARAM_GRAB_STATE: LazyLock<Mutex<AramGrabState>> =
+    LazyLock::new(|| Mutex::new(AramGrabState::default()));
+
+/// 本局替补秒抢决策：
+/// - 只要玩家在自动换入后（或原本拿着心愿单英雄时）手动换成了别的英雄，本局立刻暂停自动秒抢，绝不反复抢回去；
+/// - 同一英雄在同一场选人里最多只自动换入一次。
+fn decide_aram_bench_grab_with(
+    state: &mut AramGrabState,
+    session_id: i64,
+    current: Option<i64>,
+    bench_ids: &[i64],
+    wishlist: &[i64],
+) -> (Option<i64>, bool) {
+    if state.session_id != session_id {
+        *state = AramGrabState {
+            session_id,
+            ..AramGrabState::default()
+        };
+    }
+    if state.paused {
+        return (None, false);
+    }
+    if let Some(prev) = state.last_grabbed {
+        if current != Some(prev) {
+            state.paused = true;
+            return (None, true);
+        }
+    }
+    if let Some(cur) = current {
+        if wishlist.contains(&cur) {
+            state.seen_wishlist = true;
+        } else if state.seen_wishlist {
+            state.paused = true;
+            return (None, true);
+        }
+    }
+    for &wanted in wishlist {
+        if current == Some(wanted) {
+            break;
+        }
+        if wanted > 0 && bench_ids.contains(&wanted) && !state.grabbed.contains(&wanted) {
+            return (Some(wanted), false);
+        }
+    }
+    (None, false)
+}
+
+fn decide_aram_bench_grab(
+    session_id: i64,
+    current: Option<i64>,
+    bench_ids: &[i64],
+    wishlist: &[i64],
+) -> (Option<i64>, bool) {
+    let Ok(mut state) = ARAM_GRAB_STATE.lock() else {
+        return (None, false);
+    };
+    decide_aram_bench_grab_with(&mut state, session_id, current, bench_ids, wishlist)
+}
+
+fn record_aram_bench_grabbed(session_id: i64, champion_id: i64) {
+    if let Ok(mut state) = ARAM_GRAB_STATE.lock() {
+        if state.session_id == session_id {
+            state.last_grabbed = Some(champion_id);
+            state.seen_wishlist = true;
+            if !state.grabbed.contains(&champion_id) {
+                state.grabbed.push(champion_id);
+            }
+        }
+    }
+}
+
 /// 播报只留文件日志（不占界面）：出问题时能看出是没数据、没登录还是接口拒绝。
 fn broadcast_log(message: &str) {
     if cfg!(test) {
@@ -887,31 +967,41 @@ pub async fn tick_champ_select_automation(
                 })
             })
             .and_then(|m| m["championId"].as_i64());
-        if let Some(bench) = session.get("benchChampions").and_then(|v| v.as_array()) {
-            let bench_ids: Vec<i64> = bench
-                .iter()
-                .filter_map(|c| c.get("championId").and_then(|v| v.as_i64()))
-                .collect();
-            for &wanted in &cfg.aram_wishlist {
-                if current == Some(wanted) {
-                    break;
-                }
-                if wanted > 0 && bench_ids.contains(&wanted) {
-                    if !cfg!(test) {
-                        let delay_ms = random_human_delay_ms(HumanDelayKind::AramBenchSwap);
-                        tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
-                    }
-                    if grab_aram_bench_champion(lcu, cred, wanted).await.is_ok() {
-                        crate::notify_desktop(crate::DesktopNoticePayload {
-                            title: "已换入替补英雄".into(),
-                            detail: Some("大乱斗替补席秒抢成功".into()),
-                            badge: Some("替补秒抢".into()),
-                            tone: Some("success".into()),
-                            champion_id: Some(wanted),
-                        });
-                    }
-                    break;
-                }
+        let bench_ids: Vec<i64> = session
+            .get("benchChampions")
+            .and_then(|v| v.as_array())
+            .map(|bench| {
+                bench
+                    .iter()
+                    .filter_map(|c| c.get("championId").and_then(|v| v.as_i64()))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let (target, just_paused) =
+            decide_aram_bench_grab(session_id, current, &bench_ids, &cfg.aram_wishlist);
+        if just_paused {
+            crate::notify_desktop(crate::DesktopNoticePayload {
+                title: "已暂停本局替补秒抢".into(),
+                detail: Some("检测到你手动换了英雄，本局不再自动换回".into()),
+                badge: Some("替补秒抢".into()),
+                tone: Some("info".into()),
+                champion_id: current,
+            });
+        }
+        if let Some(wanted) = target {
+            if !cfg!(test) {
+                let delay_ms = random_human_delay_ms(HumanDelayKind::AramBenchSwap);
+                tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+            }
+            if grab_aram_bench_champion(lcu, cred, wanted).await.is_ok() {
+                record_aram_bench_grabbed(session_id, wanted);
+                crate::notify_desktop(crate::DesktopNoticePayload {
+                    title: "已换入替补英雄".into(),
+                    detail: Some("大乱斗替补席秒抢成功".into()),
+                    badge: Some("替补秒抢".into()),
+                    tone: Some("success".into()),
+                    champion_id: Some(wanted),
+                });
             }
         }
     }
@@ -1880,5 +1970,36 @@ mod tests {
             900 + 150
         );
         assert_eq!(broadcast_delay_ms(&self_cell2, &members_self_second), 900);
+    }
+
+    #[test]
+    fn aram_bench_grab_pauses_after_manual_swap_and_resets_next_session() {
+        let mut state = AramGrabState::default();
+        let wishlist = [55, 11, 17];
+
+        // 1. 候选 #2 在替补席，自动换入
+        assert_eq!(
+            decide_aram_bench_grab_with(&mut state, 1001, Some(99), &[11], &wishlist),
+            (Some(11), false)
+        );
+        state.last_grabbed = Some(11);
+        state.seen_wishlist = true;
+        state.grabbed.push(11);
+
+        // 2. 玩家自己想换别的英雄（如 999），11 回到替补席：立刻暂停本局秒抢，不再反复抢回 11
+        assert_eq!(
+            decide_aram_bench_grab_with(&mut state, 1001, Some(999), &[11, 55], &wishlist),
+            (None, true)
+        );
+        assert_eq!(
+            decide_aram_bench_grab_with(&mut state, 1001, Some(999), &[11, 55], &wishlist),
+            (None, false)
+        );
+
+        // 3. 下一局（session_id 变化）自动恢复正常
+        assert_eq!(
+            decide_aram_bench_grab_with(&mut state, 1002, Some(99), &[55], &wishlist),
+            (Some(55), false)
+        );
     }
 }

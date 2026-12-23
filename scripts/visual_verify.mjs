@@ -64,7 +64,7 @@ try {
 
   await page.getByRole("button", { name: "开始使用", exact: true }).click();
   // 2. 选禁自动化（独立主入口：2x2 对称面板 + 队内战报 + 按分路补位选禁）
-  await navClick("自动化");
+  await navClick("辅助");
   await page.screenshot({ path: path.join(outDir, "v2-02-autorules-dark.png") });
 
   // 确认切换「通用 / 上单 / 打野 / 中单 / 下路 / 辅助」时分路栏与自动选人卡片坐标 0px 位移
@@ -95,7 +95,7 @@ try {
   const microScrollIssues = [];
   for (const [width, height] of dpiViewports) {
     await page.setViewportSize({ width, height });
-    for (const label of ["对局", "战绩", "攻略", "自动化", "设置"]) {
+    for (const label of ["对局", "战绩", "攻略", "辅助", "设置"]) {
       await navClick(label);
       await page.waitForTimeout(180);
       const issue = await page.evaluate((tabLabel) => {
@@ -145,7 +145,7 @@ try {
     throw new Error("检测到页面微滚动条溢出: " + microScrollIssues.join("; "));
   }
   await page.setViewportSize({ width: 1220, height: 820 });
-  await navClick("自动化");
+  await navClick("辅助");
   await page.waitForTimeout(180);
 
   // 3. 战绩与车队（个人战绩 / 避坑名单）
@@ -219,7 +219,7 @@ try {
     对局: "prophet",
     战绩: "records",
     攻略: "library",
-    自动化: "authorules",
+    辅助: "authorules",
     设置: "settings",
   };
   for (const [label, slug] of Object.entries(minShots)) {
@@ -285,7 +285,7 @@ try {
     await page.setViewportSize({ width: vp.w, height: vp.h });
     await page.goto(url, { waitUntil: "networkidle" });
     await page.waitForTimeout(320);
-    for (const label of ["对局", "战绩", "攻略", "自动化", "设置"]) {
+    for (const label of ["对局", "战绩", "攻略", "辅助", "设置"]) {
       await navClick(label);
       await page.waitForTimeout(200);
       const overflow = await page.evaluate(() => {
@@ -320,7 +320,7 @@ try {
     for (const [w, h] of [[980, 680], [1080, 746], [1366, 768]]) {
       await previewPage.setViewportSize({ width: w, height: h });
       await previewPage.waitForTimeout(200);
-      for (const itemName of ["大厅战绩卡", "队友卡片", "海克斯三选一", "皮肤区英雄说明", "备战席胜率", "本局战力", "战况分析", "出装跟随"]) {
+      for (const itemName of ["大厅战绩卡", "队友卡片", "海克斯三选一", "皮肤区英雄说明", "备战席胜率", "本局战力", "战况分析"]) {
         await previewPage.getByRole("button", { name: new RegExp(itemName) }).first().click();
         await previewPage.waitForTimeout(120);
         for (const pageName of ["第一页", "第二页"]) {

@@ -241,8 +241,9 @@ export const OverlayWindow = () => {
           shell.toggleAttribute("data-short", wanted > h);
           lastSize = w + "/" + h;
           if (size.height !== h || w !== size.width) await win.setSize(new PhysicalSize(w, h));
-          const x = Math.max(area.position.x + 4, Math.min(pos.x, area.position.x + area.size.width - w - 4));
-          const y = Math.max(area.position.y + 4, Math.min(pos.y, area.position.y + area.size.height - h - 4));
+          const margin = Math.round(12 * scale);
+          const x = Math.max(area.position.x + margin, Math.min(pos.x, area.position.x + area.size.width - w - margin));
+          const y = Math.max(area.position.y + 8, Math.min(pos.y, area.position.y + area.size.height - h - 8));
           if (x !== pos.x || y !== pos.y) await win.setPosition(new PhysicalPosition(x, y));
           const saved = JSON.stringify({ x, y, w });
           if (localStorage.getItem("riftkit-panel-v3") !== saved) localStorage.setItem("riftkit-panel-v3", saved);
@@ -262,10 +263,13 @@ export const OverlayWindow = () => {
       try {
         const saved = JSON.parse(localStorage.getItem("riftkit-panel-v3") ?? "null");
         if (saved && [saved.w, saved.x, saved.y].every(Number.isFinite) && !(await win.isVisible())) {
-          // 旧版默认宽度偏窄（414 逻辑像素），读取旧存档时直接把宽度抬到新的舒适宽度
-          const minW = Math.round(480 * (window.devicePixelRatio || 1));
+          // 收窄悬浮窗舒适宽度至 400 逻辑像素，避免贴近或顶到屏幕左边缘
+          const dpr = window.devicePixelRatio || 1;
+          const minW = Math.round(320 * dpr);
+          const maxW = Math.round(400 * dpr);
+          const nextW = Math.max(minW, Math.min(saved.w, maxW));
           await win.setPosition(new PhysicalPosition(saved.x, saved.y));
-          await win.setSize(new PhysicalSize(Math.max(saved.w, minW), (await win.innerSize()).height));
+          await win.setSize(new PhysicalSize(nextW, (await win.innerSize()).height));
         }
       } catch { /* 无旧位置时使用启动默认值 */ }
       if (closed) return;

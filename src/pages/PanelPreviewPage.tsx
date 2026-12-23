@@ -6,7 +6,6 @@ import {
   LayoutGrid,
   Monitor,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
   Swords,
   Users,
@@ -38,8 +37,7 @@ type PreviewId =
   | "skin-info"
   | "bench-badges"
   | "tab-compact"
-  | "tab-detail"
-  | "build-follow";
+  | "tab-detail";
 
 type Group = {
   label: string;
@@ -71,7 +69,6 @@ const GROUPS: Group[] = [
     items: [
       { id: "tab-compact", name: "本局战力", when: "按住 Tab · 名字线简述 + 行首称号与段位（同时显示下方战况分析）", icon: <ShieldCheck className="h-4 w-4" /> },
       { id: "tab-detail", name: "战况分析", when: "按住 Tab · 计分板下方同宽长框（与名字线注释同屏）", icon: <Crosshair className="h-4 w-4" /> },
-      { id: "build-follow", name: "出装跟随", when: "回城 / 阵亡 / 复活后 15 秒 / 商店 · 左侧中部空区浮窗", icon: <ShoppingBag className="h-4 w-4" /> },
     ],
   },
 ];
@@ -85,7 +82,6 @@ const BRIEF: Record<PreviewId, string> = {
   "bench-badges": "大乱斗/斗魂备战席里，每个头像左上角是 T1~T5 档位角标，正下方一行小胜率（绿高红低），一眼看出该抢哪个。",
   "tab-compact": "局内按住 Tab 时，计分板上出现名字线注释（不弹独立窗口）：胜率与 KD 统一字号，左列写在玩家 ID 右侧留白处、右列紧贴 ID 左侧排在 KDA 上方，档位称号固定在每行行首外侧留白（敌方行左右镜像），称号内侧紧跟段位徽章（统一显示主段位：单双优先，单双未定级才回退灵活），不越出面板、不挡头像与召唤师技能。同一时间下方还会展开战况分析长框，松开 Tab 一起收起。",
   "tab-detail": "局内按住 Tab 时，与计分板名字线注释同屏展开：在计分板正下方展开一个比计分板略窄的长框，显示胜率预测、人头/经济/等级/存活/龙塔差值、现在怎么打、重点人物、针对出装、资源计时、选手成色（选人前侦察的大腿与软肋）以及带「我」标记和选人前胜率的五路对位。配置了 AI 模型后，「现在怎么打」下方还会显示 2 条实时 AI 建议；大乱斗 / 海斗 / 斗魂模式自动隐藏并过滤小龙、大龙、野怪等无关内容。",
-  "build-follow": "回城到达泉水、阵亡、复活后 15 秒内或打开商店时自动弹出（死亡期间一直在；Esc 收起商店/回城来源，F8 也可手动开关），浮在左侧中部空区，不挡顶部计时条、队友栏、技能栏与小地图；顶部提示行固定预留空间，复活/回城后在原地待满 5 秒才淡入提醒离开泉水；按局势/海克斯逐件推荐下一件装备。",
 };
 
 /**
@@ -93,16 +89,13 @@ const BRIEF: Record<PreviewId, string> = {
  * 测量：战况分析内容仅占 ~328px，原窗口 1123px 高严重空旷 → 压到 420px。
  */
 const TAB_DETAIL = tabDetailRect(2560, 1440);
-const BUILD_W = Math.round(2560 * 0.135);
 const PANEL_SIZES: Record<string, { w: number; h: number }> = {
   "tab-detail": { w: TAB_DETAIL.w, h: TAB_DETAIL.h },
-  "build-follow": { w: BUILD_W, h: Math.round((BUILD_W * 188) / 320) },
 };
 
-/** 面板在 2560×1440 屏幕上的真实左上角（与 hud.rs place_tactics/place_build_panel 一致） */
+/** 面板在 2560×1440 屏幕上的真实左上角（与 hud.rs place_tactics 一致） */
 const PANEL_RECT: Record<string, { x: number; y: number }> = {
   "tab-detail": { x: TAB_DETAIL.x, y: TAB_DETAIL.y },
-  "build-follow": { x: Math.round(2560 * 0.012), y: Math.round(1440 * 0.44) },
 };
 
 /** 逻辑画布 1600×900，映射到真实屏幕（DEMO_BOUNDS 与实机一致）的统一缩放系数 */
@@ -291,10 +284,7 @@ export const PanelPreviewPage = () => {
 
     const size = PANEL_SIZES[active];
     const rect = PANEL_RECT[active];
-    const url =
-      active === "tab-detail"
-        ? `${base}?mode=tactics-overlay&demo=1`
-        : `${base}?mode=build-overlay&demo=1`;
+    const url = `${base}?mode=tactics-overlay&demo=1`;
     if (page === "closeup") {
       return <PanelCloseup url={url} titleText={current?.name ?? active} size={size} />;
     }

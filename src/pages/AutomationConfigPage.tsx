@@ -1,7 +1,7 @@
 import { PowerNote } from "@/features/scoring/PowerNote";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { Button, InfoHint, Input, SectionCard, Switch } from "@/design-system/components";
+import { Button, InfoHint, Input, SectionCard, SegmentedControl, Switch } from "@/design-system/components";
 import { ChampionPicker } from "@/components/ChampionPicker";
 import { PickBanQuickConfig } from "@/features/automation/PickBanQuickConfig";
 import { ReportPreviewModal } from "@/features/automation/ReportPreviewModal";
@@ -10,6 +10,7 @@ import {
   applyHorseTierPreset,
   HORSE_TIER_LABEL_PRESETS,
 } from "@/features/scoring/engine";
+import { hotkeyLabel } from "@/features/hud/hotkeys";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 /**
@@ -19,6 +20,8 @@ import { getActiveAccount, useAppStore } from "@/stores/appStore";
 export const AutomationConfigPage = () => {
   const account = useAppStore(getActiveAccount);
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
+  const hudHotkeys = useAppStore((s) => s.hudHotkeys);
+  const setHudHotkeys = useAppStore((s) => s.setHudHotkeys);
   const pushToast = useAppStore((s) => s.pushToast);
 
   const cfg = account.prophetConfig;
@@ -56,10 +59,10 @@ export const AutomationConfigPage = () => {
   };
 
   return (
-    <div className="automation-grid grid min-h-0 flex-1 content-start items-start gap-3">
-      <div className="automation-column flex min-w-0 flex-col gap-3">
+    <div className="automation-grid grid min-h-0 flex-1 content-start items-start gap-2.5">
+      <div className="automation-column flex min-w-0 flex-col gap-2.5">
       <SectionCard title="选禁与自动化">
-        <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3 text-[13px] md:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-2.5 text-[13px] md:grid-cols-2">
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
               自动接受对局
@@ -108,26 +111,93 @@ export const AutomationConfigPage = () => {
       </SectionCard>
 
       <SectionCard title="游戏内提示">
-        <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3 text-[13px] md:grid-cols-2">
-          {([
-            [
-              "teamHud",
-              "选人界面战绩",
-              "仅选人阶段显示队友近期双胜率，点击头像可看近 30 场战绩；进入对局自动隐藏。",
-            ],
-            [
-              "haidouHud",
-              "海克斯强化推荐",
-              "海克斯大乱斗选人或局内弹出三选一卡片时，自动识别并标注评级与胜率（建议无边框模式）。",
-            ],
-          ] as const).map(([key, label, hint]) => (
-            <div key={key} className="flex items-center justify-between gap-3">
-              <InfoHint text={hint} label={`${label}说明`}>
-                <span className="cursor-default font-medium text-[var(--sg-ink-0)]">{label}</span>
-              </InfoHint>
-              <Switch checked={cfg[key]} onChange={(v) => handleToggle(key, v, label)} ariaLabel={label} />
+        <div className="rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-2.5 text-[13px]">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            {([
+              [
+                "teamHud",
+                "选人界面战绩",
+                "仅选人阶段显示队友近期双胜率，点击头像可看近 30 场战绩；进入对局自动隐藏。",
+              ],
+              [
+                "haidouHud",
+                "海克斯强化推荐",
+                "海克斯大乱斗选人或局内弹出三选一卡片时，自动识别并标注评级与胜率（建议无边框模式）。",
+              ],
+            ] as const).map(([key, label, hint]) => (
+              <div key={key} className="flex items-center gap-3 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1">
+                  {label}
+                  <InfoHint text={hint} label={`${label}说明`} />
+                </span>
+                <Switch checked={cfg[key]} onChange={(v) => handleToggle(key, v, label)} ariaLabel={label} />
+              </div>
+            ))}
+            <div className="flex items-center gap-3 whitespace-nowrap">
+              <span className="inline-flex items-center gap-1">
+                Tab 战况提示
+                <InfoHint
+                  text={`按住快捷键 ${hotkeyLabel(hudHotkeys.scoreboardVk)} 打开计分板时，显示段位/档位徽章与底部战况洞察条（含胜率、经济差、战术与针对出装）。`}
+                  label="Tab 战况提示说明"
+                />
+              </span>
+              <Switch
+                checked={hudHotkeys.inGameTipsEnabled && hudHotkeys.tabBadgesEnabled}
+                onChange={(next) => {
+                  setHudHotkeys({
+                    ...hudHotkeys,
+                    inGameTipsEnabled: next,
+                    tabBadgesEnabled: next,
+                  });
+                  pushToast({
+                    tone: next ? "success" : "info",
+                    title: `Tab 战况提示已${next ? "开启" : "关闭"}`,
+                  });
+                }}
+                ariaLabel="Tab 战况提示"
+              />
             </div>
-          ))}
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sg-divider)] pt-2">
+            <span className="inline-flex items-center gap-1">
+              闪现计时
+              <InfoHint
+                text={
+                  !hudHotkeys.spellTimerEnabled
+                    ? "已关闭敌方闪现等技能计时。"
+                    : hudHotkeys.spellTimerMode === "tab"
+                      ? `仅在按住 ${hotkeyLabel(hudHotkeys.scoreboardVk)} 打开计分板时显示敌方技能计时，松开收起。`
+                      : `进局后直接在小地图旁显示敌方技能计时（按 ${hotkeyLabel(hudHotkeys.spellTimerVk)} 收起/展开），按住 ${hotkeyLabel(hudHotkeys.scoreboardVk)} 也会显示。`
+                }
+                label="闪现计时说明"
+              />
+            </span>
+            <SegmentedControl
+              value={!hudHotkeys.spellTimerEnabled ? "off" : hudHotkeys.spellTimerMode}
+              onChange={(mode) => {
+                if (mode === "off") {
+                  setHudHotkeys({ ...hudHotkeys, spellTimerEnabled: false });
+                  pushToast({ tone: "info", title: "闪现计时已关闭" });
+                  return;
+                }
+                setHudHotkeys({
+                  ...hudHotkeys,
+                  spellTimerEnabled: true,
+                  spellTimerMode: mode,
+                });
+                pushToast({
+                  tone: "success",
+                  title: `闪现计时：${mode === "tab" ? "跟随 TAB" : "直接浮现"}`,
+                });
+              }}
+              options={[
+                { value: "direct", label: "直接浮现" },
+                { value: "tab", label: "跟随 TAB" },
+                { value: "off", label: "关闭" },
+              ]}
+            />
+          </div>
         </div>
       </SectionCard>
 

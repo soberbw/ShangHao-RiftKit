@@ -254,6 +254,18 @@ describe("局内海克斯三选一：只保留卡内评级块（不再有卡上�
     }
     expect(augmentCardBox({ width, height, draft: false }, cards, 3)).toBeNull();
   });
+
+  it("三张卡 OCR 识别中心靠太近时，仍强制一对一分槽、绝不叠在一起", () => {
+    const cards = [
+      { centerX: 0.41, centerY: 0.2 },
+      { centerX: 0.49, centerY: 0.2 },
+      { centerX: 0.56, centerY: 0.2 },
+    ];
+    const xs = cards.map((_, i) => augmentCardBox({ width: 1920, height: 1080, draft: false }, cards, i)!.info.x);
+    expect(new Set(xs).size).toBe(3);
+    expect(xs[0]).toBeLessThan(xs[1]);
+    expect(xs[1]).toBeLessThan(xs[2]);
+  });
 });
 
 describe("选人皮肤展示区英雄说明浮层", () => {

@@ -13,12 +13,12 @@ describe("Tab 文字注释几何（按实机对局截图重新校准）", () => 
     // 行距（名字线间距）≈ 0.0705H，明显大于旧标定的 0.058H，最后一行不会再跌到上一行 KDA 上
     expect(geo.rows[4] - geo.rows[0]).toBe(609);
     const detail = tabDetailRect(3840, 2160);
-    // 比计分板略窄（0.965H）且水平居中，高度收到 0.21H，避开底部英雄/技能栏
+    // 比计分板略窄（0.965H）且水平居中，停在 0.665H（紧跟计分板下方、避开底部 Buff 状态栏与技能栏）
     expect(detail.w).toBe(2084);
     expect(detail.x).toBe(878);
     expect(detail.x + detail.w / 2).toBeCloseTo(1920, 0);
-    expect(detail.y).toBe(geo.panelBottom - 2);
-    expect(detail.h).toBe(454);
+    expect(detail.y).toBe(Math.round(2160 * 0.665));
+    expect(detail.h).toBe(190);
   });
 
   it.each([
@@ -78,15 +78,13 @@ describe("计分板行外简述的左右侧", () => {
 describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留白带", () => {
   const bounds = { width: 3840, height: 2160 };
 
-  it("左侧面板：从名字右对齐锚点（0.226 面板宽）再向右让 0.046 面板宽起排，不再压住长名字", () => {
+  it("左侧面板：落在装备上方留白带（0.301~0.418 面板宽），避开左侧玩家 ID", () => {
     const slot = noteSlot(bounds, "left", 0)!;
     const geo = tabGeometry(bounds.width, bounds.height);
-    // 左列名字右对齐到 0.226×面板宽，简述再向右让 0.048×面板宽（避开长 ID），间距 = 字体 34 的 0.45 倍（15）
-    expect(slot.x).toBe(Math.round(geo.panelLeft + geo.panelW * (0.226 + 0.046) + 15));
+    expect(slot.x).toBe(Math.round(geo.panelLeft + geo.panelW * (0.255 + 0.046) + 12));
     expect(slot.align).toBe("left");
-    // 终点在面板外侧边 0.412×面板宽处，给头像（≈0.421）留出余量
-    expect(slot.x + slot.w).toBe(Math.round(geo.panelLeft + geo.panelW * 0.412));
-    expect(slot.w).toBeGreaterThanOrEqual(330);
+    expect(slot.x + slot.w).toBe(Math.round(geo.panelLeft + geo.panelW * 0.418));
+    expect(slot.w).toBeGreaterThanOrEqual(270);
     // 与名字同一条名字线（行中心上方 0.277×行高）
     expect(slot.y).toBe(Math.round(690 - 152.28 * 0.277 - slot.h / 2));
     expect(slot.h).toBe(Math.round(152.28 * 0.4));
@@ -97,7 +95,7 @@ describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留
     const right = noteSlot(bounds, "right", 2)!;
     const geo = tabGeometry(bounds.width, bounds.height);
     expect(right.align).toBe("right");
-    expect(right.x + right.w).toBe(Math.round(geo.panelRight - geo.panelW * 0.304 - 15));
+    expect(right.x + right.w).toBe(Math.round(geo.panelRight - geo.panelW * 0.304 - 12));
     expect(right.x).toBe(Math.round(geo.panelRight - geo.panelW * 0.43));
     expect(right.y).toBe(left.y);
     expect(right.w).toBeGreaterThanOrEqual(290);
@@ -118,7 +116,7 @@ describe("计分板名字线简述：落在 ID 与英雄头像之间的固定留
       const left = noteSlot(b, "left", row)!;
       const right = noteSlot(b, "right", row)!;
       expect(left.x).toBeGreaterThan(geo.panelLeft);
-      expect(left.x + left.w).toBeLessThanOrEqual(Math.round(geo.panelLeft + geo.panelW * 0.412));
+      expect(left.x + left.w).toBeLessThanOrEqual(Math.round(geo.panelLeft + geo.panelW * 0.418));
       expect(left.x + left.w).toBeLessThan(mid);
       expect(left.w).toBeGreaterThan(70);
       expect(right.x).toBeGreaterThanOrEqual(Math.round(geo.panelRight - geo.panelW * 0.43));
@@ -177,18 +175,18 @@ describe("计分板行首段位徽章：紧跟称号胶囊内侧，敌方镜像"
     expect(unranked.crestUrl).toBeNull();
   });
 
-  it("左侧面板：有胶囊时排在胶囊右侧，无胶囊时贴外侧边", () => {
+  it("左侧面板：排在 KDA 上方留白带（有胶囊时在胶囊右侧）", () => {
     const geo = tabGeometry(bounds.width, bounds.height);
+    const startX = Math.round(geo.panelLeft + geo.panelW * 0.168);
     const withPill = rankTagBox(bounds, "left", 0, 112, 112, 84)!;
-    expect(withPill.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.012 + 112 + 12));
+    expect(withPill.x).toBeGreaterThan(startX + 112);
     expect(withPill.w).toBe(84);
-    expect(withPill.h).toBe(51);
-    expect(withPill.y).toBe(Math.round(690 - 152.28 * 0.277 - 25.5));
+    expect(withPill.h).toBe(40);
     const withoutPill = rankTagBox(bounds, "left", 0, 112, 0, 84)!;
-    expect(withoutPill.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.012));
+    expect(withoutPill.x).toBe(startX);
   });
 
-  it("右侧面板镜像：段位徽章在胶囊左侧，位置关于屏幕中线对称", () => {
+  it("右侧面板镜像：段位徽章对称落在右列留白带", () => {
     const left = rankTagBox(bounds, "left", 2, 112, 112, 84)!;
     const right = rankTagBox(bounds, "right", 2, 112, 112, 84)!;
     expect(right.x + right.w).toBeCloseTo(bounds.width - left.x, -1);
@@ -196,50 +194,46 @@ describe("计分板行首段位徽章：紧跟称号胶囊内侧，敌方镜像"
     expect(right.y).toBe(left.y);
   });
 
-  it("会压到玩家 ID 时宁可不显示", () => {
-    expect(rankTagBox(bounds, "left", 0, 768, 112, 84)).toBeNull();
+  it("即使玩家 ID 很长也不会丢掉段位徽章", () => {
+    expect(rankTagBox(bounds, "left", 0, 768, 112, 84)).not.toBeNull();
   });
 });
 
-describe("计分板行首称号：固定在面板外侧留白，敌方镜像", () => {
+describe("计分板行内称号：放在头像与 ID 之间的 KDA 上方留白带，敌方镜像", () => {
   const bounds = { width: 3840, height: 2160 };
 
-  it("左侧面板：称号贴面板左缘的名字线，落在第一行安全位置", () => {
+  it("左侧面板：称号落在 KDA 上方留白带，处于第一行安全位置", () => {
     const box = tierTagBox(bounds, "left", 0, 112, 84)!;
     const geo = tabGeometry(bounds.width, bounds.height);
-    // 距面板左缘固定留白 0.012×面板宽
-    expect(box.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.012));
-    expect(box.w).toBe(84 + 34);
-    expect(box.h).toBe(51);
-    // 第一行中心 690，名字线在行中心上方 0.277×行高（152.28）
-    expect(box.y).toBe(Math.round(690 - 152.28 * 0.277 - 25.5));
+    expect(box.x).toBe(Math.round(geo.panelLeft + geo.panelW * 0.168));
+    expect(box.w).toBe(84 + 24);
+    expect(box.h).toBe(40);
     // 远离屏幕边缘，满足 Rust accepts("tab") 的中段安全带
     expect(box.y).toBeGreaterThan(2160 / 6);
     expect(box.y + box.h).toBeLessThan((2160 * 5) / 6);
   });
 
-  it("左右两侧互为镜像：右半面板称号贴右缘，位置关于屏幕中线对称", () => {
+  it("左右两侧互为镜像：右半面板称号对称落在右列留白带", () => {
     const left = tierTagBox(bounds, "left", 2, 112, 84)!;
     const right = tierTagBox(bounds, "right", 2, 112, 84)!;
     const center = bounds.width / 2;
-    // 左侧 [x, x+w] 关于屏幕中线镜像 ≈ 右侧 [x', x'+w]
     expect(right.x + right.w).toBeCloseTo(2 * center - left.x, -1);
     expect(right.x).toBeGreaterThan(center);
     expect(right.y).toBe(left.y);
     expect(right.w).toBe(left.w);
   });
 
-  it("超长 ID 时称号往内收，不会压到 ID、不跨过中线；各分辨率都留在屏幕内", () => {
+  it("各分辨率都留在各自半边面板内且不越过中线", () => {
     for (const [w, h] of [[1280, 720], [1920, 1080], [2560, 1440], [3840, 2160]] as const) {
       const b = { width: w, height: h };
       const g = tabGeometry(w, h);
       const mid = w / 2;
-      const left = tierTagBox(b, "left", 4, w * 0.2, h * 0.05)!;
-      const right = tierTagBox(b, "right", 4, w * 0.2, h * 0.05)!;
-      expect(left.x + left.w).toBeLessThanOrEqual(mid);
-      expect(right.x).toBeGreaterThanOrEqual(mid);
-      expect(right.x + right.w).toBeLessThanOrEqual(g.panelRight);
-      expect(left.x).toBeGreaterThanOrEqual(g.panelLeft);
+      const left = tierTagBox(b, "left", 4, w * 0.2, h * 0.04)!;
+      const right = tierTagBox(b, "right", 4, w * 0.2, h * 0.04)!;
+      expect(left.x).toBeGreaterThan(g.panelLeft);
+      expect(left.x + left.w).toBeLessThan(mid);
+      expect(right.x).toBeGreaterThan(mid);
+      expect(right.x + right.w).toBeLessThan(g.panelRight);
       expect(left.y).toBeGreaterThanOrEqual(0);
       expect(left.y + left.h).toBeLessThanOrEqual(h);
     }

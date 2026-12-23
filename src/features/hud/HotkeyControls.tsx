@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Eye, Keyboard, Settings2 } from "lucide-react";
-import { Button, SectionCard, SegmentedControl, Switch } from "@/design-system/components";
+import { Button, SectionCard, Switch } from "@/design-system/components";
 import { useAppStore } from "@/stores/appStore";
 import {
   DEFAULT_HUD_HOTKEYS,
@@ -36,7 +36,6 @@ export const HudHotkeyStrip = ({ demo = false }: { demo?: boolean } = {}) => {
   const navigate = useAppStore((s) => s.navigate);
   const hudHotkeys = demo ? DEFAULT_HUD_HOTKEYS : stored;
   const scoreboard = hotkeyLabel(hudHotkeys.scoreboardVk);
-  const build = hotkeyLabel(hudHotkeys.buildVk);
   const spellTimer = hotkeyLabel(hudHotkeys.spellTimerVk);
 
   const divider = <span aria-hidden className="hidden h-3.5 w-px shrink-0 bg-[var(--sg-divider)] sm:block" />;
@@ -55,15 +54,13 @@ export const HudHotkeyStrip = ({ demo = false }: { demo?: boolean } = {}) => {
       </div>
       {divider}
       <div className="flex items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">
-        <Keycap faint={!hudHotkeys.enabled}>{build}</Keycap>
-        <span>出装跟随</span>
-      </div>
-      {divider}
-      <div className="flex items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">
-        <Keycap faint={!hudHotkeys.enabled}>
-          {hudHotkeys.spellTimerMode === "tab" ? "Tab" : spellTimer}
+        <Keycap faint={!hudHotkeys.enabled || !hudHotkeys.spellTimerEnabled}>
+          {!hudHotkeys.spellTimerEnabled ? "关" : hudHotkeys.spellTimerMode === "tab" ? "Tab" : spellTimer}
         </Keycap>
-        <span>敌方技能计时{hudHotkeys.spellTimerMode === "tab" ? "（跟随 Tab）" : ""}</span>
+        <span>
+          敌方技能计时
+          {!hudHotkeys.spellTimerEnabled ? "（已关闭）" : hudHotkeys.spellTimerMode === "tab" ? "（跟随 Tab）" : ""}
+        </span>
       </div>
       <div className="ml-auto flex items-center gap-1">
         <button
@@ -136,36 +133,16 @@ export const HudHotkeySettings = () => {
         </div>
       }
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-fill-1)] px-3 py-2.5">
-        <div className="min-w-0">
-          <div className="text-[12px] font-semibold text-[var(--sg-ink-0)]">敌方技能计时怎么显示</div>
-          <p className="mt-0.5 text-[11px] leading-[16px] text-[var(--sg-ink-2)]">
-            {hudHotkeys.spellTimerMode === "tab"
-              ? "按住 Tab 时和本局战力一起出现在右侧（小地图上方），松开 Tab 一起收起。"
-              : `进游戏后直接浮在右侧（小地图上方），点技能图标记冷却；按 ${hotkeyLabel(hudHotkeys.spellTimerVk)} 收起 / 再按展开，按键会写在计时栏顶部。`}
-          </p>
-        </div>
-        <SegmentedControl
-          value={hudHotkeys.spellTimerMode}
-          onChange={(spellTimerMode) => {
-            if (!hudHotkeys.enabled) return;
-            setHudHotkeys({ ...hudHotkeys, spellTimerMode });
-          }}
-          options={[
-            { value: "direct", label: "直接浮现" },
-            { value: "tab", label: "跟随 TAB" },
-          ]}
-        />
-      </div>
       <div className="flex flex-wrap items-center gap-2">
         {HUD_HOTKEY_ACTIONS.map((action) => {
           const vk = hudHotkeys[HOTKEY_FIELD[action.id]];
           const active = capturing === action.id;
+          const disabled = !hudHotkeys.enabled || (action.id === "spellTimer" && !hudHotkeys.spellTimerEnabled);
           return (
             <button
               key={action.id}
               type="button"
-              disabled={!hudHotkeys.enabled}
+              disabled={disabled}
               title={action.description}
               aria-label={`修改${action.label}快捷键`}
               onClick={() => setCapturing(active ? null : action.id)}
@@ -180,7 +157,7 @@ export const HudHotkeySettings = () => {
                 {active ? (
                   <span className="text-[11px] font-medium text-[var(--sg-blue-deep)]">请按任意键…</span>
                 ) : (
-                  <Keycap faint={!hudHotkeys.enabled}>{hotkeyLabel(vk)}</Keycap>
+                  <Keycap faint={disabled}>{hotkeyLabel(vk)}</Keycap>
                 )}
               </span>
             </button>

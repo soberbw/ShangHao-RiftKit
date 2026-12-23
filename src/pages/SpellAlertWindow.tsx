@@ -98,10 +98,10 @@ export const SpellAlertWindow = () => {
   return (
     <div
       key={alert.epoch}
-      className="sg-spell-alert relative flex h-screen w-screen select-none items-center gap-3 overflow-hidden rounded-[14px] border-2 border-[var(--hud-gold)] bg-[var(--hud-start)] px-4 text-[var(--hud-ink)]"
+      className="sg-spell-alert relative flex h-screen w-screen select-none items-center gap-3 overflow-hidden rounded-[12px] border border-[var(--hud-gold)]/55 bg-[var(--hud-start)] px-4 text-[var(--hud-ink)] shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
       aria-label={spellAlertText(alert)}
     >
-      <span className="sg-spell-alert-icon relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[var(--hud-gold)] bg-[var(--hud-end)]">
+      <span className="sg-spell-alert-icon relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--hud-gold)]/65 bg-[var(--hud-end)]">
         <img
           src={getSpellIconUrl(alert.spellId)}
           alt=""
