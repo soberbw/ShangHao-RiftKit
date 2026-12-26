@@ -3357,7 +3357,7 @@ dependencies = [
 
 [[package]]
 name = "shanghao-lol"
-version = "0.8.27"
+version = "0.8.28"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
