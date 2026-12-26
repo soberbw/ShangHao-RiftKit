@@ -37,6 +37,7 @@ describe("局内快捷键", () => {
       inGameTipsEnabled: true,
       tabBadgesEnabled: true,
       spellTimerMode: "direct",
+      deathDouyinEnabled: false,
       spellTimerVk: 0x76,
       spellTimerF7Migrated: true,
     });
@@ -55,6 +56,7 @@ describe("局内快捷键", () => {
       inGameTipsEnabled: true,
       tabBadgesEnabled: true,
       spellTimerMode: "direct",
+      deathDouyinEnabled: false,
       spellTimerVk: 0x76,
       spellTimerF7Migrated: true,
     });
@@ -76,6 +78,7 @@ describe("局内快捷键", () => {
       inGameTipsEnabled: true,
       tabBadgesEnabled: true,
       spellTimerMode: "direct",
+      deathDouyinEnabled: false,
       spellTimerVk: 0x76,
       spellTimerF7Migrated: true,
     });
@@ -86,6 +89,7 @@ describe("局内快捷键", () => {
     expect(normalizeHotkeys({ spellTimerMode: "weird", spellTimerVk: 999 })).toMatchObject({
       spellTimerEnabled: true,
       spellTimerMode: "direct",
+      deathDouyinEnabled: false,
       spellTimerVk: 0x76,
     });
   });

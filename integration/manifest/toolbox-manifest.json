@@ -6,7 +6,7 @@
   "category": "game-assistant",
   "summary": "上号生态内的独立英雄联盟国服工具：选人期对战洞察、选禁自动化、战绩与资料图鉴、宿主联动。",
   "publisher": "ShangHao Tools",
-  "appVersion": "0.8.27",
+  "appVersion": "0.8.28",
   "platform": "windows",
   "arch": "x86_64",
   "minHostProtocolVersion": "1.0",

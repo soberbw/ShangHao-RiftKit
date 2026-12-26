@@ -226,6 +226,182 @@ static IN_GAME_TIPS_ENABLED: AtomicBool = AtomicBool::new(true);
 static TAB_BADGES_ENABLED: AtomicBool = AtomicBool::new(true);
 /// 敌方技能计时显示模式：false = 直接浮现（默认，热键收起/展开），true = 跟随 Tab 显示
 static SPELL_TIMER_TAB_MODE: AtomicBool = AtomicBool::new(false);
+/// 阵亡刷抖音开关：true = 阵亡自动弹出抖音推荐流并播放，复活后自动关闭并切回游戏
+static DEATH_DOUYIN_ENABLED: AtomicBool = AtomicBool::new(false);
+/// 最近一次有效的游戏客户端窗口句柄（抖音在前台时也不会被清零，用于复活后切回游戏）
+static LAST_GAME_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static DEATH_DOUYIN_STATE: Mutex<DeathDouyinState> = Mutex::new(DeathDouyinState {
+    prev_dead: false,
+    shown: false,
+});
+
+#[derive(Clone, Copy)]
+struct DeathDouyinState {
+    prev_dead: bool,
+    shown: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum DeathDouyinAction {
+    None,
+    Open,
+    Close { restore_game: bool },
+}
+
+fn decide_death_douyin(
+    state: &mut DeathDouyinState,
+    enabled: bool,
+    in_game: bool,
+    dead: bool,
+) -> DeathDouyinAction {
+    if !enabled || !in_game {
+        let was_shown = state.shown;
+        state.prev_dead = false;
+        state.shown = false;
+        return if was_shown {
+            DeathDouyinAction::Close {
+                restore_game: false,
+            }
+        } else {
+            DeathDouyinAction::None
+        };
+    }
+    if dead {
+        if !state.prev_dead {
+            state.prev_dead = true;
+            state.shown = true;
+            return DeathDouyinAction::Open;
+        }
+        return DeathDouyinAction::None;
+    }
+    let was_shown = state.shown;
+    state.prev_dead = false;
+    state.shown = false;
+    if was_shown {
+        DeathDouyinAction::Close { restore_game: true }
+    } else {
+        DeathDouyinAction::None
+    }
+}
+
+const DEATH_DOUYIN_URL: &str = "https://www.douyin.com/?recommend=1";
+
+fn focus_game_hwnd(raw: usize) {
+    if raw == 0 {
+        return;
+    }
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        BringWindowToTop, IsIconic, IsWindow, SetForegroundWindow, ShowWindow, SW_RESTORE,
+    };
+    let hwnd = HWND(raw as *mut core::ffi::c_void);
+    unsafe {
+        if !IsWindow(Some(hwnd)).as_bool() {
+            return;
+        }
+        if IsIconic(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+        }
+        let _ = BringWindowToTop(hwnd);
+        let _ = SetForegroundWindow(hwnd);
+    }
+}
+
+fn foreground_title_contains(needle: &str, game_hwnd: usize) -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowTextW};
+    unsafe {
+        let fg = GetForegroundWindow();
+        if fg.0.is_null() || (game_hwnd != 0 && fg.0 as usize == game_hwnd) {
+            return false;
+        }
+        let mut buf = [0u16; 256];
+        let len = GetWindowTextW(fg, &mut buf);
+        if len <= 0 {
+            return false;
+        }
+        String::from_utf16_lossy(&buf[..len as usize]).contains(needle)
+    }
+}
+
+fn send_ctrl_w() {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VIRTUAL_KEY,
+        VK_CONTROL,
+    };
+    let key = |vk: VIRTUAL_KEY, flags| INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: vk,
+                wScan: 0,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: 0,
+            },
+        },
+    };
+    let inputs = [
+        key(VK_CONTROL, Default::default()),
+        key(VIRTUAL_KEY(0x57), Default::default()), // 'W'
+        key(VIRTUAL_KEY(0x57), KEYEVENTF_KEYUP),
+        key(VK_CONTROL, KEYEVENTF_KEYUP),
+    ];
+    unsafe {
+        let _ = SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
+    }
+}
+
+fn open_death_douyin(_app: &tauri::AppHandle) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let _ = std::process::Command::new("cmd")
+            .creation_flags(CREATE_NO_WINDOW)
+            .args(["/C", "start", "", DEATH_DOUYIN_URL])
+            .spawn();
+    }
+}
+
+fn close_death_douyin(_app: &tauri::AppHandle, restore_game_hwnd: usize) {
+    std::thread::spawn(move || {
+        // 仅当前台窗口确实是抖音标签页时，才发送 Ctrl+W 关掉该标签页并停止播放，避免误关其他页面
+        if foreground_title_contains("抖音", restore_game_hwnd) {
+            send_ctrl_w();
+            std::thread::sleep(std::time::Duration::from_millis(80));
+        }
+        if restore_game_hwnd != 0 {
+            focus_game_hwnd(restore_game_hwnd);
+        }
+    });
+}
+
+fn sync_death_douyin(app: &tauri::AppHandle, in_game: bool, dead: bool) {
+    let enabled = DEATH_DOUYIN_ENABLED.load(Ordering::Relaxed);
+    let action = {
+        let mut guard = DEATH_DOUYIN_STATE.lock().unwrap();
+        decide_death_douyin(&mut guard, enabled, in_game, dead)
+    };
+    match action {
+        DeathDouyinAction::None => {}
+        DeathDouyinAction::Open => {
+            crate::game_ui::diag("douyin", "self dead -> open death-douyin");
+            open_death_douyin(app);
+        }
+        DeathDouyinAction::Close { restore_game } => {
+            let hwnd = if restore_game {
+                LAST_GAME_HWND.load(Ordering::Relaxed)
+            } else {
+                0
+            };
+            crate::game_ui::diag(
+                "douyin",
+                &format!("close death-douyin restore_game={restore_game} hwnd={hwnd}"),
+            );
+            close_death_douyin(app, hwnd);
+        }
+    }
+}
 /// 直接浮现模式下收起/展开计时栏的按键（默认 F7，避开游戏 F9 锁屏），以及给前端显示的键名
 static USER_SPELL_VK: AtomicI32 = AtomicI32::new(0x76);
 static SPELL_TIMER_KEY_LABEL: Mutex<String> = Mutex::new(String::new());
@@ -587,6 +763,7 @@ pub fn set_hotkeys(
     in_game_tips_enabled: bool,
     tab_badges_enabled: bool,
     spell_timer_tab_mode: bool,
+    death_douyin_enabled: bool,
     spell_timer_key_label: &str,
 ) {
     HOTKEYS_ENABLED.store(enabled, Ordering::Relaxed);
@@ -597,6 +774,7 @@ pub fn set_hotkeys(
     IN_GAME_TIPS_ENABLED.store(in_game_tips_enabled, Ordering::Relaxed);
     TAB_BADGES_ENABLED.store(tab_badges_enabled, Ordering::Relaxed);
     SPELL_TIMER_TAB_MODE.store(spell_timer_tab_mode, Ordering::Relaxed);
+    DEATH_DOUYIN_ENABLED.store(death_douyin_enabled, Ordering::Relaxed);
     if let Ok(mut label) = SPELL_TIMER_KEY_LABEL.lock() {
         *label = spell_timer_key_label.trim().chars().take(12).collect();
     }
@@ -1770,6 +1948,9 @@ pub fn track(
             });
             if frame.as_ref().is_some_and(|f| f.tab && !f.draft) {
                 GAME_HWND.store(client, Ordering::Relaxed);
+                if client != 0 {
+                    LAST_GAME_HWND.store(client, Ordering::Relaxed);
+                }
             } else {
                 GAME_HWND.store(0, Ordering::Relaxed);
             }
@@ -1821,8 +2002,11 @@ pub fn track(
             if expired {
                 let _ = app.run_on_main_thread(clear_badges);
             }
-            // 预加载对局公开数据：进对局后就开始拉，面板一打开就是现成的，不出现「加载中」
-            if in_game && frame.is_some() {
+            // 预加载对局公开数据：进对局后就开始拉，面板一打开就是现成的，不出现「加载中」；
+            // 阵亡刷抖音开启且已阵亡时，即使抖音窗口抢走了前台焦点也要继续轮询以检测复活
+            let keep_douyin_poll = DEATH_DOUYIN_ENABLED.load(Ordering::Relaxed)
+                && LIVE_SELF_DEAD.load(Ordering::Relaxed);
+            if in_game && (frame.is_some() || keep_douyin_poll) {
                 let due = live_at
                     .map(|t| t.elapsed() >= Duration::from_millis(1100))
                     .unwrap_or(true);
@@ -1830,11 +2014,15 @@ pub fn track(
                     live_at = Some(Instant::now());
                     match lcu.live_all_game_data().await {
                         Ok(data) => {
-                            if let Some(dead) = self_is_dead(&data) {
+                            let dead_now = self_is_dead(&data);
+                            if let Some(dead) = dead_now {
                                 LIVE_SELF_DEAD.store(dead, Ordering::Relaxed);
                             }
                             LIVE_CAN_RECALL.store(game_allows_recall(&data), Ordering::Relaxed);
                             LIVE_GAME_READY.store(true, Ordering::Relaxed);
+                            if let Some(dead) = dead_now {
+                                sync_death_douyin(&app, true, dead);
+                            }
                             let _ = app.emit_to("tactics-overlay", "riftkit://live-game", &data);
                             let _ = app.emit_to("build-overlay", "riftkit://live-game", &data);
                             let _ = app.emit_to("spell-dock", "riftkit://live-game", &data);
@@ -1847,6 +2035,8 @@ pub fn track(
                 LIVE_SELF_DEAD.store(false, Ordering::Relaxed);
                 LIVE_CAN_RECALL.store(true, Ordering::Relaxed);
                 LIVE_GAME_READY.store(false, Ordering::Relaxed);
+                LAST_GAME_HWND.store(0, Ordering::Relaxed);
+                sync_death_douyin(&app, false, false);
                 clear_spell_timers();
             }
             // 帧变化立刻广播（不再等轮询计数），其余时间按节拍心跳兜底重发
@@ -2910,4 +3100,44 @@ fn spell_dock_rect_sits_left_of_minimap_and_alert_is_top_60_percent() {
     assert_eq!(ax + aw / 2, (1920.0_f64 * 0.60).round() as i32);
     assert_eq!(ay, (1080.0_f64 * 0.105).round() as i32);
     assert!(ay < 1080 / 3);
+}
+
+#[test]
+fn death_douyin_opens_on_death_closes_on_respawn_and_respects_manual_close() {
+    let mut state = DeathDouyinState {
+        prev_dead: false,
+        shown: false,
+    };
+    // 未开启时不动作
+    assert_eq!(
+        decide_death_douyin(&mut state, false, true, true),
+        DeathDouyinAction::None
+    );
+    // 开启且阵亡：首次进入死亡触发打开
+    assert_eq!(
+        decide_death_douyin(&mut state, true, true, true),
+        DeathDouyinAction::Open
+    );
+    // 同一波死亡期间不重复弹出（就算用户手动关掉也不反复弹）
+    assert_eq!(
+        decide_death_douyin(&mut state, true, true, true),
+        DeathDouyinAction::None
+    );
+    // 复活：关闭抖音并切回游戏
+    assert_eq!(
+        decide_death_douyin(&mut state, true, true, false),
+        DeathDouyinAction::Close { restore_game: true }
+    );
+    // 再次阵亡：重新打开
+    assert_eq!(
+        decide_death_douyin(&mut state, true, true, true),
+        DeathDouyinAction::Open
+    );
+    // 对局结束：关闭抖音但不切回已退出的游戏
+    assert_eq!(
+        decide_death_douyin(&mut state, true, false, false),
+        DeathDouyinAction::Close {
+            restore_game: false
+        }
+    );
 }

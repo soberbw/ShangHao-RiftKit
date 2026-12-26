@@ -112,7 +112,7 @@ export const AutomationConfigPage = () => {
 
       <SectionCard title="游戏内提示">
         <div className="rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-2.5 text-[13px]">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="grid gap-x-4 gap-y-2 md:grid-cols-2">
             {([
               [
                 "teamHud",
@@ -125,7 +125,7 @@ export const AutomationConfigPage = () => {
                 "海克斯大乱斗选人或局内弹出三选一卡片时，自动识别并标注评级与胜率（建议无边框模式）。",
               ],
             ] as const).map(([key, label, hint]) => (
-              <div key={key} className="flex items-center gap-3 whitespace-nowrap">
+              <div key={key} className="flex items-center justify-between gap-3 whitespace-nowrap">
                 <span className="inline-flex items-center gap-1">
                   {label}
                   <InfoHint text={hint} label={`${label}说明`} />
@@ -133,7 +133,7 @@ export const AutomationConfigPage = () => {
                 <Switch checked={cfg[key]} onChange={(v) => handleToggle(key, v, label)} ariaLabel={label} />
               </div>
             ))}
-            <div className="flex items-center gap-3 whitespace-nowrap">
+            <div className="flex items-center justify-between gap-3 whitespace-nowrap">
               <span className="inline-flex items-center gap-1">
                 Tab 战况提示
                 <InfoHint
@@ -155,6 +155,26 @@ export const AutomationConfigPage = () => {
                   });
                 }}
                 ariaLabel="Tab 战况提示"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 whitespace-nowrap">
+              <span className="inline-flex items-center gap-1">
+                阵亡刷抖音
+                <InfoHint
+                  text="开启后，局内检测到自己阵亡时自动用默认浏览器打开抖音推荐流；复活后自动关闭抖音标签页并切回游戏。"
+                  label="阵亡刷抖音说明"
+                />
+              </span>
+              <Switch
+                checked={hudHotkeys.deathDouyinEnabled}
+                onChange={(next) => {
+                  setHudHotkeys({ ...hudHotkeys, deathDouyinEnabled: next });
+                  pushToast({
+                    tone: next ? "success" : "info",
+                    title: `阵亡刷抖音已${next ? "开启" : "关闭"}`,
+                  });
+                }}
+                ariaLabel="阵亡刷抖音"
               />
             </div>
           </div>

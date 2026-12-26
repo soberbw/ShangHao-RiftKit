@@ -1904,6 +1904,10 @@ fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(
         .and_then(|v| v.as_str())
         .map(|s| s == "tab")
         .unwrap_or(false);
+    let death_douyin_enabled = config
+        .get("deathDouyinEnabled")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
     let spell_key_label = config
         .get("spellTimerKeyLabel")
         .and_then(|v| v.as_str())
@@ -1917,6 +1921,7 @@ fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(
         tips_enabled,
         tab_badges_enabled,
         spell_tab_mode,
+        death_douyin_enabled,
         spell_key_label,
     );
     if !enabled {
@@ -3471,8 +3476,13 @@ pub fn run() {
                 place_overlay_toast(window.app_handle(), None, false);
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
-                // 只有主窗口才受「关闭即退出」控制；关闭悬浮窗只隐藏自身，不能连带退出整个工具箱
-                let is_main = window.label() == "main";
+                // 阵亡刷抖音窗口允许直接销毁关闭，绝不隐藏到后台继续放声音；
+                // 其他悬浮窗关闭只隐藏自身，主窗口受「关闭即退出」控制。
+                let label = window.label();
+                if label == "death-douyin" {
+                    return;
+                }
+                let is_main = label == "main";
                 if !is_main || !exit_flag_on_close.load(Ordering::Relaxed) {
                     api.prevent_close();
                     let _ = window.hide();
