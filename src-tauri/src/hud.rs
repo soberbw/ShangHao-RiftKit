@@ -371,7 +371,7 @@ fn focus_game_hwnd(raw: usize) {
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{
         BringWindowToTop, GetForegroundWindow, GetWindowThreadProcessId, IsIconic, IsWindow,
-        SetForegroundWindow, ShowWindow, SwitchToThisWindow, SW_RESTORE, SW_SHOW,
+        SetForegroundWindow, ShowWindow, SW_RESTORE,
     };
     let hwnd = HWND(raw as *mut core::ffi::c_void);
     unsafe {
@@ -390,12 +390,9 @@ fn focus_game_hwnd(raw: usize) {
             && windows_sys::Win32::System::Threading::AttachThreadInput(cur_tid, fg_tid, 1) != 0;
         if IsIconic(hwnd).as_bool() {
             let _ = ShowWindow(hwnd, SW_RESTORE);
-        } else {
-            let _ = ShowWindow(hwnd, SW_SHOW);
         }
         let _ = BringWindowToTop(hwnd);
         let _ = SetForegroundWindow(hwnd);
-        SwitchToThisWindow(hwnd, true);
         if attached {
             let _ = windows_sys::Win32::System::Threading::AttachThreadInput(cur_tid, fg_tid, 0);
         }
@@ -565,9 +562,12 @@ fn ensure_douyin_recommend_tab(browser_hwnd: usize, epoch: u64, initial_delay_ms
     if initial_delay_ms > 0 {
         std::thread::sleep(std::time::Duration::from_millis(initial_delay_ms));
     }
-    let mut logged_title = false;
+    let mut last_title = String::new();
     let mut ocr_attempts = 0u32;
-    for _ in 0..24 {
+    let mut clicked_count = 0u32;
+    // 最长等待约 18 秒，兼容部分用户网络较慢、首次白屏加载数秒后才跳到「抖音精选」的情况；
+    // 未出现「精选」前仅读取窗口标题，几乎零开销，且玩家一旦复活或关闭功能会立即退出
+    for _ in 0..40 {
         if DOUYIN_OPEN_EPOCH.load(Ordering::Relaxed) != epoch
             || !DEATH_DOUYIN_ENABLED.load(Ordering::Relaxed)
             || !LIVE_SELF_DEAD.load(Ordering::Relaxed)
@@ -586,19 +586,23 @@ fn ensure_douyin_recommend_tab(browser_hwnd: usize, epoch: u64, initial_delay_ms
             continue;
         }
         let title = String::from_utf16_lossy(&buf[..len as usize]);
-        if !logged_title {
-            crate::game_ui::diag("douyin", &format!("loaded title={title}"));
-            logged_title = true;
+        if title != last_title {
+            crate::game_ui::diag("douyin", &format!("title={title}"));
+            last_title = title.clone();
         }
-        if title.contains("记录美好生活") {
-            return;
-        }
-        if !title.contains("精选") && !title.contains("jingxuan") {
+        let is_jingxuan = title.contains("精选") || title.contains("jingxuan");
+        if !is_jingxuan {
+            // 已经点过「推荐」且标题不再是「精选」，说明已成功切到推荐页；
+            // 初次打开时 douyin.com 会短暂显示「抖音-记录美好生活」再重定向到「抖音精选」，所以未点过前不要提前退出
+            if clicked_count > 0 && title.contains("记录美好生活") {
+                crate::game_ui::diag("douyin", "confirmed switched to recommend");
+                return;
+            }
             std::thread::sleep(std::time::Duration::from_millis(450));
             continue;
         }
         ocr_attempts += 1;
-        if ocr_attempts > 8 {
+        if ocr_attempts > 12 || clicked_count >= 3 {
             return;
         }
         let mut rect = RECT::default();
@@ -624,8 +628,13 @@ fn ensure_douyin_recommend_tab(browser_hwnd: usize, epoch: u64, initial_delay_ms
             let cx = rx + (hit.center_x * rw as f64).round() as i32;
             let cy = ry + (hit.center_y * rh as f64).round() as i32;
             click_screen_point(cx, cy);
-            crate::game_ui::diag("douyin", &format!("auto-clicked 推荐 tab at ({cx}, {cy})"));
-            return;
+            clicked_count += 1;
+            crate::game_ui::diag(
+                "douyin",
+                &format!("auto-clicked 推荐 tab #{clicked_count} at ({cx}, {cy})"),
+            );
+            std::thread::sleep(std::time::Duration::from_millis(700));
+            continue;
         }
         let lines: Vec<&str> = cap.lines.iter().map(|l| l.text.trim()).collect();
         crate::game_ui::diag(
@@ -634,6 +643,124 @@ fn ensure_douyin_recommend_tab(browser_hwnd: usize, epoch: u64, initial_delay_ms
         );
         std::thread::sleep(std::time::Duration::from_millis(450));
     }
+}
+
+#[cfg(windows)]
+fn browser_audio_playing(hwnd: usize) -> Option<bool> {
+    use windows::core::Interface;
+    use windows::Win32::Media::Audio::{
+        eMultimedia, eRender, Endpoints::IAudioMeterInformation, IAudioSessionControl2,
+        IAudioSessionManager2, IMMDeviceEnumerator, ISimpleAudioVolume, MMDeviceEnumerator,
+    };
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, COINIT_MULTITHREADED,
+    };
+
+    let target_exe = window_exe_name(hwnd)?;
+    let target_pid = window_pid(hwnd);
+
+    let sample = || -> Option<bool> {
+        unsafe {
+            let hr = CoInitializeEx(None, COINIT_MULTITHREADED);
+            let need_uninit = hr.is_ok();
+            let result = (|| -> Option<bool> {
+                let enumerator: IMMDeviceEnumerator =
+                    CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).ok()?;
+                let device = enumerator
+                    .GetDefaultAudioEndpoint(eRender, eMultimedia)
+                    .ok()?;
+                let mgr: IAudioSessionManager2 = device.Activate(CLSCTX_ALL, None).ok()?;
+                let list = mgr.GetSessionEnumerator().ok()?;
+                let count = list.GetCount().ok()?;
+                let mut found_unmuted = false;
+                for i in 0..count {
+                    let Ok(ctrl) = list.GetSession(i) else {
+                        continue;
+                    };
+                    let Ok(ctrl2) = ctrl.cast::<IAudioSessionControl2>() else {
+                        continue;
+                    };
+                    let Ok(spid) = ctrl2.GetProcessId() else {
+                        continue;
+                    };
+                    if spid == 0 {
+                        continue;
+                    }
+                    let matched = spid == target_pid
+                        || process_exe_name_by_pid(spid).as_deref() == Some(target_exe.as_str());
+                    if !matched {
+                        continue;
+                    }
+                    let Ok(vol) = ctrl.cast::<ISimpleAudioVolume>() else {
+                        continue;
+                    };
+                    if vol.GetMute().ok().is_some_and(|m| m.as_bool()) {
+                        continue;
+                    }
+                    if vol.GetMasterVolume().ok().unwrap_or(0.0) <= 0.01 {
+                        continue;
+                    }
+                    found_unmuted = true;
+                    if let Ok(meter) = ctrl.cast::<IAudioMeterInformation>() {
+                        if meter.GetPeakValue().ok().unwrap_or(0.0) > 0.001 {
+                            return Some(true);
+                        }
+                    }
+                }
+                if found_unmuted {
+                    Some(false)
+                } else {
+                    None
+                }
+            })();
+            if need_uninit {
+                CoUninitialize();
+            }
+            result
+        }
+    };
+
+    match sample() {
+        Some(true) => Some(true),
+        Some(false) => {
+            std::thread::sleep(std::time::Duration::from_millis(160));
+            sample()
+        }
+        None => None,
+    }
+}
+
+#[cfg(windows)]
+fn process_exe_name_by_pid(pid: u32) -> Option<String> {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+    if pid == 0 {
+        return None;
+    }
+    unsafe {
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if handle.is_null() {
+            return None;
+        }
+        let mut buf = [0u16; 512];
+        let mut len = buf.len() as u32;
+        let ok = QueryFullProcessImageNameW(handle, 0, buf.as_mut_ptr(), &mut len);
+        CloseHandle(handle);
+        if ok == 0 || len == 0 {
+            return None;
+        }
+        let path = String::from_utf16_lossy(&buf[..len as usize]);
+        path.rsplit(['\\', '/'])
+            .next()
+            .map(|s| s.to_ascii_lowercase())
+    }
+}
+
+#[cfg(windows)]
+fn window_exe_name(raw: usize) -> Option<String> {
+    process_exe_name_by_pid(window_pid(raw))
 }
 
 fn is_visible_browser_window(raw: usize) -> bool {
@@ -672,13 +799,42 @@ fn is_visible_browser_window(raw: usize) -> bool {
         } else {
             String::new()
         };
-        cls.starts_with("Chrome_WidgetWin")
+        if !(cls.starts_with("Chrome_WidgetWin")
             || cls == "MozillaWindowClass"
-            || cls == "ApplicationFrameWindow"
-            || title.contains("抖音")
-            || title.to_lowercase().contains("douyin")
-            || title.contains("Chrome")
-            || title.contains("Edge")
+            || cls == "ApplicationFrameWindow")
+        {
+            return false;
+        }
+        // 只认真正的浏览器进程，防止把 Electron 客户端（如上号语音、微信等）误判成浏览器并调整尺寸
+        #[cfg(windows)]
+        {
+            let Some(exe) = window_exe_name(raw) else {
+                return false;
+            };
+            matches!(
+                exe.as_str(),
+                "chrome.exe"
+                    | "msedge.exe"
+                    | "firefox.exe"
+                    | "brave.exe"
+                    | "opera.exe"
+                    | "vivaldi.exe"
+                    | "browser.exe"
+                    | "360se.exe"
+                    | "360chrome.exe"
+                    | "360chromex.exe"
+                    | "qqbrowser.exe"
+                    | "sogouexplorer.exe"
+                    | "liebao.exe"
+                    | "centbrowser.exe"
+                    | "arc.exe"
+            )
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = title;
+            false
+        }
     }
 }
 
@@ -729,15 +885,20 @@ fn open_death_douyin(_app: &tauri::AppHandle) {
             resize_douyin_browser_window(existing);
             focus_game_hwnd(existing);
             let mut resumed = false;
-            if should_resume {
+            #[cfg(windows)]
+            {
                 use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
                 for _ in 0..15 {
                     std::thread::sleep(std::time::Duration::from_millis(40));
                     let fg = unsafe { GetForegroundWindow().0 as usize };
                     if fg == existing {
                         std::thread::sleep(std::time::Duration::from_millis(60));
-                        send_space_key();
-                        resumed = true;
+                        let audio = browser_audio_playing(existing);
+                        // 如果已经在播就不多按空格；如果已暂停（无论程序暂停还是用户手动暂停），就按空格开播
+                        if audio != Some(true) && (should_resume || audio == Some(false)) {
+                            send_space_key();
+                            resumed = true;
+                        }
                         break;
                     }
                 }
@@ -767,7 +928,8 @@ fn open_death_douyin(_app: &tauri::AppHandle) {
             DOUYIN_PAUSED_BY_US.store(false, Ordering::Relaxed);
             let game = LAST_GAME_HWND.load(Ordering::Relaxed);
             let self_pid = std::process::id();
-            for _ in 0..25 {
+            let mut found_browser = false;
+            for _ in 0..50 {
                 std::thread::sleep(std::time::Duration::from_millis(120));
                 if DOUYIN_OPEN_EPOCH.load(Ordering::Relaxed) != epoch {
                     break;
@@ -780,6 +942,7 @@ fn open_death_douyin(_app: &tauri::AppHandle) {
                     && fg_pid != self_pid
                     && is_visible_browser_window(fg)
                 {
+                    found_browser = true;
                     DOUYIN_BROWSER_HWND.store(fg, Ordering::Relaxed);
                     resize_douyin_browser_window(fg);
                     crate::game_ui::diag("douyin", &format!("opened browser hwnd={fg}"));
@@ -789,6 +952,10 @@ fn open_death_douyin(_app: &tauri::AppHandle) {
                     }
                     break;
                 }
+            }
+            if !found_browser && DOUYIN_OPEN_EPOCH.load(Ordering::Relaxed) == epoch {
+                let fg = unsafe { GetForegroundWindow().0 as usize };
+                crate::game_ui::diag("douyin", &format!("open browser timeout fg={fg}"));
             }
         }
     });
@@ -809,10 +976,22 @@ fn close_death_douyin(_app: &tauri::AppHandle, restore_game_hwnd: usize) {
                 || foreground_is_douyin_tab(restore_game_hwnd));
         // 复活时只暂停视频并切回游戏，不关闭标签页（方便待会继续看未看完的视频）
         if is_browser {
-            send_space_key();
+            let audio = {
+                #[cfg(windows)]
+                {
+                    browser_audio_playing(fg_before)
+                }
+                #[cfg(not(windows))]
+                {
+                    None
+                }
+            };
+            // 如果已经手动暂停（无声且未静音），就不再多按一次空格避免反而恢复播放；但仍记为待恢复，下次阵亡打开时自动开播
+            if audio != Some(false) {
+                send_space_key();
+                std::thread::sleep(std::time::Duration::from_millis(150));
+            }
             DOUYIN_PAUSED_BY_US.store(true, Ordering::Relaxed);
-            // 留足 150ms 让浏览器先处理完空格暂停，再把焦点切回游戏
-            std::thread::sleep(std::time::Duration::from_millis(150));
         }
         if restore_game_hwnd != 0 {
             focus_game_hwnd(restore_game_hwnd);
