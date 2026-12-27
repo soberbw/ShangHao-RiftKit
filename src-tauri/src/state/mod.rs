@@ -542,11 +542,12 @@ impl GameStateService {
                             Err(_) => {}
                         }
                     }
-                    let interval = if playing && !roster.is_empty() {
-                        Duration::from_secs(30)
-                    } else {
-                        LOBBY_SCOUT_INTERVAL
-                    };
+                    let interval =
+                        if playing && !roster.is_empty() && !roster_has_unscouted_slots(&roster) {
+                            Duration::from_secs(30)
+                        } else {
+                            LOBBY_SCOUT_INTERVAL
+                        };
                     if pending.is_none() && last_lobby_scout.is_none_or(|t| t.elapsed() >= interval)
                     {
                         last_lobby_scout = Some(Instant::now());
@@ -587,6 +588,17 @@ impl GameStateService {
             }
         });
     }
+}
+
+fn roster_has_unscouted_slots(roster: &[serde_json::Value]) -> bool {
+    roster.iter().any(|s| {
+        s.get("isAnonymous")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false)
+            || s.get("puuid")
+                .and_then(|v| v.as_str())
+                .is_none_or(|p| p.is_empty())
+    })
 }
 
 #[cfg(test)]

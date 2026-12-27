@@ -3074,6 +3074,27 @@ fn setup_webview_compat() {
     let _ = std::fs::write(&pending, b"");
 }
 
+fn cleanup_old_exe_backups() {
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let Some(dir) = exe.parent() else {
+        return;
+    };
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if name.contains(".exe.old.") || name.ends_with(".exe.old") {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+}
+
 pub fn run() {
     // 单实例必须在任何初始化之前判定：否则第二个实例会先打开数据库，
     // 再因为抢锁失败退出，期间可能与主实例的写入冲突。
@@ -3146,6 +3167,7 @@ pub fn run() {
         }
         // 清掉旧暂存包与半截下载，避免 updates 目录越积越多
         crate::updater::service::cleanup_stale_staging(&paths.data_dir);
+        cleanup_old_exe_backups();
     }
 
     let state_service = GameStateService::new(Arc::clone(&lcu));
