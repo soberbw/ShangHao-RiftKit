@@ -88,6 +88,9 @@ pub struct AutomationRulesConfig {
     /// 进入大厅房间后是否自动向客户端同步首选/次选分路偏好
     #[serde(default)]
     pub auto_set_lobby_positions: bool,
+    /// 无限爽模式：结算后自动跳过点赞、再来一局并自动开始匹配
+    #[serde(default)]
+    pub auto_requeue: bool,
     /// 各分路独立首选/备选/禁选列表，排位被分配对应位置或补位时自动匹配
     #[serde(default)]
     pub lane_presets: std::collections::HashMap<String, LanePresetCandidates>,
@@ -529,6 +532,130 @@ pub fn resolve_lobby_position_pair(
 
 static LAST_LOBBY_POSITION_SYNC: LazyLock<Mutex<(String, Option<Instant>)>> =
     LazyLock::new(|| Mutex::new((String::new(), None)));
+
+#[derive(Default)]
+struct RequeueState {
+    pending_search: bool,
+    last_action_at: Option<Instant>,
+}
+
+static REQUEUE_STATE: LazyLock<Mutex<RequeueState>> =
+    LazyLock::new(|| Mutex::new(RequeueState::default()));
+
+/// 清除无限爽模式的待开排状态（关闭开关或已经进入匹配队列时调用）。
+pub fn clear_requeue_pending() {
+    if let Ok(mut guard) = REQUEUE_STATE.lock() {
+        guard.pending_search = false;
+        guard.last_action_at = None;
+    }
+}
+
+fn requeue_throttle_ready(cooldown_ms: u64) -> bool {
+    let Ok(mut guard) = REQUEUE_STATE.lock() else {
+        return false;
+    };
+    if guard
+        .last_action_at
+        .is_some_and(|at| at.elapsed() < Duration::from_millis(cooldown_ms))
+    {
+        return false;
+    }
+    guard.last_action_at = Some(Instant::now());
+    true
+}
+
+/// 结算阶段（PreEndOfGame / EndOfGame）：自动跳过点赞、关闭结算统计并点「再来一局」。
+pub async fn tick_post_game_requeue(lcu: &LcuService, cred: &LcuLockfile) {
+    if let Ok(mut guard) = REQUEUE_STATE.lock() {
+        guard.pending_search = true;
+    }
+    if !requeue_throttle_ready(1800) {
+        return;
+    }
+    let phase_str = lcu
+        .lcu_request(
+            cred,
+            reqwest::Method::GET,
+            "/lol-gameflow/v1/gameflow-phase",
+            None,
+        )
+        .await
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_default();
+    if phase_str == "PreEndOfGame" {
+        let _ = lcu
+            .lcu_request(
+                cred,
+                reqwest::Method::POST,
+                "/lol-honor-v2/v1/ballot",
+                Some(serde_json::json!({ "summonerId": 0 })),
+            )
+            .await;
+        let _ = lcu
+            .lcu_request(
+                cred,
+                reqwest::Method::POST,
+                "/lol-end-of-game/v1/state/dismiss-stats",
+                None,
+            )
+            .await;
+    }
+    if lcu
+        .lcu_request(
+            cred,
+            reqwest::Method::POST,
+            "/lol-lobby/v2/play-again",
+            None,
+        )
+        .await
+        .is_ok()
+    {
+        crate::game_ui::diag("requeue", &format!("play-again ok phase={phase_str}"));
+    }
+}
+
+/// 回到房间大厅且有待开排标记时：核对自己是房主且可开排后，自动开始匹配。
+pub async fn tick_lobby_requeue(lcu: &LcuService, cred: &LcuLockfile) {
+    let pending = REQUEUE_STATE.lock().ok().is_some_and(|g| g.pending_search);
+    if !pending || !requeue_throttle_ready(1500) {
+        return;
+    }
+    let Ok(lobby) = lcu
+        .lcu_request(cred, reqwest::Method::GET, "/lol-lobby/v2/lobby", None)
+        .await
+    else {
+        return;
+    };
+    let is_leader = lobby
+        .pointer("/localMember/isLeader")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    if !is_leader {
+        clear_requeue_pending();
+        return;
+    }
+    let can_start = lobby
+        .get("canStartActivity")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    if !can_start {
+        return;
+    }
+    if lcu
+        .lcu_request(
+            cred,
+            reqwest::Method::POST,
+            "/lol-lobby/v2/lobby/matchmaking/search",
+            None,
+        )
+        .await
+        .is_ok()
+    {
+        clear_requeue_pending();
+        crate::game_ui::diag("requeue", "matchmaking search started");
+    }
+}
 
 /// 进入排位/匹配组队房间时，按预设向客户端写入首选与次选分路偏好（遇到无位置选择队列由客户端自动忽略）
 pub async fn sync_lobby_position_preference(

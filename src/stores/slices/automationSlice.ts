@@ -42,6 +42,8 @@ export interface ProphetOptionsConfig {
   autoApplyLoadout: boolean;
   /** 是否允许向客户端查询队友段位；关闭时后端不会请求 /lol-ranked/v1/ranked-stats */
   rankLookupEnabled: boolean;
+  /** 无限爽模式：对局结束后自动点继续、再来一局并自动开始下一把匹配 */
+  autoRequeue: boolean;
   /** 首选分路（FLEX=补位；TOP/JUNGLE/MID/ADC/SUPPORT） */
   preferredLane?: LaneRole;
   /** 次选分路（FLEX=补位） */
@@ -121,6 +123,7 @@ const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   aramSwapDelayMs: 350,
   autoApplyLoadout: false,
   rankLookupEnabled: true,
+  autoRequeue: false,
   preferredLane: "MID",
   secondaryLane: "FLEX",
   autoSetLobbyPositions: false,
@@ -326,6 +329,7 @@ export function automationRules(
     aramAutoGrab: cfg.aramAutoGrab,
     aramSwapDelayMs: cfg.aramSwapDelayMs,
     scoutRankLookup: Boolean(cfg.rankLookupEnabled || cfg.autoSendLobbyMsg),
+    autoRequeue: Boolean(cfg.autoRequeue),
     preferredLane: cfg.preferredLane ?? "MID",
     secondaryLane: cfg.secondaryLane ?? "FLEX",
     autoSetLobbyPositions: Boolean(cfg.autoSetLobbyPositions),

@@ -233,7 +233,81 @@ static LAST_GAME_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::Atomi
 static DOUYIN_BROWSER_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 static DOUYIN_TAB_OPEN: AtomicBool = AtomicBool::new(false);
 static DOUYIN_PAUSED_BY_US: AtomicBool = AtomicBool::new(false);
+static DOUYIN_OPEN_EPOCH: AtomicU64 = AtomicU64::new(0);
+static DEATH_DOUYIN_QUEUE_OK: AtomicBool = AtomicBool::new(true);
+static AUTO_REQUEUE_ENABLED: AtomicBool = AtomicBool::new(false);
+static GAME_END_CLICKED: AtomicBool = AtomicBool::new(false);
 static DEATH_DOUYIN_URL_OVERRIDE: Mutex<String> = Mutex::new(String::new());
+
+pub fn set_auto_requeue(enabled: bool) {
+    AUTO_REQUEUE_ENABLED.store(enabled, Ordering::Relaxed);
+}
+
+fn has_game_end_event(data: &serde_json::Value) -> bool {
+    data.pointer("/events/Events")
+        .and_then(|v| v.as_array())
+        .is_some_and(|arr| {
+            arr.iter()
+                .any(|e| e.get("EventName").and_then(|n| n.as_str()) == Some("GameEnd"))
+        })
+}
+
+fn click_game_continue_button(raw_hwnd: usize) {
+    if raw_hwnd == 0 {
+        return;
+    }
+    use windows::Win32::Foundation::{HWND, RECT};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_LEFTDOWN,
+        MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MOVE, MOUSEINPUT,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetSystemMetrics, GetWindowRect, IsWindow, SM_CXSCREEN, SM_CYSCREEN,
+    };
+    let hwnd = HWND(raw_hwnd as *mut core::ffi::c_void);
+    unsafe {
+        if !IsWindow(Some(hwnd)).as_bool() || GetForegroundWindow() != hwnd {
+            return;
+        }
+        let mut rect = RECT::default();
+        if GetWindowRect(hwnd, &mut rect).is_err() {
+            return;
+        }
+        let w = (rect.right - rect.left).max(1);
+        let h = (rect.bottom - rect.top).max(1);
+        let cx = rect.left + w / 2;
+        // 胜利/失败横幅正下方「继续」按钮位于屏幕高度约 56.2% 处
+        let cy = rect.top + ((h as f64) * 0.562).round() as i32;
+        let sw = GetSystemMetrics(SM_CXSCREEN).max(1);
+        let sh = GetSystemMetrics(SM_CYSCREEN).max(1);
+        let ax = ((cx as f64 * 65535.0) / (sw - 1).max(1) as f64).round() as i32;
+        let ay = ((cy as f64 * 65535.0) / (sh - 1).max(1) as f64).round() as i32;
+        let mouse = |flags| INPUT {
+            r#type: INPUT_MOUSE,
+            Anonymous: INPUT_0 {
+                mi: MOUSEINPUT {
+                    dx: ax,
+                    dy: ay,
+                    mouseData: 0,
+                    dwFlags: flags | MOUSEEVENTF_ABSOLUTE,
+                    time: 0,
+                    dwExtraInfo: 0,
+                },
+            },
+        };
+        let inputs = [
+            mouse(MOUSEEVENTF_MOVE),
+            mouse(MOUSEEVENTF_LEFTDOWN),
+            mouse(MOUSEEVENTF_LEFTUP),
+        ];
+        let _ = SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
+    }
+}
+
+fn death_douyin_allowed_in_queue(queue_id: Option<i64>) -> bool {
+    // 仅在非排位模式下触发；单双排 (420) 与灵活组排 (440) 绝不触发
+    !matches!(queue_id, Some(420 | 440))
+}
 static DEATH_DOUYIN_STATE: Mutex<DeathDouyinState> = Mutex::new(DeathDouyinState {
     prev_dead: false,
     shown: false,
@@ -288,7 +362,7 @@ fn decide_death_douyin(
     }
 }
 
-const DEATH_DOUYIN_URL: &str = "https://www.douyin.com/?recommend=1";
+const DEATH_DOUYIN_URL: &str = "https://www.douyin.com/";
 
 fn focus_game_hwnd(raw: usize) {
     if raw == 0 {
@@ -388,67 +462,368 @@ fn current_death_douyin_url() -> String {
     DEATH_DOUYIN_URL.to_string()
 }
 
-fn is_valid_window(raw: usize) -> bool {
+fn resize_douyin_browser_window(raw: usize) {
+    if raw == 0 {
+        return;
+    }
+    use windows::Win32::Foundation::{HWND, RECT};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        IsIconic, IsWindow, IsZoomed, SetWindowPos, ShowWindow, SystemParametersInfoW, HWND_TOP,
+        SPI_GETWORKAREA, SWP_NOACTIVATE, SWP_NOZORDER, SW_RESTORE,
+    };
+    let hwnd = HWND(raw as *mut core::ffi::c_void);
+    unsafe {
+        if !IsWindow(Some(hwnd)).as_bool() {
+            return;
+        }
+        if IsIconic(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+        }
+        if IsZoomed(hwnd).as_bool() {
+            return;
+        }
+        let mut wa = RECT::default();
+        if SystemParametersInfoW(
+            SPI_GETWORKAREA,
+            0,
+            Some(&mut wa as *mut RECT as *mut _),
+            Default::default(),
+        )
+        .is_err()
+        {
+            return;
+        }
+        let wa_w = (wa.right - wa.left).max(800);
+        let wa_h = (wa.bottom - wa.top).max(600);
+        let w = ((wa_w as f64) * 0.62).round() as i32;
+        let h = ((wa_h as f64) * 0.96).round() as i32;
+        let x = wa.left + (wa_w - w) / 2;
+        let y = wa.top + (wa_h - h) / 2;
+        let _ = SetWindowPos(
+            hwnd,
+            Some(HWND_TOP),
+            x,
+            y,
+            w,
+            h,
+            SWP_NOZORDER | SWP_NOACTIVATE,
+        );
+    }
+}
+
+fn window_pid(raw: usize) -> u32 {
+    if raw == 0 {
+        return 0;
+    }
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId;
+    let mut pid: u32 = 0;
+    unsafe {
+        GetWindowThreadProcessId(HWND(raw as *mut core::ffi::c_void), Some(&mut pid));
+    }
+    pid
+}
+
+fn click_screen_point(cx: i32, cy: i32) {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_LEFTDOWN,
+        MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MOVE, MOUSEINPUT,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN};
+    unsafe {
+        let sw = GetSystemMetrics(SM_CXSCREEN).max(1);
+        let sh = GetSystemMetrics(SM_CYSCREEN).max(1);
+        let ax = ((cx as f64 * 65535.0) / (sw - 1).max(1) as f64).round() as i32;
+        let ay = ((cy as f64 * 65535.0) / (sh - 1).max(1) as f64).round() as i32;
+        let mouse = |flags| INPUT {
+            r#type: INPUT_MOUSE,
+            Anonymous: INPUT_0 {
+                mi: MOUSEINPUT {
+                    dx: ax,
+                    dy: ay,
+                    mouseData: 0,
+                    dwFlags: flags | MOUSEEVENTF_ABSOLUTE,
+                    time: 0,
+                    dwExtraInfo: 0,
+                },
+            },
+        };
+        let inputs = [
+            mouse(MOUSEEVENTF_MOVE),
+            mouse(MOUSEEVENTF_LEFTDOWN),
+            mouse(MOUSEEVENTF_LEFTUP),
+        ];
+        let _ = SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
+    }
+}
+
+fn ensure_douyin_recommend_tab(browser_hwnd: usize, epoch: u64, initial_delay_ms: u64) {
+    use windows::Win32::Foundation::{HWND, RECT};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetWindowRect, GetWindowTextW,
+    };
+    if initial_delay_ms > 0 {
+        std::thread::sleep(std::time::Duration::from_millis(initial_delay_ms));
+    }
+    let mut logged_title = false;
+    let mut ocr_attempts = 0u32;
+    for _ in 0..24 {
+        if DOUYIN_OPEN_EPOCH.load(Ordering::Relaxed) != epoch
+            || !DEATH_DOUYIN_ENABLED.load(Ordering::Relaxed)
+            || !LIVE_SELF_DEAD.load(Ordering::Relaxed)
+        {
+            return;
+        }
+        let fg = unsafe { GetForegroundWindow().0 as usize };
+        if fg != browser_hwnd {
+            std::thread::sleep(std::time::Duration::from_millis(450));
+            continue;
+        }
+        let mut buf = [0u16; 256];
+        let len = unsafe { GetWindowTextW(HWND(browser_hwnd as *mut core::ffi::c_void), &mut buf) };
+        if len <= 0 {
+            std::thread::sleep(std::time::Duration::from_millis(450));
+            continue;
+        }
+        let title = String::from_utf16_lossy(&buf[..len as usize]);
+        if !logged_title {
+            crate::game_ui::diag("douyin", &format!("loaded title={title}"));
+            logged_title = true;
+        }
+        if title.contains("记录美好生活") {
+            return;
+        }
+        if !title.contains("精选") && !title.contains("jingxuan") {
+            std::thread::sleep(std::time::Duration::from_millis(450));
+            continue;
+        }
+        ocr_attempts += 1;
+        if ocr_attempts > 8 {
+            return;
+        }
+        let mut rect = RECT::default();
+        if unsafe { GetWindowRect(HWND(browser_hwnd as *mut core::ffi::c_void), &mut rect) }
+            .is_err()
+        {
+            return;
+        }
+        let w = (rect.right - rect.left).max(400);
+        let h = (rect.bottom - rect.top).max(400);
+        let rx = rect.left;
+        let ry = rect.top + ((h as f64) * 0.06).round() as i32;
+        let rw = ((w as f64) * 0.35).round() as i32;
+        let rh = ((h as f64) * 0.35).round() as i32;
+        let cap = crate::ocr::capture_and_recognize(rx, ry, rw, rh, None);
+        if !cap.available {
+            return;
+        }
+        if let Some(hit) = cap.lines.iter().find(|l| {
+            let t = l.text.trim();
+            t == "推荐" || (t.contains("推荐") && !t.contains("精选"))
+        }) {
+            let cx = rx + (hit.center_x * rw as f64).round() as i32;
+            let cy = ry + (hit.center_y * rh as f64).round() as i32;
+            click_screen_point(cx, cy);
+            crate::game_ui::diag("douyin", &format!("auto-clicked 推荐 tab at ({cx}, {cy})"));
+            return;
+        }
+        let lines: Vec<&str> = cap.lines.iter().map(|l| l.text.trim()).collect();
+        crate::game_ui::diag(
+            "douyin",
+            &format!("jingxuan ocr missed 推荐 lines={lines:?}"),
+        );
+        std::thread::sleep(std::time::Duration::from_millis(450));
+    }
+}
+
+fn is_visible_browser_window(raw: usize) -> bool {
     if raw == 0 {
         return false;
     }
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::IsWindow;
-    unsafe { IsWindow(Some(HWND(raw as *mut core::ffi::c_void))).as_bool() }
+    use windows::Win32::Foundation::{HWND, RECT};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetClassNameW, GetWindowRect, GetWindowTextW, IsWindow, IsWindowVisible,
+    };
+    let hwnd = HWND(raw as *mut core::ffi::c_void);
+    unsafe {
+        if !IsWindow(Some(hwnd)).as_bool() || !IsWindowVisible(hwnd).as_bool() {
+            return false;
+        }
+        let mut rect = RECT::default();
+        if GetWindowRect(hwnd, &mut rect).is_err() {
+            return false;
+        }
+        if (rect.right - rect.left) < 400 || (rect.bottom - rect.top) < 300 {
+            return false;
+        }
+        let mut tbuf = [0u16; 256];
+        let tlen = GetWindowTextW(hwnd, &mut tbuf);
+        if tlen <= 0 {
+            return false;
+        }
+        let title = String::from_utf16_lossy(&tbuf[..tlen as usize]);
+        if title == "Program Manager" {
+            return false;
+        }
+        let mut cbuf = [0u16; 128];
+        let clen = GetClassNameW(hwnd, &mut cbuf);
+        let cls = if clen > 0 {
+            String::from_utf16_lossy(&cbuf[..clen as usize])
+        } else {
+            String::new()
+        };
+        cls.starts_with("Chrome_WidgetWin")
+            || cls == "MozillaWindowClass"
+            || cls == "ApplicationFrameWindow"
+            || title.contains("抖音")
+            || title.to_lowercase().contains("douyin")
+            || title.contains("Chrome")
+            || title.contains("Edge")
+    }
+}
+
+#[cfg(windows)]
+fn spawn_post_open_focus_guard(browser_hwnd: usize, game_hwnd: usize, epoch: u64) {
+    if browser_hwnd == 0 || game_hwnd == 0 || browser_hwnd == game_hwnd {
+        return;
+    }
+    std::thread::spawn(move || {
+        use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+        // 刚弹出 1.5 秒内若因死亡惯性误点回游戏，自动拉回抖音一次；之后不再干预，方便主动切回看游戏
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        for _ in 0..8 {
+            if DOUYIN_OPEN_EPOCH.load(Ordering::Relaxed) != epoch
+                || !DEATH_DOUYIN_ENABLED.load(Ordering::Relaxed)
+                || !LIVE_SELF_DEAD.load(Ordering::Relaxed)
+                || !is_visible_browser_window(browser_hwnd)
+            {
+                return;
+            }
+            let fg = unsafe { GetForegroundWindow().0 as usize };
+            if fg == game_hwnd {
+                focus_game_hwnd(browser_hwnd);
+                crate::game_ui::diag("douyin", "post-open focus guard restored browser");
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(160));
+        }
+    });
 }
 
 fn open_death_douyin(_app: &tauri::AppHandle) {
-    let existing = DOUYIN_BROWSER_HWND.load(Ordering::Relaxed);
-    if DOUYIN_TAB_OPEN.load(Ordering::Relaxed) && is_valid_window(existing) {
-        let should_resume = DOUYIN_PAUSED_BY_US.swap(false, Ordering::Relaxed);
-        std::thread::spawn(move || {
+    let epoch = DOUYIN_OPEN_EPOCH.fetch_add(1, Ordering::Relaxed) + 1;
+    std::thread::spawn(move || {
+        // 阵亡后固定等 1 秒准时切出网页，避免刚死瞬间误触或复活甲/假死状态
+        std::thread::sleep(std::time::Duration::from_millis(1000));
+        if DOUYIN_OPEN_EPOCH.load(Ordering::Relaxed) != epoch
+            || !DEATH_DOUYIN_ENABLED.load(Ordering::Relaxed)
+            || !DEATH_DOUYIN_QUEUE_OK.load(Ordering::Relaxed)
+            || !LIVE_SELF_DEAD.load(Ordering::Relaxed)
+            || !LIVE_GAME_READY.load(Ordering::Relaxed)
+        {
+            return;
+        }
+        let existing = DOUYIN_BROWSER_HWND.load(Ordering::Relaxed);
+        if DOUYIN_TAB_OPEN.load(Ordering::Relaxed) && is_visible_browser_window(existing) {
+            let should_resume = DOUYIN_PAUSED_BY_US.swap(false, Ordering::Relaxed);
+            resize_douyin_browser_window(existing);
             focus_game_hwnd(existing);
+            let mut resumed = false;
             if should_resume {
-                std::thread::sleep(std::time::Duration::from_millis(90));
-                if foreground_is_douyin_tab(LAST_GAME_HWND.load(Ordering::Relaxed)) {
-                    send_space_key();
+                use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+                for _ in 0..15 {
+                    std::thread::sleep(std::time::Duration::from_millis(40));
+                    let fg = unsafe { GetForegroundWindow().0 as usize };
+                    if fg == existing {
+                        std::thread::sleep(std::time::Duration::from_millis(60));
+                        send_space_key();
+                        resumed = true;
+                        break;
+                    }
                 }
             }
-        });
-        return;
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        let target_url = current_death_douyin_url();
-        let _ = std::process::Command::new("cmd")
-            .creation_flags(CREATE_NO_WINDOW)
-            .args(["/C", "start", "", &target_url])
-            .spawn();
-        DOUYIN_TAB_OPEN.store(true, Ordering::Relaxed);
-        DOUYIN_PAUSED_BY_US.store(false, Ordering::Relaxed);
-        let game = LAST_GAME_HWND.load(Ordering::Relaxed);
-        std::thread::spawn(move || {
+            crate::game_ui::diag(
+                "douyin",
+                &format!("reused browser hwnd={existing} resumed={resumed}"),
+            );
+            #[cfg(windows)]
+            spawn_post_open_focus_guard(existing, LAST_GAME_HWND.load(Ordering::Relaxed), epoch);
+            if current_death_douyin_url().contains("douyin.com") {
+                ensure_douyin_recommend_tab(existing, epoch, 150);
+            }
+            return;
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
             use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
-            for _ in 0..15 {
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            let target_url = current_death_douyin_url();
+            let _ = std::process::Command::new("cmd")
+                .creation_flags(CREATE_NO_WINDOW)
+                .args(["/C", "start", "", &target_url])
+                .spawn();
+            DOUYIN_TAB_OPEN.store(true, Ordering::Relaxed);
+            DOUYIN_PAUSED_BY_US.store(false, Ordering::Relaxed);
+            let game = LAST_GAME_HWND.load(Ordering::Relaxed);
+            let self_pid = std::process::id();
+            for _ in 0..25 {
                 std::thread::sleep(std::time::Duration::from_millis(120));
+                if DOUYIN_OPEN_EPOCH.load(Ordering::Relaxed) != epoch {
+                    break;
+                }
                 let fg = unsafe { GetForegroundWindow().0 as usize };
-                if fg != 0 && fg != game {
+                let fg_pid = window_pid(fg);
+                if fg != 0
+                    && fg != game
+                    && fg_pid != 0
+                    && fg_pid != self_pid
+                    && is_visible_browser_window(fg)
+                {
                     DOUYIN_BROWSER_HWND.store(fg, Ordering::Relaxed);
+                    resize_douyin_browser_window(fg);
+                    crate::game_ui::diag("douyin", &format!("opened browser hwnd={fg}"));
+                    spawn_post_open_focus_guard(fg, game, epoch);
+                    if target_url.contains("douyin.com") {
+                        ensure_douyin_recommend_tab(fg, epoch, 1200);
+                    }
                     break;
                 }
             }
-        });
-    }
+        }
+    });
 }
 
 fn close_death_douyin(_app: &tauri::AppHandle, restore_game_hwnd: usize) {
+    DOUYIN_OPEN_EPOCH.fetch_add(1, Ordering::Relaxed);
     std::thread::spawn(move || {
+        use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+        let fg_before = unsafe { GetForegroundWindow().0 as usize };
+        let browser = DOUYIN_BROWSER_HWND.load(Ordering::Relaxed);
+        let self_pid = std::process::id();
+        let fg_pid = window_pid(fg_before);
+        let is_browser = fg_before != 0
+            && fg_before != restore_game_hwnd
+            && fg_pid != self_pid
+            && ((browser != 0 && fg_before == browser)
+                || foreground_is_douyin_tab(restore_game_hwnd));
         // 复活时只暂停视频并切回游戏，不关闭标签页（方便待会继续看未看完的视频）
-        if restore_game_hwnd != 0 && foreground_is_douyin_tab(restore_game_hwnd) {
+        if is_browser {
             send_space_key();
             DOUYIN_PAUSED_BY_US.store(true, Ordering::Relaxed);
-            std::thread::sleep(std::time::Duration::from_millis(90));
+            // 留足 150ms 让浏览器先处理完空格暂停，再把焦点切回游戏
+            std::thread::sleep(std::time::Duration::from_millis(150));
         }
         if restore_game_hwnd != 0 {
             focus_game_hwnd(restore_game_hwnd);
         }
+        let fg_after = unsafe { GetForegroundWindow().0 as usize };
+        crate::game_ui::diag(
+            "douyin",
+            &format!(
+                "respawn paused={is_browser} fg_before={fg_before} fg_after={fg_after} game={restore_game_hwnd}"
+            ),
+        );
     });
 }
 
@@ -853,7 +1228,12 @@ pub fn set_hotkeys(
     SPELL_TIMER_TAB_MODE.store(spell_timer_tab_mode, Ordering::Relaxed);
     DEATH_DOUYIN_ENABLED.store(death_douyin_enabled, Ordering::Relaxed);
     if let Ok(mut url) = DEATH_DOUYIN_URL_OVERRIDE.lock() {
-        *url = death_douyin_url.trim().to_string();
+        let trimmed = death_douyin_url.trim();
+        *url = if trimmed == "https://www.douyin.com/?recommend=1" {
+            DEATH_DOUYIN_URL.to_string()
+        } else {
+            trimmed.to_string()
+        };
     }
     if let Ok(mut label) = SPELL_TIMER_KEY_LABEL.lock() {
         *label = spell_timer_key_label.trim().chars().take(12).collect();
@@ -2026,7 +2406,7 @@ pub fn track(
                 match_id: state.match_session_id,
                 epoch,
             });
-            if frame.as_ref().is_some_and(|f| f.tab && !f.draft) {
+            if live_bounds.is_some() && frame.as_ref().is_some_and(|f| f.tab && !f.draft) {
                 GAME_HWND.store(client, Ordering::Relaxed);
                 if client != 0 {
                     LAST_GAME_HWND.store(client, Ordering::Relaxed);
@@ -2082,9 +2462,12 @@ pub fn track(
             if expired {
                 let _ = app.run_on_main_thread(clear_badges);
             }
+            let douyin_queue_ok = death_douyin_allowed_in_queue(state.current_queue_id);
+            DEATH_DOUYIN_QUEUE_OK.store(douyin_queue_ok, Ordering::Relaxed);
             // 预加载对局公开数据：进对局后就开始拉，面板一打开就是现成的，不出现「加载中」；
             // 阵亡刷抖音开启且已阵亡时，即使抖音窗口抢走了前台焦点也要继续轮询以检测复活
             let keep_douyin_poll = DEATH_DOUYIN_ENABLED.load(Ordering::Relaxed)
+                && douyin_queue_ok
                 && LIVE_SELF_DEAD.load(Ordering::Relaxed);
             if in_game && (frame.is_some() || keep_douyin_poll) {
                 let due = live_at
@@ -2101,7 +2484,23 @@ pub fn track(
                             LIVE_CAN_RECALL.store(game_allows_recall(&data), Ordering::Relaxed);
                             LIVE_GAME_READY.store(true, Ordering::Relaxed);
                             if let Some(dead) = dead_now {
-                                sync_death_douyin(&app, true, dead);
+                                sync_death_douyin(&app, douyin_queue_ok, dead);
+                            }
+                            if AUTO_REQUEUE_ENABLED.load(Ordering::Relaxed)
+                                && has_game_end_event(&data)
+                                && !GAME_END_CLICKED.swap(true, Ordering::Relaxed)
+                            {
+                                let game_hwnd = LAST_GAME_HWND.load(Ordering::Relaxed);
+                                std::thread::spawn(move || {
+                                    std::thread::sleep(std::time::Duration::from_millis(2600));
+                                    if AUTO_REQUEUE_ENABLED.load(Ordering::Relaxed) {
+                                        click_game_continue_button(game_hwnd);
+                                        crate::game_ui::diag(
+                                            "requeue",
+                                            &format!("clicked game end continue hwnd={game_hwnd}"),
+                                        );
+                                    }
+                                });
                             }
                             let _ = app.emit_to("tactics-overlay", "riftkit://live-game", &data);
                             let _ = app.emit_to("build-overlay", "riftkit://live-game", &data);
@@ -2116,6 +2515,7 @@ pub fn track(
                 LIVE_CAN_RECALL.store(true, Ordering::Relaxed);
                 LIVE_GAME_READY.store(false, Ordering::Relaxed);
                 LAST_GAME_HWND.store(0, Ordering::Relaxed);
+                GAME_END_CLICKED.store(false, Ordering::Relaxed);
                 DOUYIN_BROWSER_HWND.store(0, Ordering::Relaxed);
                 DOUYIN_TAB_OPEN.store(false, Ordering::Relaxed);
                 DOUYIN_PAUSED_BY_US.store(false, Ordering::Relaxed);
@@ -3223,4 +3623,10 @@ fn death_douyin_opens_on_death_closes_on_respawn_and_respects_manual_close() {
             restore_game: false
         }
     );
+    // 单双排(420)与灵活组排(440)绝不触发，非排位模式正常触发
+    assert!(!death_douyin_allowed_in_queue(Some(420)));
+    assert!(!death_douyin_allowed_in_queue(Some(440)));
+    assert!(death_douyin_allowed_in_queue(Some(450)));
+    assert!(death_douyin_allowed_in_queue(Some(2400)));
+    assert!(death_douyin_allowed_in_queue(None));
 }

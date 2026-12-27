@@ -40,7 +40,7 @@ export const DEFAULT_HUD_HOTKEYS: HudHotkeysConfig = {
   tabBadgesEnabled: true,
   spellTimerMode: "direct",
   deathDouyinEnabled: false,
-  deathDouyinUrl: "https://www.douyin.com/?recommend=1",
+  deathDouyinUrl: "https://www.douyin.com/",
   spellTimerVk: 0x76,
   spellTimerF7Migrated: true,
 };
@@ -208,10 +208,14 @@ export function normalizeHotkeys(raw: unknown): HudHotkeysConfig {
       typeof value.deathDouyinEnabled === "boolean"
         ? value.deathDouyinEnabled
         : DEFAULT_HUD_HOTKEYS.deathDouyinEnabled,
-    deathDouyinUrl:
-      typeof value.deathDouyinUrl === "string" && /^https?:\/\/\S+$/i.test(value.deathDouyinUrl.trim())
-        ? value.deathDouyinUrl.trim()
-        : DEFAULT_HUD_HOTKEYS.deathDouyinUrl,
+    deathDouyinUrl: (() => {
+      if (typeof value.deathDouyinUrl !== "string") return DEFAULT_HUD_HOTKEYS.deathDouyinUrl;
+      const trimmed = value.deathDouyinUrl.trim();
+      if (!/^https?:\/\/\S+$/i.test(trimmed)) return DEFAULT_HUD_HOTKEYS.deathDouyinUrl;
+      return trimmed === "https://www.douyin.com/?recommend=1"
+        ? DEFAULT_HUD_HOTKEYS.deathDouyinUrl
+        : trimmed;
+    })(),
     spellTimerVk,
     spellTimerF7Migrated: true,
   };

@@ -433,16 +433,26 @@ impl GameStateService {
                     features::reset_ready_check_state();
                 }
 
+                let cfg = rules.read().await.clone();
+                if !cfg.auto_requeue || phase == ClientPhase::Matchmaking {
+                    features::clear_requeue_pending();
+                }
                 if matches!(
                     phase,
-                    ClientPhase::Lobby | ClientPhase::ReadyCheck | ClientPhase::ChampSelect
+                    ClientPhase::Lobby
+                        | ClientPhase::ReadyCheck
+                        | ClientPhase::ChampSelect
+                        | ClientPhase::PostGame
                 ) && !snap.status.need_admin
                 {
-                    let cfg = rules.read().await.clone();
                     let need_lobby_pos =
                         phase == ClientPhase::Lobby && cfg.auto_set_lobby_positions;
+                    let need_lobby_requeue = phase == ClientPhase::Lobby && cfg.auto_requeue;
+                    let need_post_game_requeue = phase == ClientPhase::PostGame && cfg.auto_requeue;
                     if need_lobby_pos
-                        || (phase != ClientPhase::Lobby
+                        || need_lobby_requeue
+                        || need_post_game_requeue
+                        || (!matches!(phase, ClientPhase::Lobby | ClientPhase::PostGame)
                             && (cfg.auto_accept
                                 || cfg.any_pick_or_ban_enabled()
                                 || cfg.aram_auto_grab
@@ -455,14 +465,22 @@ impl GameStateService {
                             .await;
                         if let Some((_dir, cred)) = cred_opt {
                             match phase {
-                                ClientPhase::Lobby if need_lobby_pos => {
-                                    features::sync_lobby_position_preference(
-                                        &self.lcu,
-                                        &cred,
-                                        &cfg.preferred_lane,
-                                        &cfg.secondary_lane,
-                                    )
-                                    .await;
+                                ClientPhase::Lobby => {
+                                    if need_lobby_pos {
+                                        features::sync_lobby_position_preference(
+                                            &self.lcu,
+                                            &cred,
+                                            &cfg.preferred_lane,
+                                            &cfg.secondary_lane,
+                                        )
+                                        .await;
+                                    }
+                                    if need_lobby_requeue {
+                                        features::tick_lobby_requeue(&self.lcu, &cred).await;
+                                    }
+                                }
+                                ClientPhase::PostGame if need_post_game_requeue => {
+                                    features::tick_post_game_requeue(&self.lcu, &cred).await;
                                 }
                                 ClientPhase::ReadyCheck if cfg.auto_accept => {
                                     features::schedule_ready_check_accept(self.lcu.clone(), cred);

@@ -44,7 +44,8 @@ export const AutomationConfigPage = () => {
       | "rankLookupEnabled"
       | "autoOpenOverview"
       | "aramAutoGrab"
-      | "autoApplyLoadout",
+      | "autoApplyLoadout"
+      | "autoRequeue",
     next: boolean,
     label: string,
   ) => {
@@ -404,12 +405,7 @@ export const AutomationConfigPage = () => {
             <select
               aria-label="选择视频网页预设"
               value={
-                [
-                  "https://www.douyin.com/?recommend=1",
-                  "https://www.bilibili.com/",
-                  "https://www.kuaishou.com/",
-                  "https://www.xiaohongshu.com/",
-                ].includes(hudHotkeys.deathDouyinUrl)
+                hudHotkeys.deathDouyinUrl === "https://www.douyin.com/"
                   ? hudHotkeys.deathDouyinUrl
                   : "custom"
               }
@@ -420,25 +416,37 @@ export const AutomationConfigPage = () => {
               }}
               className="h-7 shrink-0 rounded-[8px] border border-[var(--sg-hairline)] bg-[var(--sg-glass-bg-strong)] px-2 text-[12px] text-[var(--sg-ink-0)] outline-none focus:border-[var(--sg-blue)]"
             >
-              <option value="https://www.douyin.com/?recommend=1">抖音推荐</option>
-              <option value="https://www.bilibili.com/">B站</option>
-              <option value="https://www.kuaishou.com/">快手</option>
-              <option value="https://www.xiaohongshu.com/">小红书</option>
+              <option value="https://www.douyin.com/">抖音</option>
               <option value="custom">自定义</option>
             </select>
             <input
               type="url"
               value={hudHotkeys.deathDouyinUrl}
               onChange={(e) => setHudHotkeys({ ...hudHotkeys, deathDouyinUrl: e.target.value })}
-              placeholder="https://www.douyin.com/?recommend=1"
+              placeholder="https://www.douyin.com/"
               aria-label="阵亡刷视频网址"
               className="h-7 min-w-[160px] flex-1 rounded-[8px] border border-[var(--sg-hairline)] bg-[var(--sg-glass-bg-strong)] px-2.5 text-[12px] text-[var(--sg-ink-0)] outline-none focus:border-[var(--sg-blue)]"
             />
           </div>
           <p className="whitespace-nowrap text-[11px] text-[var(--sg-ink-2)]">
-            阵亡用默认浏览器打开，复活先暂停再切回，保留原标签页。
+            仅非排位模式生效（单双/灵活不触发），复活先暂停再切回。
           </p>
         </div>
+      </SectionCard>
+
+      <SectionCard
+        title="无限爽模式"
+        headerAction={
+          <Switch
+            checked={cfg.autoRequeue}
+            onChange={(v) => handleToggle("autoRequeue", v, "无限爽模式")}
+            ariaLabel="无限爽模式"
+          />
+        }
+      >
+        <p className="whitespace-nowrap px-0.5 text-[11.5px] text-[var(--sg-ink-2)]">
+          胜负结算后自动点继续、跳过点赞、再来一局并自动开始匹配，无限循环。
+        </p>
       </SectionCard>
       </div>
       <ReportPreviewModal open={previewOpen} onClose={() => setPreviewOpen(false)} />

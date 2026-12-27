@@ -83,13 +83,13 @@ export const BenchSwapStrip = () => {
 
   return (
     <div
-      className="flex items-center gap-2 rounded-[10px] bg-[var(--sg-fill-1)] px-2 py-1.5"
+      className="flex items-start gap-2 rounded-[10px] bg-[var(--sg-fill-1)] px-2 py-1.5"
       title="点击头像直接换入，不等客户端冷却；客户端上方仍会显示冷却条，但这里可以继续换"
     >
-      <span className="shrink-0 text-[11px] font-medium text-[var(--sg-ink-2)]">
+      <span className="shrink-0 pt-1 text-[11px] font-medium text-[var(--sg-ink-2)]">
         备战席 <span className="text-[var(--sg-blue-deep)]">· 点击秒换</span>
       </span>
-      <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
         {bench.map((card) => {
           const name = CHAMPIONS_DB.find((c) => c.id === card.championId)?.name ?? `英雄 #${card.championId}`;
           const sample = mayhem(card.championId);

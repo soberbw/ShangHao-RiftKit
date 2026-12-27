@@ -817,6 +817,7 @@ export const desktopBridge = {
     aramAutoGrab: boolean;
     aramSwapDelayMs: number;
     scoutRankLookup?: boolean;
+    autoRequeue?: boolean;
     preferredLane?: string;
     secondaryLane?: string;
     autoSetLobbyPositions?: boolean;

@@ -925,6 +925,7 @@ async fn sync_automation_rules(
     state: State<'_, AppRuntime>,
     config: AutomationRulesConfig,
 ) -> Result<(), String> {
+    hud::set_auto_requeue(config.auto_requeue);
     let mut guard = state.automation_rules.write().await;
     *guard = config;
     Ok(())
@@ -1911,7 +1912,7 @@ fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(
     let death_douyin_url = config
         .get("deathDouyinUrl")
         .and_then(|v| v.as_str())
-        .unwrap_or("https://www.douyin.com/?recommend=1");
+        .unwrap_or("https://www.douyin.com/");
     let spell_key_label = config
         .get("spellTimerKeyLabel")
         .and_then(|v| v.as_str())
