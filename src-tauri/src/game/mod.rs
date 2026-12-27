@@ -1253,6 +1253,8 @@ impl LcuService {
                 failed += 1;
             }
         }
+        #[cfg(test)]
+        let _ = (job_count, ok, failed);
         #[cfg(not(test))]
         crate::game_ui::diag(
             "matches",
@@ -1654,6 +1656,7 @@ impl LcuService {
 
     /// 拉取本局完整公开数据（allgamedata）：对局时间、10 名玩家、击杀事件。
     pub async fn live_all_game_data(&self) -> Result<Value, String> {
+        static ERR_STREAK: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let resp = self
             .http_local
             .get("https://127.0.0.1:2999/liveclientdata/allgamedata")
@@ -1661,9 +1664,13 @@ impl LcuService {
             .send()
             .await
             .map_err(|e| {
-                crate::game_ui::diag("live", &format!("allgamedata request err: {e}"));
+                let n = ERR_STREAK.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                if n == 1 || n % 20 == 0 {
+                    crate::game_ui::diag("live", &format!("allgamedata request err (x{n}): {e}"));
+                }
                 format!("读取对局数据失败: {e}")
             })?;
+        ERR_STREAK.store(0, std::sync::atomic::Ordering::Relaxed);
         if !resp.status().is_success() {
             return Err(format!("对局数据 HTTP {}", resp.status().as_u16()));
         }

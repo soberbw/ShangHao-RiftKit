@@ -1908,6 +1908,10 @@ fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(
         .get("deathDouyinEnabled")
         .and_then(|v| v.as_bool())
         .unwrap_or(false);
+    let death_douyin_url = config
+        .get("deathDouyinUrl")
+        .and_then(|v| v.as_str())
+        .unwrap_or("https://www.douyin.com/?recommend=1");
     let spell_key_label = config
         .get("spellTimerKeyLabel")
         .and_then(|v| v.as_str())
@@ -1922,6 +1926,7 @@ fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(
         tab_badges_enabled,
         spell_tab_mode,
         death_douyin_enabled,
+        death_douyin_url,
         spell_key_label,
     );
     if !enabled {

@@ -21,8 +21,10 @@ export interface HudHotkeysConfig {
   tabBadgesEnabled: boolean;
   /** 敌方技能计时显示方式：direct = 进游戏直接浮现（热键收起/展开），tab = 跟随 Tab 显示 */
   spellTimerMode: SpellTimerMode;
-  /** 阵亡时自动打开抖音推荐流，复活后自动关闭并切回游戏 */
+  /** 阵亡时自动打开默认浏览器刷视频，复活后自动暂停并切回游戏 */
   deathDouyinEnabled: boolean;
+  /** 阵亡刷视频的目标网址（默认抖音推荐流，可改 B 站或自定义网址） */
+  deathDouyinUrl: string;
   /** 直接浮现模式下收起/展开技能计时栏的按键（默认 F7，避开游戏 F9 锁屏键） */
   spellTimerVk: number;
   /** 一次性迁移标记：把老版本默认 F9(0x78) 迁到 F7(0x76) */
@@ -38,6 +40,7 @@ export const DEFAULT_HUD_HOTKEYS: HudHotkeysConfig = {
   tabBadgesEnabled: true,
   spellTimerMode: "direct",
   deathDouyinEnabled: false,
+  deathDouyinUrl: "https://www.douyin.com/?recommend=1",
   spellTimerVk: 0x76,
   spellTimerF7Migrated: true,
 };
@@ -205,6 +208,10 @@ export function normalizeHotkeys(raw: unknown): HudHotkeysConfig {
       typeof value.deathDouyinEnabled === "boolean"
         ? value.deathDouyinEnabled
         : DEFAULT_HUD_HOTKEYS.deathDouyinEnabled,
+    deathDouyinUrl:
+      typeof value.deathDouyinUrl === "string" && /^https?:\/\/\S+$/i.test(value.deathDouyinUrl.trim())
+        ? value.deathDouyinUrl.trim()
+        : DEFAULT_HUD_HOTKEYS.deathDouyinUrl,
     spellTimerVk,
     spellTimerF7Migrated: true,
   };

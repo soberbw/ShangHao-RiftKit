@@ -230,6 +230,10 @@ static SPELL_TIMER_TAB_MODE: AtomicBool = AtomicBool::new(false);
 static DEATH_DOUYIN_ENABLED: AtomicBool = AtomicBool::new(false);
 /// 最近一次有效的游戏客户端窗口句柄（抖音在前台时也不会被清零，用于复活后切回游戏）
 static LAST_GAME_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static DOUYIN_BROWSER_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static DOUYIN_TAB_OPEN: AtomicBool = AtomicBool::new(false);
+static DOUYIN_PAUSED_BY_US: AtomicBool = AtomicBool::new(false);
+static DEATH_DOUYIN_URL_OVERRIDE: Mutex<String> = Mutex::new(String::new());
 static DEATH_DOUYIN_STATE: Mutex<DeathDouyinState> = Mutex::new(DeathDouyinState {
     prev_dead: false,
     shown: false,
@@ -292,22 +296,39 @@ fn focus_game_hwnd(raw: usize) {
     }
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{
-        BringWindowToTop, IsIconic, IsWindow, SetForegroundWindow, ShowWindow, SW_RESTORE,
+        BringWindowToTop, GetForegroundWindow, GetWindowThreadProcessId, IsIconic, IsWindow,
+        SetForegroundWindow, ShowWindow, SwitchToThisWindow, SW_RESTORE, SW_SHOW,
     };
     let hwnd = HWND(raw as *mut core::ffi::c_void);
     unsafe {
         if !IsWindow(Some(hwnd)).as_bool() {
             return;
         }
+        let fg = GetForegroundWindow();
+        let fg_tid = if !fg.0.is_null() {
+            GetWindowThreadProcessId(fg, None)
+        } else {
+            0
+        };
+        let cur_tid = windows_sys::Win32::System::Threading::GetCurrentThreadId();
+        let attached = fg_tid != 0
+            && fg_tid != cur_tid
+            && windows_sys::Win32::System::Threading::AttachThreadInput(cur_tid, fg_tid, 1) != 0;
         if IsIconic(hwnd).as_bool() {
             let _ = ShowWindow(hwnd, SW_RESTORE);
+        } else {
+            let _ = ShowWindow(hwnd, SW_SHOW);
         }
         let _ = BringWindowToTop(hwnd);
         let _ = SetForegroundWindow(hwnd);
+        SwitchToThisWindow(hwnd, true);
+        if attached {
+            let _ = windows_sys::Win32::System::Threading::AttachThreadInput(cur_tid, fg_tid, 0);
+        }
     }
 }
 
-fn foreground_title_contains(needle: &str, game_hwnd: usize) -> bool {
+fn foreground_is_douyin_tab(game_hwnd: usize) -> bool {
     use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowTextW};
     unsafe {
         let fg = GetForegroundWindow();
@@ -319,14 +340,22 @@ fn foreground_title_contains(needle: &str, game_hwnd: usize) -> bool {
         if len <= 0 {
             return false;
         }
-        String::from_utf16_lossy(&buf[..len as usize]).contains(needle)
+        let title = String::from_utf16_lossy(&buf[..len as usize]).to_lowercase();
+        title.contains("抖音")
+            || title.contains("douyin")
+            || title.contains("哔哩哔哩")
+            || title.contains("bilibili")
+            || title.contains("快手")
+            || title.contains("kuaishou")
+            || title.contains("小红书")
+            || title.contains("xiaohongshu")
     }
 }
 
-fn send_ctrl_w() {
+fn send_space_key() {
     use windows::Win32::UI::Input::KeyboardAndMouse::{
         SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VIRTUAL_KEY,
-        VK_CONTROL,
+        VK_SPACE,
     };
     let key = |vk: VIRTUAL_KEY, flags| INPUT {
         r#type: INPUT_KEYBOARD,
@@ -341,34 +370,81 @@ fn send_ctrl_w() {
         },
     };
     let inputs = [
-        key(VK_CONTROL, Default::default()),
-        key(VIRTUAL_KEY(0x57), Default::default()), // 'W'
-        key(VIRTUAL_KEY(0x57), KEYEVENTF_KEYUP),
-        key(VK_CONTROL, KEYEVENTF_KEYUP),
+        key(VK_SPACE, Default::default()),
+        key(VK_SPACE, KEYEVENTF_KEYUP),
     ];
     unsafe {
         let _ = SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
     }
 }
 
+fn current_death_douyin_url() -> String {
+    if let Ok(guard) = DEATH_DOUYIN_URL_OVERRIDE.lock() {
+        let trimmed = guard.trim();
+        if trimmed.starts_with("https://") || trimmed.starts_with("http://") {
+            return trimmed.to_string();
+        }
+    }
+    DEATH_DOUYIN_URL.to_string()
+}
+
+fn is_valid_window(raw: usize) -> bool {
+    if raw == 0 {
+        return false;
+    }
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::IsWindow;
+    unsafe { IsWindow(Some(HWND(raw as *mut core::ffi::c_void))).as_bool() }
+}
+
 fn open_death_douyin(_app: &tauri::AppHandle) {
+    let existing = DOUYIN_BROWSER_HWND.load(Ordering::Relaxed);
+    if DOUYIN_TAB_OPEN.load(Ordering::Relaxed) && is_valid_window(existing) {
+        let should_resume = DOUYIN_PAUSED_BY_US.swap(false, Ordering::Relaxed);
+        std::thread::spawn(move || {
+            focus_game_hwnd(existing);
+            if should_resume {
+                std::thread::sleep(std::time::Duration::from_millis(90));
+                if foreground_is_douyin_tab(LAST_GAME_HWND.load(Ordering::Relaxed)) {
+                    send_space_key();
+                }
+            }
+        });
+        return;
+    }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let target_url = current_death_douyin_url();
         let _ = std::process::Command::new("cmd")
             .creation_flags(CREATE_NO_WINDOW)
-            .args(["/C", "start", "", DEATH_DOUYIN_URL])
+            .args(["/C", "start", "", &target_url])
             .spawn();
+        DOUYIN_TAB_OPEN.store(true, Ordering::Relaxed);
+        DOUYIN_PAUSED_BY_US.store(false, Ordering::Relaxed);
+        let game = LAST_GAME_HWND.load(Ordering::Relaxed);
+        std::thread::spawn(move || {
+            use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+            for _ in 0..15 {
+                std::thread::sleep(std::time::Duration::from_millis(120));
+                let fg = unsafe { GetForegroundWindow().0 as usize };
+                if fg != 0 && fg != game {
+                    DOUYIN_BROWSER_HWND.store(fg, Ordering::Relaxed);
+                    break;
+                }
+            }
+        });
     }
 }
 
 fn close_death_douyin(_app: &tauri::AppHandle, restore_game_hwnd: usize) {
     std::thread::spawn(move || {
-        // 仅当前台窗口确实是抖音标签页时，才发送 Ctrl+W 关掉该标签页并停止播放，避免误关其他页面
-        if foreground_title_contains("抖音", restore_game_hwnd) {
-            send_ctrl_w();
-            std::thread::sleep(std::time::Duration::from_millis(80));
+        // 复活时只暂停视频并切回游戏，不关闭标签页（方便待会继续看未看完的视频）
+        if restore_game_hwnd != 0 && foreground_is_douyin_tab(restore_game_hwnd) {
+            send_space_key();
+            DOUYIN_PAUSED_BY_US.store(true, Ordering::Relaxed);
+            std::thread::sleep(std::time::Duration::from_millis(90));
         }
         if restore_game_hwnd != 0 {
             focus_game_hwnd(restore_game_hwnd);
@@ -764,6 +840,7 @@ pub fn set_hotkeys(
     tab_badges_enabled: bool,
     spell_timer_tab_mode: bool,
     death_douyin_enabled: bool,
+    death_douyin_url: &str,
     spell_timer_key_label: &str,
 ) {
     HOTKEYS_ENABLED.store(enabled, Ordering::Relaxed);
@@ -775,6 +852,9 @@ pub fn set_hotkeys(
     TAB_BADGES_ENABLED.store(tab_badges_enabled, Ordering::Relaxed);
     SPELL_TIMER_TAB_MODE.store(spell_timer_tab_mode, Ordering::Relaxed);
     DEATH_DOUYIN_ENABLED.store(death_douyin_enabled, Ordering::Relaxed);
+    if let Ok(mut url) = DEATH_DOUYIN_URL_OVERRIDE.lock() {
+        *url = death_douyin_url.trim().to_string();
+    }
     if let Ok(mut label) = SPELL_TIMER_KEY_LABEL.lock() {
         *label = spell_timer_key_label.trim().chars().take(12).collect();
     }
@@ -2036,6 +2116,9 @@ pub fn track(
                 LIVE_CAN_RECALL.store(true, Ordering::Relaxed);
                 LIVE_GAME_READY.store(false, Ordering::Relaxed);
                 LAST_GAME_HWND.store(0, Ordering::Relaxed);
+                DOUYIN_BROWSER_HWND.store(0, Ordering::Relaxed);
+                DOUYIN_TAB_OPEN.store(false, Ordering::Relaxed);
+                DOUYIN_PAUSED_BY_US.store(false, Ordering::Relaxed);
                 sync_death_douyin(&app, false, false);
                 clear_spell_timers();
             }

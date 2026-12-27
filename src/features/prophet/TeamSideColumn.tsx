@@ -25,7 +25,7 @@ export const TeamSideColumn = ({
         近 30 场 · 点击玩家查看详情
       </span>
     </div>
-    <div className="grid min-h-0 flex-1 auto-rows-fr gap-2">
+    <div className={`grid min-h-0 flex-1 gap-2 ${items.length <= 5 ? "grid-rows-5" : "auto-rows-fr"}`}>
       {items.map((item) => (
         <PlayerScoutCard
           key={item.slot.slotId}

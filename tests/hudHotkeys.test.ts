@@ -38,6 +38,7 @@ describe("局内快捷键", () => {
       tabBadgesEnabled: true,
       spellTimerMode: "direct",
       deathDouyinEnabled: false,
+      deathDouyinUrl: "https://www.douyin.com/?recommend=1",
       spellTimerVk: 0x76,
       spellTimerF7Migrated: true,
     });
@@ -57,6 +58,7 @@ describe("局内快捷键", () => {
       tabBadgesEnabled: true,
       spellTimerMode: "direct",
       deathDouyinEnabled: false,
+      deathDouyinUrl: "https://www.douyin.com/?recommend=1",
       spellTimerVk: 0x76,
       spellTimerF7Migrated: true,
     });
@@ -79,6 +81,7 @@ describe("局内快捷键", () => {
       tabBadgesEnabled: true,
       spellTimerMode: "direct",
       deathDouyinEnabled: false,
+      deathDouyinUrl: "https://www.douyin.com/?recommend=1",
       spellTimerVk: 0x76,
       spellTimerF7Migrated: true,
     });
@@ -90,6 +93,7 @@ describe("局内快捷键", () => {
       spellTimerEnabled: true,
       spellTimerMode: "direct",
       deathDouyinEnabled: false,
+      deathDouyinUrl: "https://www.douyin.com/?recommend=1",
       spellTimerVk: 0x76,
     });
   });

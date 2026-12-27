@@ -1,7 +1,7 @@
 import { PowerNote } from "@/features/scoring/PowerNote";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { Button, InfoHint, Input, SectionCard, SegmentedControl, Switch } from "@/design-system/components";
+import { Button, InfoHint, Input, SectionCard, Switch } from "@/design-system/components";
 import { ChampionPicker } from "@/components/ChampionPicker";
 import { PickBanQuickConfig } from "@/features/automation/PickBanQuickConfig";
 import { ReportPreviewModal } from "@/features/automation/ReportPreviewModal";
@@ -111,75 +111,52 @@ export const AutomationConfigPage = () => {
       </SectionCard>
 
       <SectionCard title="游戏内提示">
-        <div className="rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-2.5 text-[13px]">
-          <div className="grid gap-x-4 gap-y-2 md:grid-cols-2">
-            {([
-              [
-                "teamHud",
-                "选人界面战绩",
-                "仅选人阶段显示队友近期双胜率，点击头像可看近 30 场战绩；进入对局自动隐藏。",
-              ],
-              [
-                "haidouHud",
-                "海克斯强化推荐",
-                "海克斯大乱斗选人或局内弹出三选一卡片时，自动识别并标注评级与胜率（建议无边框模式）。",
-              ],
-            ] as const).map(([key, label, hint]) => (
-              <div key={key} className="flex items-center justify-between gap-3 whitespace-nowrap">
-                <span className="inline-flex items-center gap-1">
-                  {label}
-                  <InfoHint text={hint} label={`${label}说明`} />
-                </span>
-                <Switch checked={cfg[key]} onChange={(v) => handleToggle(key, v, label)} ariaLabel={label} />
-              </div>
-            ))}
-            <div className="flex items-center justify-between gap-3 whitespace-nowrap">
+        <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-2.5 text-[13px] md:grid-cols-2">
+          {([
+            [
+              "teamHud",
+              "选人界面战绩",
+              "仅选人阶段显示队友近期双胜率，点击头像可看近 30 场战绩；进入对局自动隐藏。",
+            ],
+            [
+              "haidouHud",
+              "海克斯强化推荐",
+              "海克斯大乱斗选人或局内弹出三选一卡片时，自动识别并标注评级与胜率（建议无边框模式）。",
+            ],
+          ] as const).map(([key, label, hint]) => (
+            <div key={key} className="flex items-center justify-between gap-3 whitespace-nowrap">
               <span className="inline-flex items-center gap-1">
-                Tab 战况提示
-                <InfoHint
-                  text={`按住快捷键 ${hotkeyLabel(hudHotkeys.scoreboardVk)} 打开计分板时，显示段位/档位徽章与底部战况洞察条（含胜率、经济差、战术与针对出装）。`}
-                  label="Tab 战况提示说明"
-                />
+                {label}
+                <InfoHint text={hint} label={`${label}说明`} />
               </span>
-              <Switch
-                checked={hudHotkeys.inGameTipsEnabled && hudHotkeys.tabBadgesEnabled}
-                onChange={(next) => {
-                  setHudHotkeys({
-                    ...hudHotkeys,
-                    inGameTipsEnabled: next,
-                    tabBadgesEnabled: next,
-                  });
-                  pushToast({
-                    tone: next ? "success" : "info",
-                    title: `Tab 战况提示已${next ? "开启" : "关闭"}`,
-                  });
-                }}
-                ariaLabel="Tab 战况提示"
-              />
+              <Switch checked={cfg[key]} onChange={(v) => handleToggle(key, v, label)} ariaLabel={label} />
             </div>
-            <div className="flex items-center justify-between gap-3 whitespace-nowrap">
-              <span className="inline-flex items-center gap-1">
-                阵亡刷抖音
-                <InfoHint
-                  text="开启后，局内检测到自己阵亡时自动用默认浏览器打开抖音推荐流；复活后自动关闭抖音标签页并切回游戏。"
-                  label="阵亡刷抖音说明"
-                />
-              </span>
-              <Switch
-                checked={hudHotkeys.deathDouyinEnabled}
-                onChange={(next) => {
-                  setHudHotkeys({ ...hudHotkeys, deathDouyinEnabled: next });
-                  pushToast({
-                    tone: next ? "success" : "info",
-                    title: `阵亡刷抖音已${next ? "开启" : "关闭"}`,
-                  });
-                }}
-                ariaLabel="阵亡刷抖音"
+          ))}
+          <div className="flex items-center justify-between gap-3 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1">
+              Tab 战况提示
+              <InfoHint
+                text={`按住快捷键 ${hotkeyLabel(hudHotkeys.scoreboardVk)} 打开计分板时，显示段位/档位徽章与底部战况洞察条（含胜率、经济差、战术与针对出装）。`}
+                label="Tab 战况提示说明"
               />
-            </div>
+            </span>
+            <Switch
+              checked={hudHotkeys.inGameTipsEnabled && hudHotkeys.tabBadgesEnabled}
+              onChange={(next) => {
+                setHudHotkeys({
+                  ...hudHotkeys,
+                  inGameTipsEnabled: next,
+                  tabBadgesEnabled: next,
+                });
+                pushToast({
+                  tone: next ? "success" : "info",
+                  title: `Tab 战况提示已${next ? "开启" : "关闭"}`,
+                });
+              }}
+              ariaLabel="Tab 战况提示"
+            />
           </div>
-
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sg-divider)] pt-2">
+          <div className="flex items-center justify-between gap-2 whitespace-nowrap">
             <span className="inline-flex items-center gap-1">
               闪现计时
               <InfoHint
@@ -193,30 +170,36 @@ export const AutomationConfigPage = () => {
                 label="闪现计时说明"
               />
             </span>
-            <SegmentedControl
-              value={!hudHotkeys.spellTimerEnabled ? "off" : hudHotkeys.spellTimerMode}
-              onChange={(mode) => {
-                if (mode === "off") {
-                  setHudHotkeys({ ...hudHotkeys, spellTimerEnabled: false });
-                  pushToast({ tone: "info", title: "闪现计时已关闭" });
-                  return;
-                }
-                setHudHotkeys({
-                  ...hudHotkeys,
-                  spellTimerEnabled: true,
-                  spellTimerMode: mode,
-                });
-                pushToast({
-                  tone: "success",
-                  title: `闪现计时：${mode === "tab" ? "跟随 TAB" : "直接浮现"}`,
-                });
-              }}
-              options={[
-                { value: "direct", label: "直接浮现" },
-                { value: "tab", label: "跟随 TAB" },
-                { value: "off", label: "关闭" },
-              ]}
-            />
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="闪现计时显示模式"
+                disabled={!hudHotkeys.spellTimerEnabled}
+                value={hudHotkeys.spellTimerMode}
+                onChange={(e) => {
+                  const mode = e.target.value === "tab" ? "tab" : "direct";
+                  setHudHotkeys({ ...hudHotkeys, spellTimerMode: mode });
+                  pushToast({
+                    tone: "success",
+                    title: `闪现计时：${mode === "tab" ? "跟随 TAB" : "直接浮现"}`,
+                  });
+                }}
+                className="h-7 rounded-[8px] border border-[var(--sg-hairline)] bg-[var(--sg-glass-bg-strong)] px-2 text-[12px] text-[var(--sg-ink-0)] outline-none focus:border-[var(--sg-blue)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="direct">直接浮现</option>
+                <option value="tab">跟随 TAB</option>
+              </select>
+              <Switch
+                checked={hudHotkeys.spellTimerEnabled}
+                onChange={(next) => {
+                  setHudHotkeys({ ...hudHotkeys, spellTimerEnabled: next });
+                  pushToast({
+                    tone: next ? "success" : "info",
+                    title: `闪现计时已${next ? "开启" : "关闭"}`,
+                  });
+                }}
+                ariaLabel="闪现计时开关"
+              />
+            </div>
           </div>
         </div>
       </SectionCard>
@@ -395,6 +378,65 @@ export const AutomationConfigPage = () => {
           </div>
         </div>
 
+      </SectionCard>
+
+      <SectionCard
+        title="阵亡刷视频"
+        headerAction={
+          <Switch
+            checked={hudHotkeys.deathDouyinEnabled}
+            onChange={(next) => {
+              setHudHotkeys({ ...hudHotkeys, deathDouyinEnabled: next });
+              pushToast({
+                tone: next ? "success" : "info",
+                title: `阵亡刷视频已${next ? "开启" : "关闭"}`,
+              });
+            }}
+            ariaLabel="阵亡刷视频"
+          />
+        }
+      >
+        <div className="space-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-2.5 text-[12px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="shrink-0 text-[var(--sg-ink-1)]">视频网页</span>
+            <select
+              aria-label="选择视频网页预设"
+              value={
+                [
+                  "https://www.douyin.com/?recommend=1",
+                  "https://www.bilibili.com/",
+                  "https://www.kuaishou.com/",
+                  "https://www.xiaohongshu.com/",
+                ].includes(hudHotkeys.deathDouyinUrl)
+                  ? hudHotkeys.deathDouyinUrl
+                  : "custom"
+              }
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val === "custom") return;
+                setHudHotkeys({ ...hudHotkeys, deathDouyinUrl: val });
+              }}
+              className="h-7 shrink-0 rounded-[8px] border border-[var(--sg-hairline)] bg-[var(--sg-glass-bg-strong)] px-2 text-[12px] text-[var(--sg-ink-0)] outline-none focus:border-[var(--sg-blue)]"
+            >
+              <option value="https://www.douyin.com/?recommend=1">抖音推荐</option>
+              <option value="https://www.bilibili.com/">B站</option>
+              <option value="https://www.kuaishou.com/">快手</option>
+              <option value="https://www.xiaohongshu.com/">小红书</option>
+              <option value="custom">自定义</option>
+            </select>
+            <input
+              type="url"
+              value={hudHotkeys.deathDouyinUrl}
+              onChange={(e) => setHudHotkeys({ ...hudHotkeys, deathDouyinUrl: e.target.value })}
+              placeholder="https://www.douyin.com/?recommend=1"
+              aria-label="阵亡刷视频网址"
+              className="h-7 min-w-[160px] flex-1 rounded-[8px] border border-[var(--sg-hairline)] bg-[var(--sg-glass-bg-strong)] px-2.5 text-[12px] text-[var(--sg-ink-0)] outline-none focus:border-[var(--sg-blue)]"
+            />
+          </div>
+          <p className="text-[11px] leading-relaxed text-[var(--sg-ink-2)]">
+            阵亡时自动用默认浏览器打开，复活后先暂停视频再切回游戏，保留标签页方便下次接着看。
+          </p>
+        </div>
       </SectionCard>
       </div>
       <ReportPreviewModal open={previewOpen} onClose={() => setPreviewOpen(false)} />
