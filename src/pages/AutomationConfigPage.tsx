@@ -62,7 +62,7 @@ export const AutomationConfigPage = () => {
     <div className="automation-grid grid min-h-0 flex-1 content-start items-start gap-2.5">
       <div className="automation-column flex min-w-0 flex-col gap-2.5">
       <SectionCard title="选禁与自动化">
-        <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-2.5 text-[13px] md:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-2.5 px-1 py-0.5 text-[13px] md:grid-cols-2">
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
               自动接受对局
@@ -111,7 +111,7 @@ export const AutomationConfigPage = () => {
       </SectionCard>
 
       <SectionCard title="游戏内提示">
-        <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-2.5 text-[13px] md:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-2.5 px-1 py-0.5 text-[13px] md:grid-cols-2">
           {([
             [
               "teamHud",
@@ -269,9 +269,9 @@ export const AutomationConfigPage = () => {
           </div>
         }
       >
-        <div className="mb-2.5 flex items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-2.5 py-1.5">
-          <span className="shrink-0 text-[11px] font-medium text-[var(--sg-ink-2)]">预设风格</span>
-          <div className="flex items-center gap-1.5">
+        <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
+          <span className="shrink-0 text-[12px] text-[var(--sg-ink-2)]">预设风格</span>
+          <div className="flex items-center gap-1">
             {HORSE_TIER_LABEL_PRESETS.map((preset) => {
               const active = preset.labels.every((lbl, idx) => tierDrafts[idx]?.label === lbl);
               return (
@@ -284,10 +284,10 @@ export const AutomationConfigPage = () => {
                     updateActiveAccount((a) => ({ ...a, horseTiers: next }));
                     pushToast({ tone: "success", title: `已切换为「${preset.label}」称号` });
                   }}
-                  className={`rounded-[7px] border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                  className={`rounded-[7px] px-2.5 py-1 text-[11.5px] transition-colors ${
                     active
-                      ? "border-[var(--sg-blue)]/45 bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
-                      : "border-transparent bg-white/65 text-[var(--sg-ink-1)] hover:bg-white hover:text-[var(--sg-ink-0)]"
+                      ? "bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
+                      : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]"
                   }`}
                 >
                   {preset.label}
@@ -338,20 +338,22 @@ export const AutomationConfigPage = () => {
           })}
         </div>
 
-        <div className="mt-2.5 border-t border-[var(--sg-divider)] pt-2.5">
-          <div className="mb-2 flex items-center gap-2">
-            <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">队内战报</span>
-            <span className="rounded-[5px] bg-[var(--sg-blue-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--sg-blue-deep)]">
-              {reportFormatLabel(cfg.lobbyReportFormat)}
-            </span>
-            <Button size="sm" variant="primary" onClick={() => setPreviewOpen(true)}>
+        <div className="mt-3 border-t border-[var(--sg-divider)] pt-3">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-[13px] font-semibold text-[var(--sg-ink-0)]">队内战报</span>
+              <span className="rounded-[5px] bg-[var(--sg-fill-1)] px-1.5 py-0.5 text-[11px] text-[var(--sg-ink-1)]">
+                {reportFormatLabel(cfg.lobbyReportFormat)}
+              </span>
+            </div>
+            <Button size="sm" variant="secondary" onClick={() => setPreviewOpen(true)}>
               <SlidersHorizontal className="h-3.5 w-3.5" /> 格式设置与预览
             </Button>
           </div>
-          <div className="mb-2.5 grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] md:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-2 px-0.5 text-[13px] md:grid-cols-2">
             <div className="flex items-center justify-between gap-2">
               <span
-                className="font-medium text-[var(--sg-ink-0)]"
+                className="text-[var(--sg-ink-0)]"
                 title="进入选人后自动发送一次队内战报；连接上号后，同一频道同一局只会由一个人发送，不会重复刷屏。"
               >
                 自动播报
@@ -364,7 +366,7 @@ export const AutomationConfigPage = () => {
             </div>
             <div className="flex items-center justify-between gap-2">
               <span
-                className="font-medium text-[var(--sg-ink-0)]"
+                className="text-[var(--sg-ink-0)]"
                 title="开启后，队内战报里会包含你自己那一行（楼层 + 你的战力/评价标签）；关闭则只发其他队友，不含自己。"
               >
                 战报里也包含我自己
@@ -396,8 +398,8 @@ export const AutomationConfigPage = () => {
           />
         }
       >
-        <div className="space-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-2.5 text-[12px]">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="space-y-2 px-0.5 text-[12px]">
+          <div className="flex items-center gap-2">
             <span className="shrink-0 text-[var(--sg-ink-1)]">视频网页</span>
             <select
               aria-label="选择视频网页预设"
@@ -433,8 +435,8 @@ export const AutomationConfigPage = () => {
               className="h-7 min-w-[160px] flex-1 rounded-[8px] border border-[var(--sg-hairline)] bg-[var(--sg-glass-bg-strong)] px-2.5 text-[12px] text-[var(--sg-ink-0)] outline-none focus:border-[var(--sg-blue)]"
             />
           </div>
-          <p className="text-[11px] leading-relaxed text-[var(--sg-ink-2)]">
-            阵亡时自动用默认浏览器打开，复活后先暂停视频再切回游戏，保留标签页方便下次接着看。
+          <p className="whitespace-nowrap text-[11px] text-[var(--sg-ink-2)]">
+            阵亡用默认浏览器打开，复活先暂停再切回，保留原标签页。
           </p>
         </div>
       </SectionCard>

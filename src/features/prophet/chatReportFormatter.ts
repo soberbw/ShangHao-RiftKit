@@ -310,7 +310,7 @@ export function buildTidyLobbyReportDoc(
     .sort((a, b) => a.slot.floorIndex - b.slot.floorIndex);
 
   // 固定精简首行品牌头（带方括号边框），不对外暴露后台统计场次数
-  const header = "【RiftKit｜峡谷工具箱】";
+  const header = "【上号｜峡谷工具箱】";
   if (filtered.length === 0) return { header, entries: [] };
 
   const fmt = resolveEffectiveReportFormat(options.format);

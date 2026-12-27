@@ -72,7 +72,7 @@ describe("自动播报结构化报告", () => {
       horseTiers: DEFAULT_HORSE_TIERS,
       includeSelf: true,
     });
-    expect(report.header).toBe("【RiftKit｜峡谷工具箱】");
+    expect(report.header).toBe("【上号｜峡谷工具箱】");
     expect(report.entries.map((e) => [e.slotId, e.puuid, e.floorIndex])).toEqual([
       ["b0", "p-0", 1],
       ["b1", "p-1", 2],
@@ -107,7 +107,7 @@ describe("自动播报内容", () => {
 
     expect(lines[0].length).toBeLessThanOrEqual(15);
     // 固定首行品牌标题（不暴露后台查询场次）
-    expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+    expect(lines[0]).toBe("【上号｜峡谷工具箱】");
     // 显式选择「极简单行」：表头 + 5 人各 1 行
     expect(lines).toHaveLength(6);
     expect(lines[1]).toMatch(/^1楼｜/);
@@ -156,7 +156,7 @@ it("战报中时间只影响战力，普通胜率排除短局", () => {
     { ...match(3), win:true, durationSec:50 },
   ];
   const lines = buildAutoBroadcastLines([player], { horseTiers: DEFAULT_HORSE_TIERS, includeSelf: true });
-  expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+  expect(lines[0]).toBe("【上号｜峡谷工具箱】");
   // 默认模板是五字概括，胜率保留 1 位小数
   expect(lines[1]).toContain("胜率50.0%");
 });
@@ -171,7 +171,7 @@ it("旧预设名（自定义拼图/双行战绩等）统一回落到当前默认
     includeSelf: true,
     format: { preset: "standard" },
   });
-  expect(standard[0]).toBe("【RiftKit｜峡谷工具箱】");
+  expect(standard[0]).toBe("【上号｜峡谷工具箱】");
   expect(standard[1]).toMatch(/^1楼｜战力 /);
   expect(standard[1]).toContain("胜率");
   expect(standard[1]).toContain("KD ");
@@ -289,7 +289,7 @@ it("双行战绩模板已删除：旧 detail 配置也只输出每名玩家 1 �
 
   // 1 行标题 + 5 名玩家各 1 行 = 6 行，不再出现第二行近期战绩
   expect(lines).toHaveLength(6);
-  expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+  expect(lines[0]).toBe("【上号｜峡谷工具箱】");
   expect(lines[1]).toMatch(/^1楼｜\S+ [\u4e00-\u9fa5]{5}｜胜率/);
   for (const line of lines.slice(1)) {
     expect(line).toMatch(/^\d楼｜/);
@@ -327,7 +327,7 @@ describe("五字概括战报模板", () => {
       includeSelf: true,
       format: { preset: "commentary" },
     });
-    expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+    expect(lines[0]).toBe("【上号｜峡谷工具箱】");
     expect(lines).toHaveLength(6);
     for (const line of lines.slice(1)) {
       expect(line).toMatch(/^\d楼｜\S+ [\u4e00-\u9fa5]{5}｜胜率\d+\.\d%｜KD \d+\.\d$/);
@@ -420,7 +420,7 @@ describe("胜负圈圈战报模板", () => {
       includeSelf: true,
       format: { preset: "circles" },
     });
-    expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+    expect(lines[0]).toBe("【上号｜峡谷工具箱】");
     expect(lines).toHaveLength(2);
     expect(lines[1]).toMatch(/^2楼｜\S{2,4}｜胜率\d+\.\d%｜🟢🔴🟢🟢🔴$/);
     expect(lines[1].split("｜")).toHaveLength(4);

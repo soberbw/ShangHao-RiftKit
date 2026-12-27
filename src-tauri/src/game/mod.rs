@@ -3224,15 +3224,20 @@ fn non_lane_modes_never_receive_lane_role() {
 /// 最近消息里是否已经有一条 RiftKit 队内战报（固定首行品牌头，兼容去符号后的文案）。
 /// 只检查最近 30 条，避免历史消息误判；选人聊天室按房间隔离，不会串到别的对局。
 pub(crate) fn chat_has_riftkit_report(messages: &Value) -> bool {
-    const REPORT_HEADER: &str = "【RiftKit｜峡谷工具箱】";
-    const PLAIN_HEADER: &str = "RiftKit 峡谷工具箱";
+    const REPORT_HEADER: &str = "【上号｜峡谷工具箱】";
+    const PLAIN_HEADER: &str = "上号 峡谷工具箱";
+    const LEGACY_REPORT_HEADER: &str = "【RiftKit｜峡谷工具箱】";
+    const LEGACY_PLAIN_HEADER: &str = "RiftKit 峡谷工具箱";
     messages
         .as_array()
         .map(|arr| {
             arr.iter().rev().take(30).any(|m| {
-                m.get("body")
-                    .and_then(|b| b.as_str())
-                    .is_some_and(|b| b.contains(REPORT_HEADER) || b.contains(PLAIN_HEADER))
+                m.get("body").and_then(|b| b.as_str()).is_some_and(|b| {
+                    b.contains(REPORT_HEADER)
+                        || b.contains(PLAIN_HEADER)
+                        || b.contains(LEGACY_REPORT_HEADER)
+                        || b.contains(LEGACY_PLAIN_HEADER)
+                })
             })
         })
         .unwrap_or(false)
@@ -3352,17 +3357,17 @@ mod chat_dedupe_tests {
         assert!(!chat_has_riftkit_report(&tip_only));
         let report = json!([
             {"body": "hello"},
-            {"body": "【RiftKit｜峡谷工具箱】\n1楼 上路 58%"}
+            {"body": "【上号｜峡谷工具箱】\n1楼 上路 58%"}
         ]);
         assert!(chat_has_riftkit_report(&report));
-        let plain_report = json!([{"body": "RiftKit 峡谷工具箱\n1楼 天秀操作怪 胜率62.5% KD 3.2"}]);
+        let plain_report = json!([{"body": "上号 峡谷工具箱\n1楼 天秀操作怪 胜率62.5% KD 3.2"}]);
         assert!(chat_has_riftkit_report(&plain_report));
     }
 
     #[test]
     fn builds_escalating_fallback_variants() {
         let lines = vec![
-            "【RiftKit｜峡谷工具箱】".to_string(),
+            "【上号｜峡谷工具箱】".to_string(),
             "1楼｜🐴 天秀操作怪｜胜率62.5%｜KD 3.2".to_string(),
             "2楼｜😤 尽力局局长｜胜率48.3%｜KD 4.7".to_string(),
         ];
@@ -3370,15 +3375,15 @@ mod chat_dedupe_tests {
         assert_eq!(variants.len(), 3);
         assert_eq!(
             variants[0],
-            "【RiftKit｜峡谷工具箱】\n1楼｜🐴 天秀操作怪｜胜率62.5%｜KD 3.2\n2楼｜😤 尽力局局长｜胜率48.3%｜KD 4.7"
+            "【上号｜峡谷工具箱】\n1楼｜🐴 天秀操作怪｜胜率62.5%｜KD 3.2\n2楼｜😤 尽力局局长｜胜率48.3%｜KD 4.7"
         );
         assert_eq!(
             variants[1],
-            "RiftKit 峡谷工具箱\n1楼 天秀操作怪 胜率62.5% KD 3.2\n2楼 尽力局局长 胜率48.3% KD 4.7"
+            "上号 峡谷工具箱\n1楼 天秀操作怪 胜率62.5% KD 3.2\n2楼 尽力局局长 胜率48.3% KD 4.7"
         );
         assert_eq!(
             variants[2],
-            "RiftKit 峡谷工具箱\n1楼 胜率62.5% KD 3.2\n2楼 胜率48.3% KD 4.7"
+            "上号 峡谷工具箱\n1楼 胜率62.5% KD 3.2\n2楼 胜率48.3% KD 4.7"
         );
     }
 
@@ -3393,23 +3398,20 @@ mod chat_dedupe_tests {
             "1楼 胜率50.0% KD 2.1"
         );
         // 没有胜率的普通消息原样保留
-        assert_eq!(
-            stats_only_chat_text("RiftKit 峡谷工具箱"),
-            "RiftKit 峡谷工具箱"
-        );
+        assert_eq!(stats_only_chat_text("上号 峡谷工具箱"), "上号 峡谷工具箱");
     }
 
     #[test]
     fn variants_dedupe_when_no_decoration() {
         let lines = vec![
-            "【RiftKit｜峡谷工具箱】".to_string(),
+            "【上号｜峡谷工具箱】".to_string(),
             "1楼 胜率50% KD 2.0".to_string(),
         ];
         let variants = chat_report_variants(&lines);
         // 原文去符号后已经与统计行一致，不应重复发送相同文案
         assert_eq!(variants.len(), 2);
-        assert_eq!(variants[0], "【RiftKit｜峡谷工具箱】\n1楼 胜率50% KD 2.0");
-        assert_eq!(variants[1], "RiftKit 峡谷工具箱\n1楼 胜率50% KD 2.0");
+        assert_eq!(variants[0], "【上号｜峡谷工具箱】\n1楼 胜率50% KD 2.0");
+        assert_eq!(variants[1], "上号 峡谷工具箱\n1楼 胜率50% KD 2.0");
     }
 
     #[test]

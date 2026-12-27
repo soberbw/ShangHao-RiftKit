@@ -664,7 +664,7 @@ pub async fn grab_aram_bench_champion(
     }
 }
 
-const BROADCAST_HEADER: &str = "【RiftKit｜峡谷工具箱】";
+const BROADCAST_HEADER: &str = "【上号｜峡谷工具箱】";
 
 /// 前端算好的队内战报：头部 + 每个席位一行（带 puuid / 原楼层），发送前按当前选人会话再核验。
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -1631,7 +1631,7 @@ mod tests {
             ]
         });
         let doc = AutoBroadcastDoc {
-            header: "【RiftKit｜峡谷工具箱】".into(),
+            header: "【上号｜峡谷工具箱】".into(),
             entries: vec![
                 AutoBroadcastEntry {
                     slot_id: "b1".into(),
@@ -1657,7 +1657,7 @@ mod tests {
         assert_eq!(
             lines,
             vec![
-                "【RiftKit｜峡谷工具箱】",
+                "【上号｜峡谷工具箱】",
                 "1楼｜B｜胜率50.0%｜🟢🟢🟢🔴🔴",
                 "2楼: A | 胜率60.0% | KD 5.0",
             ]
