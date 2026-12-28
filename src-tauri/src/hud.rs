@@ -483,10 +483,6 @@ fn send_space_key() {
     send_vk_key(windows::Win32::UI::Input::KeyboardAndMouse::VK_SPACE);
 }
 
-fn send_escape_key() {
-    send_vk_key(windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE);
-}
-
 fn current_death_douyin_url() -> String {
     if let Ok(guard) = DEATH_DOUYIN_URL_OVERRIDE.lock() {
         let trimmed = guard.trim();
@@ -1077,17 +1073,10 @@ fn open_death_douyin(_app: &tauri::AppHandle) {
                     if fg == reuse {
                         std::thread::sleep(std::time::Duration::from_millis(60));
                         let audio = browser_audio_playing(reuse);
-                        // 如果已经在播就不多按空格；如果已暂停（无论程序暂停还是用户手动暂停），就按空格开播
+                        // 如果已经在播就不多按空格；如果已暂停（无论程序暂停还是用户手动暂停），只按一次空格开播，绝不连按两次导致反暂停
                         if audio != Some(true) && (should_resume || audio == Some(false)) {
                             send_space_key();
                             resumed = true;
-                            std::thread::sleep(std::time::Duration::from_millis(180));
-                            // 若按完空格仍无声（可能焦点卡在评论/搜索输入框或弹窗里），Esc 退掉焦点后再补按空格
-                            if browser_audio_playing(reuse) == Some(false) {
-                                send_escape_key();
-                                std::thread::sleep(std::time::Duration::from_millis(70));
-                                send_space_key();
-                            }
                         }
                         break;
                     }
@@ -1926,6 +1915,7 @@ fn self_is_dead_with_timer(data: &serde_json::Value) -> Option<(bool, Option<f64
     Some((dead, timer))
 }
 
+#[cfg(test)]
 fn self_is_dead(data: &serde_json::Value) -> Option<bool> {
     self_is_dead_with_timer(data).map(|(dead, _)| dead)
 }
